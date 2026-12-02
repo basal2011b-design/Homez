@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>مجلس - منصة دردشة حية</title>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg-servers: #18191c;
@@ -456,6 +455,170 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    /* Teams-like Voice Call Stage */
+    .teams-stage {
+      display: none;
+      flex-direction: column;
+      background: #1b1d22;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      gap: 10px;
+      flex-shrink: 0;
+      height: 46%;
+      min-height: 210px;
+    }
+
+    .teams-stage.show {
+      display: flex;
+    }
+
+    .teams-stage.minimized {
+      height: auto;
+      min-height: 0;
+      padding: 8px 12px;
+    }
+
+    .teams-stage.minimized .teams-grid {
+      display: none;
+    }
+
+    .teams-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .teams-room-title {
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .teams-count-badge {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .teams-top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .teams-mini-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .teams-grid {
+      flex: 1;
+      display: grid;
+      gap: 10px;
+      min-height: 0;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+
+    .teams-grid.split-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .teams-grid.split-many {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+    }
+
+    .teams-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      position: relative;
+      min-height: 0;
+    }
+
+    .teams-tile.is-me {
+      border-color: var(--brand);
+    }
+
+    .teams-tile-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .teams-tile-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .teams-tile-tag {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .teams-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .teams-ctrl-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .teams-ctrl-btn.muted {
+      background: rgba(242, 63, 67, 0.2);
+      border-color: var(--red);
+      color: #ff9497;
+    }
+
+    .teams-ctrl-btn.hangup {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
     }
 
     .search-bar-wrap {
@@ -1028,7 +1191,7 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span>مجلس الأصدقاء</span>
-          <span class="server-sub-pill">V5.1</span>
+          <span class="server-sub-pill">V5.3</span>
         </div>
         <div class="channels-list">
           <div class="category-title">
@@ -1094,6 +1257,25 @@
         <button class="members-btn" onclick="toggleMembers()" title="الأعضاء">👥</button>
       </div>
     </header>
+
+    <section class="teams-stage" id="teamsStage">
+      <div class="teams-topbar">
+        <div class="teams-room-title">
+          <span id="teamsRoomName">مكالمة صوتية</span>
+          <span class="teams-count-badge" id="teamsCountBadge">0 مشارك</span>
+        </div>
+        <div class="teams-top-actions">
+          <button type="button" class="teams-mini-btn" id="teamsMinimizeBtn" onclick="toggleTeamsMinimize()">تصغير</button>
+        </div>
+      </div>
+
+      <div class="teams-grid" id="teamsGrid"></div>
+
+      <div class="teams-controls-bar">
+        <button type="button" class="teams-ctrl-btn" id="teamsMuteBtn" onclick="toggleVoiceMute()">🎤 المايك</button>
+        <button type="button" class="teams-ctrl-btn hangup" onclick="leaveVoiceRoom()">📞 إنهاء</button>
+      </div>
+    </section>
 
     <div class="search-bar-wrap" id="searchBarWrap">
       <input type="text" id="searchInput" placeholder="ابحث في رسائل القناة الحالية..." oninput="renderMessages(true)" />
@@ -1166,31 +1348,102 @@
     let lastMembersSignature = "";
     let lastPinSignature = "";
     let lastVoiceSignature = "";
+    let lastTeamsGridSignature = "";
     let lastTypingText = "";
     let lastTypingSent = 0;
 
-    // Voice call state (PeerJS + WebRTC)
+    // WebRTC + Teams Stage state
     let activeVoiceRoomId = null;
     let activeVoiceRoomLabel = "";
+    let teamsMinimized = false;
     let localAudioStream = null;
     let voiceMuted = false;
-    let peerInstance = null;
-    let activePeerCalls = {};
+    let peerConnections = {};
+    let processedSignalKeys = new Set();
 
     const rtcConfig = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
         { urls: "stun:stun1.l.google.com:19302" },
-        { urls: "stun:stun2.l.google.com:19302" }
+        { urls: "stun:stun2.l.google.com:19302" },
+        { urls: "stun:stun3.l.google.com:19302" }
       ]
     };
 
-    function makePeerId(roomId, uid) {
-      return `majlis_v51_${roomId}_${uid}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+    function toggleTeamsMinimize() {
+      teamsMinimized = !teamsMinimized;
+      document.getElementById("teamsStage").classList.toggle("minimized", teamsMinimized);
+      document.getElementById("teamsMinimizeBtn").textContent = teamsMinimized ? "توسيع" : "تصغير";
     }
 
-    function playRemoteStream(peerId, remoteStream) {
-      const audioId = "aud_" + peerId.replace(/[^a-zA-Z0-9_-]/g, "_");
+    function renderTeamsStage(force = false) {
+      const stage = document.getElementById("teamsStage");
+      if (!activeVoiceRoomId) {
+        stage.classList.remove("show");
+        stage.classList.remove("minimized");
+        teamsMinimized = false;
+        lastTeamsGridSignature = "";
+        return;
+      }
+
+      stage.classList.add("show");
+      document.getElementById("teamsRoomName").textContent = `مكالمة: ${activeVoiceRoomLabel}`;
+
+      const now = Date.now();
+      const rawRoom = voiceRoomsData[activeVoiceRoomId] || {};
+      const participants = [];
+      const seen = new Set();
+
+      Object.entries(rawRoom).forEach(([uid, u]) => {
+        if (!u || !u.name || (now - (u.updatedAt || 0) > 20000)) return;
+        seen.add(uid);
+        participants.push({
+          uid,
+          name: uid === clientId ? (username || u.name) : u.name,
+          muted: uid === clientId ? voiceMuted : !!u.muted,
+          isMe: uid === clientId
+        });
+      });
+
+      if (!seen.has(clientId) && username) {
+        participants.unshift({
+          uid: clientId,
+          name: username,
+          muted: voiceMuted,
+          isMe: true
+        });
+      }
+
+      document.getElementById("teamsCountBadge").textContent = `${participants.length} مشارك`;
+
+      const sig = participants.map(p => `${p.uid}|${p.name}|${p.muted ? 1 : 0}|${p.isMe ? 1 : 0}`).join("||");
+      if (!force && sig === lastTeamsGridSignature) return;
+      lastTeamsGridSignature = sig;
+
+      const grid = document.getElementById("teamsGrid");
+      grid.classList.remove("split-2", "split-many");
+      if (participants.length === 2) {
+        grid.classList.add("split-2");
+      } else if (participants.length >= 3) {
+        grid.classList.add("split-many");
+      }
+
+      grid.innerHTML = "";
+      participants.forEach(p => {
+        const tile = document.createElement("div");
+        tile.className = "teams-tile" + (p.isMe ? " is-me" : "");
+        const initial = (p.name || "م").trim().charAt(0) || "م";
+        tile.innerHTML = `
+          <div class="teams-tile-avatar">${escapeHtml(initial)}</div>
+          <div class="teams-tile-name">${escapeHtml(p.name)}${p.isMe ? " (أنت)" : ""}</div>
+          <div class="teams-tile-tag">${p.muted ? "🔇 مكتوم" : "🎤 صوت نشط"}</div>
+        `;
+        grid.appendChild(tile);
+      });
+    }
+
+    function playRemoteStream(remoteUid, remoteStream) {
+      const audioId = "aud_" + remoteUid.replace(/[^a-zA-Z0-9_-]/g, "_");
       let audioEl = document.getElementById(audioId);
       if (!audioEl) {
         audioEl = document.createElement("audio");
@@ -1205,12 +1458,142 @@
       audioEl.play().catch(() => {});
     }
 
+    function removeRemoteAudio(remoteUid) {
+      const audioId = "aud_" + remoteUid.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const audioEl = document.getElementById(audioId);
+      if (audioEl) audioEl.remove();
+    }
+
+    async function sendVoiceSignal(roomId, toUid, type, payload) {
+      try {
+        await fetch(`${DB_URL}/voice_signals/${roomId}/${toUid}.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fromUid: clientId,
+            type,
+            payload,
+            createdAt: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    function createPeerConnection(roomId, remoteUid) {
+      if (peerConnections[remoteUid]) {
+        return peerConnections[remoteUid];
+      }
+
+      const pc = new RTCPeerConnection(rtcConfig);
+      peerConnections[remoteUid] = pc;
+
+      if (localAudioStream) {
+        localAudioStream.getTracks().forEach(track => {
+          pc.addTrack(track, localAudioStream);
+        });
+      }
+
+      pc.ontrack = event => {
+        if (event.streams && event.streams[0]) {
+          playRemoteStream(remoteUid, event.streams[0]);
+        }
+      };
+
+      pc.onicecandidate = event => {
+        if (event.candidate) {
+          sendVoiceSignal(roomId, remoteUid, "ice", event.candidate.toJSON());
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "failed" || pc.connectionState === "closed" || pc.connectionState === "disconnected") {
+          try { pc.close(); } catch (e) {}
+          delete peerConnections[remoteUid];
+          removeRemoteAudio(remoteUid);
+        }
+      };
+
+      return pc;
+    }
+
+    async function startOfferToPeer(roomId, remoteUid) {
+      if (peerConnections[remoteUid]) return;
+      const pc = createPeerConnection(roomId, remoteUid);
+      try {
+        const offer = await pc.createOffer({ offerToReceiveAudio: true });
+        await pc.setLocalDescription(offer);
+        await sendVoiceSignal(roomId, remoteUid, "offer", pc.localDescription.toJSON());
+      } catch (e) {}
+    }
+
+    async function processIncomingSignals(roomId) {
+      if (!activeVoiceRoomId || activeVoiceRoomId !== roomId || !localAudioStream) return;
+      try {
+        const res = await fetch(`${DB_URL}/voice_signals/${roomId}/${clientId}.json`);
+        const raw = await res.json();
+        if (!raw) return;
+
+        const now = Date.now();
+        const entries = Object.entries(raw);
+        for (const [sigKey, sig] of entries) {
+          if (processedSignalKeys.has(sigKey)) continue;
+          processedSignalKeys.add(sigKey);
+
+          try {
+            await fetch(`${DB_URL}/voice_signals/${roomId}/${clientId}/${sigKey}.json`, { method: "DELETE" });
+          } catch (e) {}
+
+          if (!sig || !sig.fromUid || sig.fromUid === clientId) continue;
+          if (now - (sig.createdAt || 0) > 25000) continue;
+
+          const fromUid = sig.fromUid;
+          const pc = createPeerConnection(roomId, fromUid);
+
+          if (sig.type === "offer" && sig.payload) {
+            await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            await sendVoiceSignal(roomId, fromUid, "answer", pc.localDescription.toJSON());
+          } else if (sig.type === "answer" && sig.payload) {
+            if (pc.signalingState === "have-local-offer") {
+              await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
+            }
+          } else if (sig.type === "ice" && sig.payload) {
+            try {
+              await pc.addIceCandidate(new RTCIceCandidate(sig.payload));
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+    }
+
+    function syncVoiceMesh() {
+      if (!activeVoiceRoomId || !localAudioStream) return;
+      const now = Date.now();
+      const roomMembers = voiceRoomsData[activeVoiceRoomId] || {};
+
+      Object.entries(roomMembers).forEach(([uid, info]) => {
+        if (uid === clientId) return;
+        if (!info || (now - (info.updatedAt || 0) > 20000)) return;
+        if (String(clientId) < String(uid) && !peerConnections[uid]) {
+          startOfferToPeer(activeVoiceRoomId, uid);
+        }
+      });
+
+      processIncomingSignals(activeVoiceRoomId);
+    }
+
     async function joinVoiceRoom(roomId, roomLabel) {
       if (!username) {
         openProfileModal();
         return;
       }
-      if (activeVoiceRoomId === roomId) return;
+      if (activeVoiceRoomId === roomId) {
+        teamsMinimized = false;
+        renderTeamsStage(true);
+        closeDrawers();
+        return;
+      }
 
       if (activeVoiceRoomId) {
         await leaveVoiceRoom(true);
@@ -1237,69 +1620,14 @@
 
       activeVoiceRoomId = roomId;
       activeVoiceRoomLabel = roomLabel;
+      teamsMinimized = false;
       voiceMuted = false;
+      processedSignalKeys.clear();
       updateVoiceDockUI();
+      renderTeamsStage(true);
       await publishVoicePresence();
-
-      const myPeerId = makePeerId(roomId, clientId);
-      peerInstance = new Peer(myPeerId, {
-        config: rtcConfig,
-        debug: 0
-      });
-
-      peerInstance.on("open", () => {
-        document.getElementById("voiceStatusText").textContent = "متصل بالصوت";
-        syncVoicePeersInRoom();
-      });
-
-      peerInstance.on("call", call => {
-        call.answer(localAudioStream);
-        attachCallEvents(call);
-      });
-
-      peerInstance.on("disconnected", () => {
-        if (peerInstance && !peerInstance.destroyed) {
-          peerInstance.reconnect();
-        }
-      });
-
-      peerInstance.on("error", () => {});
-
+      await syncAllFromFirebase();
       closeDrawers();
-    }
-
-    function attachCallEvents(call) {
-      activePeerCalls[call.peer] = call;
-      call.on("stream", remoteStream => {
-        playRemoteStream(call.peer, remoteStream);
-      });
-      call.on("close", () => {
-        delete activePeerCalls[call.peer];
-        const audioEl = document.getElementById("aud_" + call.peer.replace(/[^a-zA-Z0-9_-]/g, "_"));
-        if (audioEl) audioEl.remove();
-      });
-      call.on("error", () => {
-        delete activePeerCalls[call.peer];
-      });
-    }
-
-    function syncVoicePeersInRoom() {
-      if (!activeVoiceRoomId || !peerInstance || peerInstance.disconnected || !localAudioStream) return;
-      const now = Date.now();
-      const roomMembers = voiceRoomsData[activeVoiceRoomId] || {};
-
-      Object.entries(roomMembers).forEach(([uid, info]) => {
-        if (uid === clientId) return;
-        if (!info || (now - (info.updatedAt || 0) > 20000)) return;
-        const remotePeerId = makePeerId(activeVoiceRoomId, uid);
-        const existing = activePeerCalls[remotePeerId];
-        if (existing && existing.open) return;
-
-        try {
-          const call = peerInstance.call(remotePeerId, localAudioStream);
-          if (call) attachCallEvents(call);
-        } catch (e) {}
-      });
     }
 
     function toggleVoiceMute() {
@@ -1309,6 +1637,7 @@
         t.enabled = !voiceMuted;
       });
       updateVoiceDockUI();
+      renderTeamsStage(true);
       publishVoicePresence();
     }
 
@@ -1316,18 +1645,15 @@
       const prevRoom = activeVoiceRoomId;
       activeVoiceRoomId = null;
       activeVoiceRoomLabel = "";
+      teamsMinimized = false;
       voiceMuted = false;
+      processedSignalKeys.clear();
 
-      Object.values(activePeerCalls).forEach(c => {
-        try { c.close(); } catch (e) {}
+      Object.values(peerConnections).forEach(pc => {
+        try { pc.close(); } catch (e) {}
       });
-      activePeerCalls = {};
+      peerConnections = {};
       document.getElementById("remoteAudioContainer").innerHTML = "";
-
-      if (peerInstance) {
-        try { peerInstance.destroy(); } catch (e) {}
-        peerInstance = null;
-      }
 
       if (localAudioStream) {
         localAudioStream.getTracks().forEach(t => t.stop());
@@ -1335,10 +1661,14 @@
       }
 
       updateVoiceDockUI();
+      renderTeamsStage(true);
 
       if (prevRoom) {
         try {
-          await fetch(`${DB_URL}/voice_rooms/${prevRoom}/${clientId}.json`, { method: "DELETE" });
+          await Promise.all([
+            fetch(`${DB_URL}/voice_rooms/${prevRoom}/${clientId}.json`, { method: "DELETE" }),
+            fetch(`${DB_URL}/voice_signals/${prevRoom}/${clientId}.json`, { method: "DELETE" })
+          ]);
         } catch (e) {}
         if (!skipSync) syncAllFromFirebase();
       }
@@ -1365,6 +1695,12 @@
       const gamingCh = document.getElementById("voiceChGaming");
       nightCh.classList.toggle("active", activeVoiceRoomId === "night");
       gamingCh.classList.toggle("active", activeVoiceRoomId === "gaming");
+
+      const teamsMuteBtn = document.getElementById("teamsMuteBtn");
+      if (teamsMuteBtn) {
+        teamsMuteBtn.textContent = voiceMuted ? "🔇 مكتوم" : "🎤 المايك";
+        teamsMuteBtn.classList.toggle("muted", voiceMuted);
+      }
 
       if (!activeVoiceRoomId) {
         dock.classList.remove("active");
@@ -1437,6 +1773,7 @@
       document.getElementById("profileModal").classList.remove("show");
       renderUser();
       renderMembers(true);
+      renderTeamsStage(true);
       publishPresence();
       if (activeVoiceRoomId) publishVoicePresence();
     }
@@ -2021,7 +2358,8 @@
         renderMembers(false);
         renderTypingIndicator();
         renderVoiceRoomsList(false);
-        syncVoicePeersInRoom();
+        renderTeamsStage(false);
+        syncVoiceMesh();
       } catch (e) {
         const statusEl = document.getElementById("liveStatus");
         if (statusEl.textContent !== "○ اتصال...") {
@@ -2073,9 +2411,9 @@
       openProfileModal();
     }
 
-    setInterval(syncAllFromFirebase, 3500);
+    setInterval(syncAllFromFirebase, 2500);
     setInterval(publishPresence, 25000);
-    setInterval(publishVoicePresence, 8000);
+    setInterval(publishVoicePresence, 6000);
   </script>
 </body>
 </html>
