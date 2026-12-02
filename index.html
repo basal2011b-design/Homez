@@ -967,7 +967,7 @@
 <body>
 
   <div id="overlay" class="overlay" onclick="closeDrawers()"></div>
-  <div id="remoteAudioContainer" style="display:none;"></div>
+  <div id="remoteAudioContainer"></div>
 
   <div id="profileModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="saveProfileFromModal(event)">
@@ -1028,7 +1028,7 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span>مجلس الأصدقاء</span>
-          <span class="server-sub-pill">V5</span>
+          <span class="server-sub-pill">V5.1</span>
         </div>
         <div class="channels-list">
           <div class="category-title">
@@ -1176,10 +1176,33 @@
     let voiceMuted = false;
     let peerInstance = null;
     let activePeerCalls = {};
-    let connectedPeerIds = new Set();
+
+    const rtcConfig = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:19302" }
+      ]
+    };
 
     function makePeerId(roomId, uid) {
-      return `majlis_v5_${roomId}_${uid}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+      return `majlis_v51_${roomId}_${uid}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+
+    function playRemoteStream(peerId, remoteStream) {
+      const audioId = "aud_" + peerId.replace(/[^a-zA-Z0-9_-]/g, "_");
+      let audioEl = document.getElementById(audioId);
+      if (!audioEl) {
+        audioEl = document.createElement("audio");
+        audioEl.id = audioId;
+        audioEl.autoplay = true;
+        audioEl.playsInline = true;
+        audioEl.muted = false;
+        audioEl.volume = 1.0;
+        document.getElementById("remoteAudioContainer").appendChild(audioEl);
+      }
+      audioEl.srcObject = remoteStream;
+      audioEl.play().catch(() => {});
     }
 
     async function joinVoiceRoom(roomId, roomLabel) {
@@ -1199,7 +1222,14 @@
       }
 
       try {
-        localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        localAudioStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
+        });
       } catch (err) {
         alert("تعذر الوصول للمايكروفون. تأكد من السماح بالمايك في إعدادات المتصفح.");
         return;
@@ -1212,53 +1242,63 @@
       await publishVoicePresence();
 
       const myPeerId = makePeerId(roomId, clientId);
-      peerInstance = new Peer(myPeerId, { debug: 0 });
+      peerInstance = new Peer(myPeerId, {
+        config: rtcConfig,
+        debug: 0
+      });
+
+      peerInstance.on("open", () => {
+        document.getElementById("voiceStatusText").textContent = "متصل بالصوت";
+        syncVoicePeersInRoom();
+      });
 
       peerInstance.on("call", call => {
         call.answer(localAudioStream);
         attachCallEvents(call);
       });
 
+      peerInstance.on("disconnected", () => {
+        if (peerInstance && !peerInstance.destroyed) {
+          peerInstance.reconnect();
+        }
+      });
+
       peerInstance.on("error", () => {});
 
-      syncVoicePeersInRoom();
       closeDrawers();
     }
 
     function attachCallEvents(call) {
       activePeerCalls[call.peer] = call;
       call.on("stream", remoteStream => {
-        const audioId = "aud_" + call.peer.replace(/[^a-zA-Z0-9_-]/g, "_");
-        let audioEl = document.getElementById(audioId);
-        if (!audioEl) {
-          audioEl = document.createElement("audio");
-          audioEl.id = audioId;
-          audioEl.autoplay = true;
-          audioEl.playsInline = true;
-          document.getElementById("remoteAudioContainer").appendChild(audioEl);
-        }
-        audioEl.srcObject = remoteStream;
+        playRemoteStream(call.peer, remoteStream);
       });
       call.on("close", () => {
-        connectedPeerIds.delete(call.peer);
         delete activePeerCalls[call.peer];
         const audioEl = document.getElementById("aud_" + call.peer.replace(/[^a-zA-Z0-9_-]/g, "_"));
         if (audioEl) audioEl.remove();
       });
+      call.on("error", () => {
+        delete activePeerCalls[call.peer];
+      });
     }
 
     function syncVoicePeersInRoom() {
-      if (!activeVoiceRoomId || !peerInstance || peerInstance.disconnected) return;
+      if (!activeVoiceRoomId || !peerInstance || peerInstance.disconnected || !localAudioStream) return;
       const now = Date.now();
       const roomMembers = voiceRoomsData[activeVoiceRoomId] || {};
+
       Object.entries(roomMembers).forEach(([uid, info]) => {
         if (uid === clientId) return;
         if (!info || (now - (info.updatedAt || 0) > 20000)) return;
         const remotePeerId = makePeerId(activeVoiceRoomId, uid);
-        if (connectedPeerIds.has(remotePeerId)) return;
-        connectedPeerIds.add(remotePeerId);
-        const call = peerInstance.call(remotePeerId, localAudioStream);
-        if (call) attachCallEvents(call);
+        const existing = activePeerCalls[remotePeerId];
+        if (existing && existing.open) return;
+
+        try {
+          const call = peerInstance.call(remotePeerId, localAudioStream);
+          if (call) attachCallEvents(call);
+        } catch (e) {}
       });
     }
 
@@ -1282,7 +1322,6 @@
         try { c.close(); } catch (e) {}
       });
       activePeerCalls = {};
-      connectedPeerIds.clear();
       document.getElementById("remoteAudioContainer").innerHTML = "";
 
       if (peerInstance) {
