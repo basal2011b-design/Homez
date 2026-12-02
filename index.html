@@ -89,13 +89,13 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       cursor: pointer;
       position: relative;
       user-select: none;
       box-shadow: 0 2px 6px rgba(40, 28, 18, 0.05);
       flex-shrink: 0;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
     .server-icon.active {
@@ -494,11 +494,11 @@
 
     .chat-header {
       height: 56px;
-      padding: 0 14px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 1px solid var(--border);
       background: var(--bg-card);
       flex-shrink: 0;
@@ -507,15 +507,16 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
       flex: 1;
+      overflow: hidden;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -523,16 +524,17 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-main);
-      height: 35px;
-      min-width: 35px;
-      padding: 0 9px;
-      border-radius: 11px;
-      font-size: 0.88rem;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 8px;
+      border-radius: 10px;
+      font-size: 0.85rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
+      flex-shrink: 0;
     }
 
     .top-action-btn:hover, .menu-btn:hover, .members-btn:hover {
@@ -546,36 +548,46 @@
     }
 
     .live-pill {
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: rgba(31, 138, 76, 0.12);
       color: var(--green);
       border: 1px solid rgba(31, 138, 76, 0.22);
+      flex-shrink: 0;
     }
 
     .channel-meta-head {
       display: flex;
       flex-direction: column;
       min-width: 0;
+      flex: 1;
     }
 
     .channel-title {
       font-weight: 800;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .channel-title-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .channel-title span.hash {
       color: var(--brand);
-      font-size: 1.12rem;
+      font-size: 1.08rem;
+      flex-shrink: 0;
     }
 
     .channel-topic {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -1389,6 +1401,34 @@
       .members-panel.open {
         transform: translateX(0);
       }
+      .chat-header {
+        padding: 0 8px;
+        gap: 4px;
+      }
+      .header-right {
+        gap: 4px;
+      }
+      .header-actions {
+        gap: 3px;
+      }
+      .menu-btn, .members-btn, .top-action-btn {
+        height: 30px;
+        min-width: 30px;
+        padding: 0 6px;
+        font-size: 0.78rem;
+        border-radius: 9px;
+      }
+      .channel-title {
+        font-size: 0.86rem;
+        gap: 3px;
+      }
+      .live-pill {
+        font-size: 0.62rem;
+        padding: 1px 5px;
+      }
+      .channel-topic {
+        font-size: 0.66rem;
+      }
     }
 
     @media (min-width: 769px) {
@@ -1618,7 +1658,7 @@
         <div class="channel-meta-head">
           <div class="channel-title">
             <span class="hash">#</span>
-            <div id="activeChannelName">عام</div>
+            <span class="channel-title-text" id="activeChannelName">عام</span>
             <span class="live-pill" id="liveStatus">● مباشر</span>
           </div>
           <div class="channel-topic" id="activeChannelTopic">دردشة حية بين الأعضاء — جرب /mood أو /help</div>
