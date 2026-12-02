@@ -164,6 +164,19 @@
       transition: background 0.15s, color 0.15s;
     }
 
+    .channel-item.disabled-voice {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .voice-off-tag {
+      font-size: 0.68rem;
+      background: rgba(242, 63, 67, 0.16);
+      color: #ff8b8e;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
     .channel-item-left {
       display: flex;
       align-items: center;
@@ -179,96 +192,6 @@
       background: var(--bg-active);
       color: #fff;
       font-weight: 600;
-    }
-
-    .voice-users {
-      padding: 4px 18px 8px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .voice-user-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: #dbdee1;
-      padding: 3px 6px;
-      border-radius: 6px;
-    }
-
-    .mini-avatar {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .mini-avatar.speaking {
-      box-shadow: 0 0 0 2px var(--green), 0 0 8px var(--green);
-      animation: pulseSpeak 1.2s infinite ease-in-out;
-    }
-
-    @keyframes pulseSpeak {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-    }
-
-    .voice-dock {
-      background: var(--bg-servers);
-      border-top: 1px solid var(--border);
-      padding: 10px 12px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .voice-dock.active {
-      display: flex;
-    }
-
-    .voice-connected-label {
-      color: var(--green);
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .voice-sub {
-      color: var(--text-muted);
-      font-size: 0.74rem;
-    }
-
-    .voice-controls {
-      display: flex;
-      gap: 6px;
-    }
-
-    .v-btn {
-      flex: 1;
-      background: var(--bg-input);
-      border: none;
-      color: var(--text-main);
-      padding: 6px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .v-btn.muted {
-      background: rgba(242, 63, 67, 0.2);
-      color: var(--red);
-    }
-
-    .v-btn.disconnect {
-      background: var(--red);
-      color: #fff;
-      font-weight: 700;
     }
 
     .user-panel {
@@ -472,56 +395,6 @@
       flex-shrink: 0;
     }
 
-    .active-voice-stage {
-      display: none;
-      background: linear-gradient(135deg, var(--bg-servers), var(--bg-card));
-      border-bottom: 1px solid var(--border);
-      padding: 14px;
-      flex-direction: column;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-
-    .active-voice-stage.show {
-      display: flex;
-    }
-
-    .stage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--green);
-      font-weight: 700;
-    }
-
-    .stage-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
-      gap: 10px;
-    }
-
-    .stage-card {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 12px;
-      padding: 12px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .stage-card.speaking {
-      border-color: var(--green);
-      box-shadow: 0 0 14px rgba(35, 165, 90, 0.25);
-    }
-
-    .stage-card span {
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
     .messages-box {
       flex: 1;
       overflow-y: auto;
@@ -600,15 +473,6 @@
       font-weight: 700;
       font-size: 0.93rem;
       cursor: pointer;
-    }
-
-    .role-badge {
-      font-size: 0.67rem;
-      padding: 1px 6px;
-      border-radius: 5px;
-      font-weight: 700;
-      background: rgba(88, 101, 242, 0.22);
-      color: #c2c8ff;
     }
 
     .msg-time {
@@ -796,6 +660,65 @@
       display: block;
     }
 
+    .name-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .name-modal-backdrop.show {
+      display: flex;
+    }
+
+    .name-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .name-modal-card h3 {
+      font-size: 1.05rem;
+    }
+
+    .name-modal-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .name-modal-card input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .name-modal-card input:focus {
+      border-color: var(--brand);
+    }
+
+    .name-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
     @media (max-width: 768px) {
       .sidebar-wrapper {
         position: fixed;
@@ -831,6 +754,17 @@
 
   <div id="overlay" class="overlay" onclick="closeDrawers()"></div>
 
+  <div id="nameModal" class="name-modal-backdrop">
+    <form class="name-modal-card" onsubmit="saveNameFromModal(event)">
+      <h3>اختر اسمك في المجلس</h3>
+      <p>اكتب الاسم الذي سيظهر للجميع عند إرسال رسائلك أو دخولك للمجلس.</p>
+      <input type="text" id="modalNameInput" placeholder="اكتب اسمك هنا..." maxlength="28" required />
+      <div class="name-modal-actions">
+        <button type="submit" class="send-btn">حفظ الاسم</button>
+      </div>
+    </form>
+  </div>
+
   <aside id="sidebarWrapper" class="sidebar-wrapper">
     <div class="servers-bar" id="serversBar"></div>
 
@@ -846,42 +780,24 @@
           <div id="channelsList"></div>
 
           <div class="category-title" style="margin-top:12px;">
-            <span>القنوات الصوتية</span>
+            <span>القنوات الصوتية (متوقفة)</span>
           </div>
-          <div class="channel-item" onclick="joinVoice('سوالف الليل')">
-            <div class="channel-item-left"><span>🔊</span> سوالف الليل</div>
+          <div class="channel-item disabled-voice" onclick="voiceDisabledNotice()">
+            <div class="channel-item-left"><span>🔇</span> سوالف الليل</div>
+            <span class="voice-off-tag">متوقف</span>
           </div>
-          <div class="voice-users">
-            <div class="voice-user-row">
-              <div class="mini-avatar speaking" style="background:#23a55a;">س</div>
-              <span>سعد</span>
-            </div>
-            <div class="voice-user-row">
-              <div class="mini-avatar" style="background:#f0b232;">خ</div>
-              <span>خالد</span>
-            </div>
+          <div class="channel-item disabled-voice" onclick="voiceDisabledNotice()">
+            <div class="channel-item-left"><span>🔇</span> قيمينق وضحك</div>
+            <span class="voice-off-tag">متوقف</span>
           </div>
-
-          <div class="channel-item" onclick="joinVoice('قيمينق وضحك')">
-            <div class="channel-item-left"><span>🔊</span> قيمينق وضحك</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="voice-dock" id="voiceDock">
-        <div class="voice-connected-label">📶 متصل بالصوت</div>
-        <div class="voice-sub" id="voiceRoomLabel">سوالف الليل</div>
-        <div class="voice-controls">
-          <button class="v-btn" id="muteBtn" onclick="toggleMute()">🎤 كتم</button>
-          <button class="v-btn disconnect" onclick="leaveVoice()">فصل</button>
         </div>
       </div>
 
       <div class="user-panel">
-        <div class="user-info" onclick="changeUsername()" title="اضغط لتغيير اسمك">
-          <div class="avatar" id="myAvatar">ب<span class="status-dot"></span></div>
+        <div class="user-info" onclick="openNameModal()" title="اضغط لتحديد أو تغيير اسمك">
+          <div class="avatar" id="myAvatar">؟<span class="status-dot"></span></div>
           <div class="user-name-box">
-            <strong id="myName">باسل</strong>
+            <strong id="myName">اختر اسمك</strong>
             <span id="myActivity">متصل الآن 🚀</span>
           </div>
         </div>
@@ -912,14 +828,6 @@
     <div class="pinned-bar" id="pinnedBar">
       <div class="pinned-text">📌 مثبت: <strong id="pinnedAuthor"></strong> — <span id="pinnedBody"></span></div>
       <button class="unpin-btn" onclick="unpinMessage()">إلغاء</button>
-    </div>
-
-    <div class="active-voice-stage" id="voiceStage">
-      <div class="stage-header">
-        <span>🔊 أنت الآن داخل روم: <strong id="stageRoomName">سوالف الليل</strong></span>
-        <button class="v-btn disconnect" style="flex:0; padding:4px 10px;" onclick="leaveVoice()">خروج</button>
-      </div>
-      <div class="stage-grid" id="stageGrid"></div>
     </div>
 
     <div class="messages-box" id="messagesBox"></div>
@@ -962,7 +870,7 @@
     ];
 
     let activeChannelId = "general";
-    let username = localStorage.getItem("majlis_username") || "باسل";
+    let username = localStorage.getItem("majlis_username") || "";
     let activity = localStorage.getItem("majlis_activity") || "متصل الآن 🚀";
     let theme = localStorage.getItem("majlis_theme") || "dark";
     let soundEnabled = localStorage.getItem("majlis_sound") !== "false";
@@ -970,9 +878,32 @@
     let pinnedByChannel = {};
     let onlineUsers = {};
     let replyingTo = null;
-    let isMuted = false;
     let audioCtx = null;
     let lastKnownCount = 0;
+
+    function voiceDisabledNotice() {
+      alert("الروم الصوتي متوقف حالياً.");
+    }
+
+    function openNameModal() {
+      const input = document.getElementById("modalNameInput");
+      input.value = username;
+      document.getElementById("nameModal").classList.add("show");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function saveNameFromModal(e) {
+      e.preventDefault();
+      const input = document.getElementById("modalNameInput");
+      const val = input.value.trim();
+      if (!val) return;
+      username = val;
+      localStorage.setItem("majlis_username", username);
+      document.getElementById("nameModal").classList.remove("show");
+      renderUser();
+      renderMembers();
+      publishPresence();
+    }
 
     function playTone(freq = 600, duration = 0.08) {
       if (!soundEnabled) return;
@@ -1033,25 +964,17 @@
     }
 
     function renderUser() {
-      document.getElementById("myName").textContent = username;
+      const display = username || "اختر اسمك";
+      document.getElementById("myName").textContent = display;
       document.getElementById("myActivity").textContent = activity;
       document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
       document.body.classList.toggle("theme-neon", theme === "neon");
-      const firstChar = username.trim().charAt(0) || "ب";
-      document.getElementById("myAvatar").innerHTML = `${firstChar}<span class="status-dot"></span>`;
-    }
-
-    function changeUsername() {
-      const name = prompt("اكتب اسمك الجديد:", username);
-      if (name && name.trim()) {
-        username = name.trim();
-        localStorage.setItem("majlis_username", username);
-        renderUser();
-        publishPresence();
-      }
+      const firstChar = username ? username.trim().charAt(0) : "؟";
+      document.getElementById("myAvatar").innerHTML = `${escapeHtml(firstChar)}<span class="status-dot"></span>`;
     }
 
     async function publishPresence() {
+      if (!username) return;
       try {
         await fetch(`${DB_URL}/presence/${clientId}.json`, {
           method: "PUT",
@@ -1069,10 +992,10 @@
       const container = document.getElementById("membersListContainer");
       const now = Date.now();
       const activeList = Object.entries(onlineUsers)
-        .filter(([, u]) => u && (now - (u.updatedAt || 0) < 90000))
+        .filter(([, u]) => u && u.name && (now - (u.updatedAt || 0) < 90000))
         .map(([id, u]) => ({ id, ...u }));
 
-      if (!activeList.some(u => u.id === clientId)) {
+      if (username && !activeList.some(u => u.id === clientId)) {
         activeList.unshift({ id: clientId, name: username, activity });
       }
 
@@ -1082,11 +1005,11 @@
         div.className = "member-item";
         div.innerHTML = `
           <div class="avatar" style="background:#5865f2;">
-            ${(u.name || "م").charAt(0)}
+            ${escapeHtml(u.name.trim().charAt(0) || "م")}
             <span class="status-dot"></span>
           </div>
           <div class="member-details">
-            <strong>${escapeHtml(u.name || "عضو")}</strong>
+            <strong>${escapeHtml(u.name)}</strong>
             <small>${escapeHtml(u.activity || "متصل الآن")}</small>
           </div>
         `;
@@ -1163,7 +1086,7 @@
       msgs.forEach(msg => {
         const row = document.createElement("div");
         row.className = "msg-row" + (msg.key === pinnedKey ? " pinned-highlight" : "");
-        const initial = (msg.author || "م").charAt(0);
+        const initial = (msg.author || "م").trim().charAt(0) || "م";
         const isMine = msg.senderId === clientId;
 
         const replyHtml = msg.replyTo
@@ -1177,7 +1100,7 @@
         }).join("");
 
         row.innerHTML = `
-          <div class="avatar" style="background:${msg.color || "#5865f2"};">${initial}</div>
+          <div class="avatar" style="background:${msg.color || "#5865f2"};">${escapeHtml(initial)}</div>
           <div class="msg-content">
             ${replyHtml}
             <div class="msg-meta">
@@ -1300,6 +1223,10 @@
 
     async function sendMessage(e) {
       e.preventDefault();
+      if (!username) {
+        openNameModal();
+        return;
+      }
       const input = document.getElementById("msgInput");
       const text = input.value.trim();
       if (!text) return;
@@ -1357,46 +1284,6 @@
       }
     }
 
-    function joinVoice(roomName) {
-      document.getElementById("voiceDock").classList.add("active");
-      document.getElementById("voiceRoomLabel").textContent = roomName;
-      document.getElementById("voiceStage").classList.add("show");
-      document.getElementById("stageRoomName").textContent = roomName;
-      renderVoiceStage();
-      closeDrawers();
-    }
-
-    function leaveVoice() {
-      document.getElementById("voiceDock").classList.remove("active");
-      document.getElementById("voiceStage").classList.remove("show");
-    }
-
-    function toggleMute() {
-      isMuted = !isMuted;
-      const btn = document.getElementById("muteBtn");
-      btn.textContent = isMuted ? "🔇 مكتوم" : "🎤 كتم";
-      btn.classList.toggle("muted", isMuted);
-      renderVoiceStage();
-    }
-
-    function renderVoiceStage() {
-      const grid = document.getElementById("stageGrid");
-      grid.innerHTML = `
-        <div class="stage-card ${!isMuted ? "speaking" : ""}">
-          <div class="avatar" style="background:#5865f2;">${username.charAt(0)}</div>
-          <span>${escapeHtml(username)} ${isMuted ? "🔇" : "🎙️"}</span>
-        </div>
-        <div class="stage-card speaking">
-          <div class="avatar" style="background:#23a55a;">س</div>
-          <span>سعد 🎙️</span>
-        </div>
-        <div class="stage-card">
-          <div class="avatar" style="background:#f0b232;">خ</div>
-          <span>خالد</span>
-        </div>
-      `;
-    }
-
     function escapeHtml(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -1428,6 +1315,10 @@
     renderMembers();
     publishPresence();
     syncAllFromFirebase();
+
+    if (!username) {
+      openNameModal();
+    }
 
     setInterval(syncAllFromFirebase, 2500);
     setInterval(publishPresence, 25000);
