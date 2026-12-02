@@ -6,38 +6,40 @@
   <title>مجلس - منصة دردشة حية</title>
   <style>
     :root {
-      --bg-servers: #14161a;
-      --bg-channels: #1e2127;
-      --bg-chat: #272b33;
-      --bg-card: #1b1e24;
-      --bg-input: #323742;
-      --bg-hover: #2d313b;
-      --bg-active: #3a404d;
-      --text-main: #f5f7fa;
-      --text-muted: #9aa2b1;
-      --brand: #5e6ad2;
-      --brand-hover: #4e5ac2;
-      --brand-glow: rgba(94, 106, 210, 0.22);
-      --accent-grad: linear-gradient(135deg, #5e6ad2, #828cf8);
-      --green: #23a55a;
-      --yellow: #f0b232;
-      --red: #f23f43;
-      --border: rgba(255, 255, 255, 0.09);
+      --bg-servers: #ebe2d5;
+      --bg-channels: #f2ebe0;
+      --bg-chat: #f7f3ed;
+      --bg-card: #fffdf9;
+      --bg-input: #efe7da;
+      --bg-hover: #e7ddd0;
+      --bg-active: #dfd2c0;
+      --text-main: #1d1915;
+      --text-muted: #6f655b;
+      --brand: #8c583a;
+      --brand-hover: #74462c;
+      --brand-glow: rgba(140, 88, 58, 0.14);
+      --accent-grad: linear-gradient(135deg, #9b6241, #6b4129);
+      --green: #1f8a4c;
+      --yellow: #c88614;
+      --red: #c9383b;
+      --border: rgba(78, 58, 40, 0.14);
     }
 
     body.theme-neon {
-      --bg-servers: #100d1c;
-      --bg-channels: #181429;
-      --bg-chat: #201a36;
-      --bg-card: #151124;
-      --bg-input: #2a2246;
-      --bg-hover: #251e3e;
-      --bg-active: #342957;
-      --brand: #9b5de5;
-      --brand-hover: #8344d4;
-      --brand-glow: rgba(155, 93, 229, 0.25);
-      --accent-grad: linear-gradient(135deg, #9b5de5, #f15bb5);
-      --border: rgba(255, 255, 255, 0.11);
+      --bg-servers: #e5d8c5;
+      --bg-channels: #ede2d2;
+      --bg-chat: #f4ece0;
+      --bg-card: #fffcf7;
+      --bg-input: #e8dccb;
+      --bg-hover: #dfd0bc;
+      --bg-active: #d4c1a8;
+      --text-main: #191512;
+      --text-muted: #685b4e;
+      --brand: #6e4730;
+      --brand-hover: #563623;
+      --brand-glow: rgba(110, 71, 48, 0.16);
+      --accent-grad: linear-gradient(135deg, #7c5138, #4d3020);
+      --border: rgba(65, 45, 28, 0.17);
     }
 
     * {
@@ -90,13 +92,14 @@
       cursor: pointer;
       position: relative;
       user-select: none;
+      box-shadow: 0 2px 6px rgba(40, 28, 18, 0.05);
     }
 
     .server-icon.active {
       border-radius: 15px;
       background: var(--accent-grad);
       border-color: transparent;
-      color: #fff;
+      color: #fffdf9;
     }
 
     .server-icon.active::before {
@@ -105,7 +108,7 @@
       right: -11px;
       width: 4px;
       height: 26px;
-      background: #fff;
+      background: var(--brand);
       border-radius: 4px 0 0 4px;
     }
 
@@ -140,22 +143,24 @@
       font-size: 0.68rem;
       padding: 3px 8px;
       border-radius: 999px;
-      background: var(--bg-input);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      color: var(--text-muted);
+      color: var(--brand);
+      font-weight: 700;
       flex-shrink: 0;
     }
 
     .room-code-banner {
       margin: 10px 10px 6px;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 14px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      box-shadow: 0 2px 8px rgba(45, 31, 18, 0.04);
     }
 
     .room-code-meta {
@@ -167,7 +172,7 @@
 
     .room-code-meta strong {
       font-size: 0.85rem;
-      color: #fff;
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -182,12 +187,16 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-main);
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 6px 10px;
       font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    .switch-room-btn:hover {
+      background: var(--bg-hover);
     }
 
     .channels-list {
@@ -211,7 +220,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 8px 11px;
-      border-radius: 10px;
+      border-radius: 11px;
       color: var(--text-muted);
       cursor: pointer;
       font-size: 0.92rem;
@@ -224,9 +233,11 @@
     }
 
     .channel-item.active {
-      background: var(--bg-active);
-      color: #fff;
-      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 700;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(45, 31, 18, 0.04);
     }
 
     .channel-item-left {
@@ -247,10 +258,11 @@
       align-items: center;
       gap: 8px;
       font-size: 0.82rem;
-      color: #e4e7ec;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
     }
 
     .mini-avatar {
@@ -258,7 +270,7 @@
       height: 22px;
       border-radius: 50%;
       background: var(--brand);
-      color: #fff;
+      color: #fffdf9;
       font-size: 0.7rem;
       font-weight: 700;
       display: flex;
@@ -297,7 +309,7 @@
     .voice-status-text {
       font-size: 0.78rem;
       font-weight: 700;
-      color: #57d68d;
+      color: var(--green);
     }
 
     .voice-room-sub {
@@ -312,19 +324,19 @@
 
     .v-btn {
       flex: 1;
-      background: var(--bg-input);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-main);
       padding: 6px 8px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 0.78rem;
       cursor: pointer;
     }
 
     .v-btn.muted {
-      background: rgba(242, 63, 67, 0.18);
+      background: rgba(201, 56, 59, 0.14);
       border-color: var(--red);
-      color: #ff9497;
+      color: var(--red);
     }
 
     .v-btn.leave {
@@ -352,7 +364,7 @@
       flex: 1;
       min-width: 0;
       padding: 4px;
-      border-radius: 10px;
+      border-radius: 11px;
     }
 
     .user-info:hover {
@@ -360,12 +372,12 @@
     }
 
     .panel-icon-btn {
-      background: var(--bg-input);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-main);
       width: 34px;
       height: 34px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 0.88rem;
       cursor: pointer;
       flex-shrink: 0;
@@ -380,7 +392,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      color: #fff;
+      color: #fffdf9;
       position: relative;
       flex-shrink: 0;
     }
@@ -407,7 +419,7 @@
       height: 11px;
       border-radius: 50%;
       background: var(--green);
-      border: 2px solid var(--bg-servers);
+      border: 2px solid var(--bg-card);
       position: absolute;
       bottom: -1px;
       left: -1px;
@@ -457,7 +469,7 @@
       justify-content: space-between;
       gap: 8px;
       border-bottom: 1px solid var(--border);
-      background: var(--bg-channels);
+      background: var(--bg-card);
       flex-shrink: 0;
     }
 
@@ -483,7 +495,7 @@
       height: 35px;
       min-width: 35px;
       padding: 0 9px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 0.88rem;
       cursor: pointer;
       display: flex;
@@ -492,10 +504,14 @@
       gap: 4px;
     }
 
+    .top-action-btn:hover, .menu-btn:hover, .members-btn:hover {
+      background: var(--bg-hover);
+    }
+
     .top-action-btn.active {
       background: var(--brand);
       border-color: var(--brand);
-      color: #fff;
+      color: #fffdf9;
     }
 
     .live-pill {
@@ -503,8 +519,9 @@
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(35, 165, 90, 0.16);
-      color: #57d68d;
+      background: rgba(31, 138, 76, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(31, 138, 76, 0.22);
     }
 
     .channel-meta-head {
@@ -522,7 +539,7 @@
     }
 
     .channel-title span.hash {
-      color: var(--text-muted);
+      color: var(--brand);
       font-size: 1.12rem;
     }
 
@@ -537,7 +554,7 @@
     .teams-stage {
       display: none;
       flex-direction: column;
-      background: #171a20;
+      background: var(--bg-channels);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
       gap: 10px;
@@ -571,7 +588,7 @@
 
     .teams-room-title {
       font-weight: 800;
-      color: #fff;
+      color: var(--text-main);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -579,7 +596,7 @@
     }
 
     .teams-count-badge {
-      background: var(--bg-input);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-muted);
       font-size: 0.72rem;
@@ -592,21 +609,21 @@
       font-weight: 700;
       padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(240, 178, 50, 0.16);
-      color: #f7c95c;
-      border: 1px solid rgba(240, 178, 50, 0.3);
+      background: rgba(200, 134, 20, 0.14);
+      color: var(--yellow);
+      border: 1px solid rgba(200, 134, 20, 0.28);
     }
 
     .link-state-badge.connected {
-      background: rgba(35, 165, 90, 0.16);
-      color: #57d68d;
-      border-color: rgba(35, 165, 90, 0.35);
+      background: rgba(31, 138, 76, 0.14);
+      color: var(--green);
+      border-color: rgba(31, 138, 76, 0.28);
     }
 
     .link-state-badge.failed {
-      background: rgba(242, 63, 67, 0.18);
-      color: #ff9497;
-      border-color: rgba(242, 63, 67, 0.35);
+      background: rgba(201, 56, 59, 0.14);
+      color: var(--red);
+      border-color: rgba(201, 56, 59, 0.28);
     }
 
     .teams-top-actions {
@@ -615,10 +632,10 @@
     }
 
     .teams-mini-btn {
-      background: var(--bg-input);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-main);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 4px 10px;
       font-size: 0.75rem;
       cursor: pointer;
@@ -644,7 +661,7 @@
     .teams-tile {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -653,6 +670,7 @@
       padding: 10px;
       position: relative;
       min-height: 0;
+      box-shadow: 0 2px 10px rgba(45, 31, 18, 0.04);
     }
 
     .teams-tile.is-me {
@@ -664,7 +682,7 @@
       height: 52px;
       border-radius: 50%;
       background: var(--accent-grad);
-      color: #fff;
+      color: #fffdf9;
       font-weight: 800;
       font-size: 1.18rem;
       display: flex;
@@ -684,7 +702,7 @@
     .teams-tile-name {
       font-weight: 700;
       font-size: 0.88rem;
-      color: #fff;
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -710,9 +728,9 @@
     }
 
     .teams-ctrl-btn {
-      background: var(--bg-input);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      color: #fff;
+      color: var(--text-main);
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
@@ -721,9 +739,9 @@
     }
 
     .teams-ctrl-btn.muted {
-      background: rgba(242, 63, 67, 0.2);
+      background: rgba(201, 56, 59, 0.14);
       border-color: var(--red);
-      color: #ff9497;
+      color: var(--red);
     }
 
     .teams-ctrl-btn.hangup {
@@ -748,9 +766,9 @@
 
     .search-bar-wrap input {
       flex: 1;
-      background: var(--bg-input);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 7px 12px;
       color: var(--text-main);
       font-size: 0.88rem;
@@ -778,11 +796,11 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #e6e9ef;
+      color: var(--text-main);
     }
 
     .pinned-text strong {
-      color: var(--yellow);
+      color: var(--brand);
     }
 
     .unpin-btn {
@@ -804,16 +822,18 @@
     }
 
     .welcome-banner {
-      padding: 15px 16px;
-      border-radius: 14px;
+      padding: 16px 18px;
+      border-radius: 18px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       margin-bottom: 10px;
+      box-shadow: 0 2px 10px rgba(45, 31, 18, 0.04);
     }
 
     .welcome-banner h3 {
-      font-size: 1.06rem;
+      font-size: 1.08rem;
       margin-bottom: 4px;
+      color: var(--text-main);
     }
 
     .welcome-banner p {
@@ -826,15 +846,19 @@
       display: flex;
       gap: 11px;
       align-items: flex-start;
-      padding: 6px 10px;
-      border-radius: 12px;
+      padding: 8px 12px;
+      border-radius: 16px;
       margin-top: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 6px rgba(45, 31, 18, 0.03);
     }
 
     .msg-row.grouped {
-      margin-top: 0;
-      padding-top: 2px;
-      padding-bottom: 2px;
+      margin-top: 2px;
+      padding-top: 5px;
+      padding-bottom: 5px;
+      border-radius: 12px;
     }
 
     .msg-spacer {
@@ -842,22 +866,14 @@
       flex-shrink: 0;
       text-align: center;
       font-size: 0.65rem;
-      color: transparent;
+      color: var(--text-muted);
       user-select: none;
       padding-top: 3px;
     }
 
-    .msg-row.grouped:hover .msg-spacer {
-      color: var(--text-muted);
-    }
-
     .msg-row.pinned-highlight {
-      background: rgba(240, 178, 50, 0.08);
-      border: 1px solid rgba(240, 178, 50, 0.25);
-    }
-
-    .msg-row:hover {
-      background: rgba(255, 255, 255, 0.025);
+      background: #fff8eb;
+      border-color: rgba(200, 134, 20, 0.45);
     }
 
     .msg-content {
@@ -868,11 +884,11 @@
     .reply-quote {
       font-size: 0.77rem;
       color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--bg-input);
       border-right: 3px solid var(--brand);
       padding: 4px 9px;
-      border-radius: 6px;
-      margin-bottom: 4px;
+      border-radius: 7px;
+      margin-bottom: 5px;
     }
 
     .msg-meta {
@@ -887,6 +903,7 @@
       font-weight: 700;
       font-size: 0.92rem;
       cursor: pointer;
+      color: var(--text-main);
     }
 
     .role-badge {
@@ -895,8 +912,8 @@
       border-radius: 999px;
       font-weight: 700;
       background: var(--brand-glow);
-      color: #d7dcff;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--brand);
+      border: 1px solid rgba(140, 88, 58, 0.22);
     }
 
     .msg-time {
@@ -912,9 +929,9 @@
 
     .msg-text {
       font-size: 0.94rem;
-      line-height: 1.5;
+      line-height: 1.55;
       word-wrap: break-word;
-      color: #ebedf2;
+      color: var(--text-main);
       white-space: pre-line;
     }
 
@@ -933,11 +950,11 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 5px;
-      margin-top: 6px;
+      margin-top: 7px;
     }
 
     .reaction-chip {
-      background: var(--bg-card);
+      background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 2px 8px;
@@ -950,6 +967,8 @@
     .reaction-chip.reacted {
       border-color: var(--brand);
       background: var(--brand-glow);
+      color: var(--brand);
+      font-weight: 700;
     }
 
     .action-mini-btn {
@@ -963,8 +982,8 @@
     }
 
     .action-mini-btn:hover {
-      background: var(--bg-hover);
-      color: #fff;
+      background: var(--bg-input);
+      color: var(--text-main);
     }
 
     .action-mini-btn.del {
@@ -1015,20 +1034,26 @@
       border: 1px solid var(--border);
       color: var(--text-main);
       border-radius: 999px;
-      padding: 4px 11px;
+      padding: 5px 12px;
       font-size: 0.79rem;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(45, 31, 18, 0.03);
+    }
+
+    .q-emoji:hover {
+      background: var(--bg-input);
     }
 
     .input-bar {
-      background: var(--bg-input);
-      border-radius: 14px;
-      padding: 6px 10px;
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 7px 11px;
       display: flex;
       align-items: center;
       gap: 8px;
       border: 1px solid var(--border);
+      box-shadow: 0 3px 12px rgba(45, 31, 18, 0.05);
     }
 
     .input-bar:focus-within {
@@ -1047,32 +1072,36 @@
     }
 
     .attach-btn {
-      background: var(--bg-card);
+      background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-muted);
       width: 34px;
       height: 34px;
-      border-radius: 9px;
+      border-radius: 11px;
       font-size: 0.86rem;
       cursor: pointer;
       flex-shrink: 0;
     }
 
     .attach-btn:hover {
-      color: #fff;
+      color: var(--text-main);
       border-color: var(--brand);
     }
 
     .send-btn {
       background: var(--brand);
-      color: #fff;
+      color: #fffdf9;
       border: none;
-      border-radius: 10px;
-      padding: 8px 15px;
+      border-radius: 12px;
+      padding: 8px 16px;
       font-weight: 700;
       font-size: 0.86rem;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      background: var(--brand-hover);
     }
 
     .members-panel {
@@ -1096,15 +1125,15 @@
       align-items: center;
       gap: 10px;
       padding: 8px;
-      border-radius: 10px;
-      margin-bottom: 4px;
+      border-radius: 12px;
+      margin-bottom: 5px;
       cursor: pointer;
-      border: 1px solid transparent;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
     }
 
     .member-item:hover {
-      background: var(--bg-hover);
-      border-color: var(--border);
+      background: var(--bg-input);
     }
 
     .member-details {
@@ -1119,6 +1148,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
+      color: var(--text-main);
     }
 
     .member-details small {
@@ -1131,7 +1161,7 @@
 
     .member-bio-line {
       font-size: 0.69rem;
-      color: #b7c0d1;
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1141,7 +1171,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.58);
+      background: rgba(35, 25, 16, 0.35);
       z-index: 20;
     }
 
@@ -1153,7 +1183,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(35, 25, 16, 0.48);
       z-index: 60;
       align-items: center;
       justify-content: center;
@@ -1169,17 +1199,19 @@
       max-width: 410px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       max-height: 90dvh;
       overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(35, 25, 16, 0.14);
     }
 
     .modal-card h3 {
       font-size: 1.06rem;
+      color: var(--text-main);
     }
 
     .modal-hint {
@@ -1200,7 +1232,7 @@
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 9px 12px;
       color: var(--text-main);
       font-size: 0.9rem;
@@ -1218,7 +1250,7 @@
       gap: 12px;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 10px;
     }
 
@@ -1227,7 +1259,7 @@
       height: 54px;
       border-radius: 50%;
       background: var(--accent-grad);
-      color: #fff;
+      color: #fffdf9;
       font-weight: 800;
       font-size: 1.2rem;
       display: flex;
@@ -1254,7 +1286,7 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-main);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 8px 13px;
       font-size: 0.86rem;
       cursor: pointer;
@@ -1379,7 +1411,7 @@
       <p class="modal-hint" id="memberCardActivity" style="color:var(--text-main);"></p>
       <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:10px;">
         <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">السيرة الذاتية</div>
-        <div id="memberCardBio" style="font-size:0.86rem; line-height:1.5; color:#e6e9ef;">لا توجد سيرة ذاتية مكتوبة.</div>
+        <div id="memberCardBio" style="font-size:0.86rem; line-height:1.5; color:var(--text-main);">لا توجد سيرة ذاتية مكتوبة.</div>
       </div>
       <div class="modal-actions">
         <button type="button" class="send-btn" onclick="mentionSelectedMember()">منشن في الشات</button>
@@ -1413,7 +1445,7 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span>مجلس الأصدقاء</span>
-          <span class="server-sub-pill">V5.8</span>
+          <span class="server-sub-pill">بيج فاخر</span>
         </div>
 
         <div class="room-code-banner">
@@ -1488,7 +1520,7 @@
       <div class="header-actions">
         <button class="top-action-btn" onclick="openProfileModal()" title="تعديل الملف الشخصي">👤</button>
         <button class="top-action-btn" id="searchToggleBtn" onclick="toggleSearchBar()" title="بحث في القناة">🔍</button>
-        <button class="top-action-btn" onclick="toggleTheme()" title="تبديل الثيم">🎨</button>
+        <button class="top-action-btn" onclick="toggleTheme()" title="تبديل درجة البيج">🎨</button>
         <button class="members-btn" onclick="toggleMembers()" title="الأعضاء">👥</button>
       </div>
     </header>
@@ -1540,7 +1572,7 @@
 
       <div class="replying-banner" id="replyBanner">
         <span id="replyTargetText">الرد على رسالة...</span>
-        <button type="button" style="background:none;border:none;color:#fff;cursor:pointer;" onclick="cancelReply()">✕</button>
+        <button type="button" style="background:none;border:none;color:var(--text-main);cursor:pointer;" onclick="cancelReply()">✕</button>
       </div>
 
       <form class="input-bar" onsubmit="sendMessage(event)">
@@ -2346,7 +2378,7 @@
         author: username,
         avatar: avatarData || "",
         role,
-        color: "#5e6ad2",
+        color: "#8c583a",
         time: nowTime(),
         createdAt: Date.now(),
         text: caption,
@@ -2546,7 +2578,7 @@
           div.className = "member-item";
           div.onclick = () => openMemberCardModal(u);
           div.innerHTML = `
-            <div class="avatar" style="background:#5e6ad2;">
+            <div class="avatar" style="background:#8c583a;">
               <div class="avatar-inner">${renderAvatarMarkup(u.name, u.avatar)}</div>
               <span class="status-dot ${escapeHtml(u.presenceState)}"></span>
             </div>
@@ -2698,12 +2730,12 @@
 
         const avatarOrSpacer = isGrouped
           ? `<div class="msg-spacer">${escapeHtml(msg.time || "")}</div>`
-          : `<div class="avatar" style="background:${msg.color || "#5e6ad2"};"><div class="avatar-inner">${renderAvatarMarkup(msg.author, msg.avatar)}</div></div>`;
+          : `<div class="avatar" style="background:${msg.color || "#8c583a"};"><div class="avatar-inner">${renderAvatarMarkup(msg.author, msg.avatar)}</div></div>`;
 
         const headerHtml = isGrouped
           ? ""
           : `<div class="msg-meta">
-               <span class="msg-author" style="color:${msg.color || "#fff"}">${escapeHtml(msg.author)}</span>
+               <span class="msg-author">${escapeHtml(msg.author)}</span>
                ${msg.role ? `<span class="role-badge">${escapeHtml(msg.role)}</span>` : ""}
                <span class="msg-time">${escapeHtml(msg.time || "")}</span>
              </div>`;
@@ -2796,7 +2828,7 @@
           senderId: "system",
           author: "نظام المجلس",
           role: "BOT",
-          color: "#9b5de5",
+          color: "#8c583a",
           time: nowTime(),
           text: "الأوامر المتاحة:\n• /mood [نشاطك] — لتحديث حالتك للجميع\n• /clear — لمسح رسائل القناة الحالية\n• /help — لعرض الأوامر"
         });
@@ -2824,7 +2856,7 @@
             author: username,
             avatar: avatarData || "",
             role,
-            color: "#23a55a",
+            color: "#1f8a4c",
             time: nowTime(),
             text: `حدث حالته إلى: "${moodText}"`
           });
@@ -2854,7 +2886,7 @@
         author: username,
         avatar: avatarData || "",
         role,
-        color: "#5e6ad2",
+        color: "#8c583a",
         time: nowTime(),
         createdAt: Date.now(),
         text,
