@@ -1413,7 +1413,7 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span>مجلس الأصدقاء</span>
-          <span class="server-sub-pill">V5.7</span>
+          <span class="server-sub-pill">V5.8</span>
         </div>
 
         <div class="room-code-banner">
@@ -1612,19 +1612,16 @@
         { urls: "stun:stun.l.google.com:19302" },
         { urls: "stun:stun1.l.google.com:19302" },
         { urls: "stun:stun2.l.google.com:19302" },
-        { urls: "stun:openrelay.metered.ca:80" },
+        { urls: "stun:stun3.l.google.com:19302" },
+        { urls: "stun:stun4.l.google.com:19302" },
+        { urls: "stun:global.stun.twilio.com:3478" },
         {
-          urls: "turn:openrelay.metered.ca:80",
-          username: "openrelayproject",
-          credential: "openrelayproject"
-        },
-        {
-          urls: "turn:openrelay.metered.ca:443",
+          urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443", "turns:openrelay.metered.ca:443"],
           username: "openrelayproject",
           credential: "openrelayproject"
         }
       ],
-      iceCandidatePoolSize: 4
+      iceCandidatePoolSize: 6
     };
 
     function getRoomBasePath() {
@@ -1841,20 +1838,22 @@
     }
 
     function getAggregateVoiceLinkState() {
-      const states = Object.values(peerConnections).map(pc => pc.connectionState);
-      if (!states.length) {
+      const pcs = Object.values(peerConnections);
+      if (!pcs.length) {
         const now = Date.now();
         const othersCount = Object.entries(voiceRoomsData[activeVoiceRoomId] || {})
           .filter(([uid, u]) => uid !== clientId && u && (now - (u.updatedAt || 0) < 20000)).length;
         return othersCount > 0 ? { label: "الحالة: جاري الربط", cls: "" } : { label: "الحالة: بانتظار مشارك", cls: "" };
       }
-      if (states.some(s => s === "connected")) {
+
+      const iceStates = pcs.map(pc => pc.iceConnectionState || pc.connectionState);
+      if (pcs.some(pc => pc.connectionState === "connected" || pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed")) {
         return { label: "الحالة: مرتبط", cls: "connected" };
       }
-      if (states.some(s => s === "failed" || s === "disconnected")) {
-        return { label: "الحالة: فشل / انقطع", cls: "failed" };
+      if (pcs.some(pc => pc.connectionState === "failed" || pc.iceConnectionState === "failed")) {
+        return { label: "الحالة: فشل الربط (ICE)", cls: "failed" };
       }
-      return { label: "الحالة: جاري الربط", cls: "" };
+      return { label: `الحالة: جاري الربط (${iceStates[0] || "checking"})`, cls: "" };
     }
 
     function updateVoiceLinkBadge() {
@@ -2039,9 +2038,13 @@
         }
       };
 
+      pc.oniceconnectionstatechange = () => {
+        updateVoiceLinkBadge();
+      };
+
       pc.onconnectionstatechange = () => {
         updateVoiceLinkBadge();
-        if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+        if (pc.connectionState === "closed") {
           try { pc.close(); } catch (e) {}
           delete peerConnections[remoteUid];
           delete peerCallStartedAt[remoteUid];
@@ -2133,7 +2136,8 @@
 
         const existing = peerConnections[uid];
         const startedAt = peerCallStartedAt[uid] || 0;
-        const stuckTooLong = existing && existing.connectionState !== "connected" && (now - startedAt > 9000);
+        const isConnected = existing && (existing.connectionState === "connected" || existing.iceConnectionState === "connected" || existing.iceConnectionState === "completed");
+        const stuckTooLong = existing && !isConnected && (now - startedAt > 11000);
 
         if (String(clientId) < String(uid) && (!existing || stuckTooLong)) {
           startOfferToPeer(activeVoiceRoomId, uid, !!stuckTooLong);
