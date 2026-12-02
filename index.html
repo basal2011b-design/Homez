@@ -457,7 +457,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Teams-like Voice Call Stage */
     .teams-stage {
       display: none;
       flex-direction: column;
@@ -1191,7 +1190,7 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span>مجلس الأصدقاء</span>
-          <span class="server-sub-pill">V5.3</span>
+          <span class="server-sub-pill">V5.4</span>
         </div>
         <div class="channels-list">
           <div class="category-title">
@@ -1352,13 +1351,13 @@
     let lastTypingText = "";
     let lastTypingSent = 0;
 
-    // WebRTC + Teams Stage state
     let activeVoiceRoomId = null;
     let activeVoiceRoomLabel = "";
     let teamsMinimized = false;
     let localAudioStream = null;
     let voiceMuted = false;
     let peerConnections = {};
+    let peerCallStartedAt = {};
     let processedSignalKeys = new Set();
 
     const rtcConfig = {
@@ -1366,8 +1365,19 @@
         { urls: "stun:stun.l.google.com:19302" },
         { urls: "stun:stun1.l.google.com:19302" },
         { urls: "stun:stun2.l.google.com:19302" },
-        { urls: "stun:stun3.l.google.com:19302" }
-      ]
+        { urls: "stun:openrelay.metered.ca:80" },
+        {
+          urls: "turn:openrelay.metered.ca:80",
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        },
+        {
+          urls: "turn:openrelay.metered.ca:443",
+          username: "openrelayproject",
+          credential: "openrelayproject"
+        }
+      ],
+      iceCandidatePoolSize: 4
     };
 
     function toggleTeamsMinimize() {
@@ -1458,6 +1468,14 @@
       audioEl.play().catch(() => {});
     }
 
+    function unlockRemoteAudios() {
+      document.querySelectorAll("#remoteAudioContainer audio").forEach(el => {
+        el.muted = false;
+        el.volume = 1.0;
+        el.play().catch(() => {});
+      });
+    }
+
     function removeRemoteAudio(remoteUid) {
       const audioId = "aud_" + remoteUid.replace(/[^a-zA-Z0-9_-]/g, "_");
       const audioEl = document.getElementById(audioId);
@@ -1486,6 +1504,7 @@
 
       const pc = new RTCPeerConnection(rtcConfig);
       peerConnections[remoteUid] = pc;
+      peerCallStartedAt[remoteUid] = Date.now();
 
       if (localAudioStream) {
         localAudioStream.getTracks().forEach(track => {
@@ -1506,9 +1525,10 @@
       };
 
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === "failed" || pc.connectionState === "closed" || pc.connectionState === "disconnected") {
+        if (pc.connectionState === "failed" || pc.connectionState === "closed") {
           try { pc.close(); } catch (e) {}
           delete peerConnections[remoteUid];
+          delete peerCallStartedAt[remoteUid];
           removeRemoteAudio(remoteUid);
         }
       };
@@ -1516,8 +1536,13 @@
       return pc;
     }
 
-    async function startOfferToPeer(roomId, remoteUid) {
+    async function startOfferToPeer(roomId, remoteUid, forceNew = false) {
+      if (forceNew && peerConnections[remoteUid]) {
+        try { peerConnections[remoteUid].close(); } catch (e) {}
+        delete peerConnections[remoteUid];
+      }
       if (peerConnections[remoteUid]) return;
+
       const pc = createPeerConnection(roomId, remoteUid);
       try {
         const offer = await pc.createOffer({ offerToReceiveAudio: true });
@@ -1547,21 +1572,32 @@
           if (now - (sig.createdAt || 0) > 25000) continue;
 
           const fromUid = sig.fromUid;
-          const pc = createPeerConnection(roomId, fromUid);
 
           if (sig.type === "offer" && sig.payload) {
+            let pc = peerConnections[fromUid];
+            if (pc && pc.signalingState !== "stable") {
+              try { pc.close(); } catch (e) {}
+              delete peerConnections[fromUid];
+              pc = null;
+            }
+            if (!pc) pc = createPeerConnection(roomId, fromUid);
+
             await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
             await sendVoiceSignal(roomId, fromUid, "answer", pc.localDescription.toJSON());
           } else if (sig.type === "answer" && sig.payload) {
-            if (pc.signalingState === "have-local-offer") {
+            const pc = peerConnections[fromUid];
+            if (pc && pc.signalingState === "have-local-offer") {
               await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
             }
           } else if (sig.type === "ice" && sig.payload) {
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(sig.payload));
-            } catch (e) {}
+            const pc = peerConnections[fromUid];
+            if (pc && pc.remoteDescription) {
+              try {
+                await pc.addIceCandidate(new RTCIceCandidate(sig.payload));
+              } catch (e) {}
+            }
           }
         }
       } catch (e) {}
@@ -1575,8 +1611,13 @@
       Object.entries(roomMembers).forEach(([uid, info]) => {
         if (uid === clientId) return;
         if (!info || (now - (info.updatedAt || 0) > 20000)) return;
-        if (String(clientId) < String(uid) && !peerConnections[uid]) {
-          startOfferToPeer(activeVoiceRoomId, uid);
+
+        const existing = peerConnections[uid];
+        const startedAt = peerCallStartedAt[uid] || 0;
+        const stuckTooLong = existing && existing.connectionState !== "connected" && (now - startedAt > 9000);
+
+        if (String(clientId) < String(uid) && (!existing || stuckTooLong)) {
+          startOfferToPeer(activeVoiceRoomId, uid, !!stuckTooLong);
         }
       });
 
@@ -1588,6 +1629,8 @@
         openProfileModal();
         return;
       }
+      unlockRemoteAudios();
+
       if (activeVoiceRoomId === roomId) {
         teamsMinimized = false;
         renderTeamsStage(true);
@@ -1631,6 +1674,7 @@
     }
 
     function toggleVoiceMute() {
+      unlockRemoteAudios();
       if (!localAudioStream) return;
       voiceMuted = !voiceMuted;
       localAudioStream.getAudioTracks().forEach(t => {
@@ -1653,6 +1697,7 @@
         try { pc.close(); } catch (e) {}
       });
       peerConnections = {};
+      peerCallStartedAt = {};
       document.getElementById("remoteAudioContainer").innerHTML = "";
 
       if (localAudioStream) {
