@@ -75,6 +75,7 @@
       padding: 14px 0;
       gap: 10px;
       border-left: 1px solid var(--border);
+      overflow-y: auto;
     }
 
     .server-icon {
@@ -88,11 +89,13 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.88rem;
       cursor: pointer;
       position: relative;
       user-select: none;
       box-shadow: 0 2px 6px rgba(40, 28, 18, 0.05);
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
     }
 
     .server-icon.active {
@@ -116,6 +119,7 @@
       width: 28px;
       height: 1px;
       background: var(--border);
+      flex-shrink: 0;
     }
 
     .channels-bar {
@@ -171,15 +175,16 @@
     }
 
     .room-code-meta strong {
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       color: var(--text-main);
+      letter-spacing: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .room-code-meta span {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--text-muted);
     }
 
@@ -199,8 +204,34 @@
       background: var(--bg-hover);
     }
 
+    .groups-switcher-strip {
+      display: flex;
+      gap: 6px;
+      padding: 0 10px 6px;
+      overflow-x: auto;
+    }
+
+    .group-chip-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      letter-spacing: 1px;
+    }
+
+    .group-chip-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fffdf9;
+    }
+
     .channels-list {
-      padding: 6px 10px 12px;
+      padding: 4px 10px 12px;
       flex: 1;
       overflow-y: auto;
     }
@@ -352,7 +383,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       border-top: 1px solid var(--border);
     }
 
@@ -1196,28 +1227,69 @@
 
     .modal-card {
       width: 100%;
-      max-width: 410px;
+      max-width: 420px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 22px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       max-height: 90dvh;
       overflow-y: auto;
-      box-shadow: 0 12px 32px rgba(35, 25, 16, 0.14);
+      box-shadow: 0 14px 36px rgba(35, 25, 16, 0.14);
     }
 
     .modal-card h3 {
-      font-size: 1.06rem;
+      font-size: 1.08rem;
       color: var(--text-main);
     }
 
     .modal-hint {
-      font-size: 0.78rem;
+      font-size: 0.79rem;
       color: var(--text-muted);
-      line-height: 1.5;
+      line-height: 1.55;
+    }
+
+    .modal-error {
+      font-size: 0.78rem;
+      color: var(--red);
+      background: rgba(201, 56, 59, 0.1);
+      border: 1px solid rgba(201, 56, 59, 0.25);
+      padding: 8px 11px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .modal-error.show {
+      display: block;
+    }
+
+    .code-5-slots {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      direction: ltr;
+      margin: 4px 0;
+    }
+
+    .code-slot-input {
+      width: 100%;
+      height: 52px;
+      text-align: center;
+      font-size: 1.28rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .code-slot-input:focus {
+      border-color: var(--brand);
+      background: var(--bg-card);
     }
 
     .modal-card label {
@@ -1233,7 +1305,7 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       color: var(--text-main);
       font-size: 0.9rem;
       outline: none;
@@ -1242,6 +1314,7 @@
 
     .modal-card input:focus, .modal-card select:focus, .modal-card textarea:focus {
       border-color: var(--brand);
+      background: var(--bg-card);
     }
 
     .avatar-upload-row {
@@ -1255,8 +1328,8 @@
     }
 
     .avatar-preview-box {
-      width: 54px;
-      height: 54px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       background: var(--accent-grad);
       color: #fffdf9;
@@ -1277,9 +1350,11 @@
 
     .modal-actions {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
       margin-top: 4px;
+      flex-wrap: wrap;
     }
 
     .cancel-btn {
@@ -1288,7 +1363,7 @@
       color: var(--text-main);
       border-radius: 11px;
       padding: 8px 13px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
 
@@ -1328,28 +1403,54 @@
   <div id="overlay" class="overlay" onclick="closeDrawers()"></div>
   <div id="remoteAudioContainer"></div>
 
-  <div id="roomGateModal" class="modal-backdrop">
-    <form class="modal-card" onsubmit="submitRoomCode(event)">
-      <h3>الدخول إلى روم برقم سري</h3>
-      <p class="modal-hint">اكتب الرقم السري للروم (مثال: 642543). إذا كان الرقم موجوداً راح تدخل على الروم، وإذا كان جديد تقدر تسميه وتنشئه مباشرة.</p>
+  <!-- شاشة تسجيل الدخول وحفظ الحساب -->
+  <div id="loginModal" class="modal-backdrop">
+    <form class="modal-card" onsubmit="submitLoginAccount(event)">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h3>تسجيل الدخول إلى حسابك</h3>
+        <span class="server-sub-pill">حساب محفوظ</span>
+      </div>
+      <p class="modal-hint">اكتب اسم حسابك لتسجيل الدخول واسترجاع صورتك وسيرتك الذاتية وبياناتك من أي جهاز. إذا كان الاسم جديداً راح يُنشأ حساب لك فوراً.</p>
+      <div class="modal-error" id="loginErrorBox"></div>
       <label>
-        الرقم السري للروم
-        <input type="text" id="roomPinInput" placeholder="مثال: 642543" maxlength="20" required />
+        اسم الحساب (معرّف الدخول)
+        <input type="text" id="loginUsernameInput" placeholder="مثال: باسل أو user123" maxlength="28" required />
       </label>
       <label>
-        اسم الروم (مطلوب فقط إذا كان الرقم جديداً)
-        <input type="text" id="roomTitleInput" placeholder="مثال: شلة الليل" maxlength="32" />
+        رمز سري للحساب (اختياري — لحماية حسابك)
+        <input type="password" id="loginPasscodeInput" placeholder="اتركه فارغاً إذا ما تبي رمز" maxlength="24" />
       </label>
       <div class="modal-actions">
-        <button type="button" class="cancel-btn" onclick="closeRoomGateModal()">إغلاق</button>
-        <button type="submit" class="send-btn">دخول / إنشاء الروم</button>
+        <span class="modal-hint" id="loginStatusHint">جاهز للدخول</span>
+        <button type="submit" class="send-btn" id="loginSubmitBtn">دخول / إنشاء حساب</button>
       </div>
     </form>
   </div>
 
+  <!-- نافذة الدخول للمجموعة برمز من 5 خانات -->
+  <div id="roomGateModal" class="modal-backdrop">
+    <form class="modal-card" onsubmit="submitRoomCode(event)">
+      <h3>دخول أو إضافة مجموعة (5 خانات)</h3>
+      <p class="modal-hint">اكتب 5 أحرف أو أرقام في الخانات الخمس للدخول على المجموعة أو إضافتها لقائمتك.</p>
+      <div class="modal-error" id="roomErrorBox"></div>
+      <div class="code-5-slots" id="code5Slots">
+        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
+        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
+        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
+        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
+        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="closeRoomGateModal()">إغلاق</button>
+        <button type="submit" class="send-btn">دخول المجموعة</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- نافذة تعديل الملف الشخصي -->
   <div id="profileModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="saveProfileFromModal(event)">
-      <h3>تعديل الملف الشخصي</h3>
+      <h3>تعديل الملف الشخصي وحفظه</h3>
       <div class="avatar-upload-row">
         <div class="avatar-preview-box" id="avatarPreviewBox">؟</div>
         <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
@@ -1394,11 +1495,13 @@
         <textarea id="modalBioInput" rows="2" placeholder="اكتب نبذة قصيرة عنك أو اهتماماتك..." maxlength="140"></textarea>
       </label>
       <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="logoutAccount()">تبديل الحساب</button>
         <button type="submit" class="send-btn">حفظ التعديلات</button>
       </div>
     </form>
   </div>
 
+  <!-- بطاقة عضو -->
   <div id="memberCardModal" class="modal-backdrop" onclick="closeMemberCardModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; align-items:center; gap:12px;">
@@ -1420,6 +1523,7 @@
     </div>
   </div>
 
+  <!-- إرسال صورة -->
   <div id="imageModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="sendImageFromModal(event)">
       <h3>إرسال صورة عبر رابط</h3>
@@ -1445,16 +1549,18 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span>مجلس الأصدقاء</span>
-          <span class="server-sub-pill">بيج فاخر</span>
+          <span class="server-sub-pill">5 خانات</span>
         </div>
 
         <div class="room-code-banner">
           <div class="room-code-meta">
-            <strong id="sidebarRoomName">روم المجلس</strong>
-            <span id="sidebarRoomPin">الرقم: 642543</span>
+            <strong id="sidebarRoomCode">MAJ01</strong>
+            <span id="sidebarRoomSub">مجموعاتك المحفوظة</span>
           </div>
-          <button type="button" class="switch-room-btn" onclick="openRoomGateModal()">تغيير الروم</button>
+          <button type="button" class="switch-room-btn" onclick="openRoomGateModal()">+ مجموعة</button>
         </div>
+
+        <div class="groups-switcher-strip" id="groupsSwitcherStrip"></div>
 
         <div class="channels-list">
           <div class="category-title">
@@ -1495,10 +1601,11 @@
             <span class="status-dot" id="myStatusDot"></span>
           </div>
           <div class="user-name-box">
-            <strong id="myName">اختر اسمك</strong>
-            <span id="myActivity">متصل الآن 🚀</span>
+            <strong id="myName">تسجيل الدخول</strong>
+            <span id="myActivity">اضغط للدخول أو التعديل</span>
           </div>
         </div>
+        <button class="panel-icon-btn" onclick="openLoginModal()" title="تسجيل الدخول / تبديل الحساب">🔑</button>
         <button class="panel-icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="الصوت">🔊</button>
       </div>
     </div>
@@ -1518,6 +1625,8 @@
         </div>
       </div>
       <div class="header-actions">
+        <button class="top-action-btn" onclick="openRoomGateModal()" title="دخول أو إضافة مجموعة (5 خانات)">➕</button>
+        <button class="top-action-btn" onclick="openLoginModal()" title="حسابي / تسجيل الدخول">🔐</button>
         <button class="top-action-btn" onclick="openProfileModal()" title="تعديل الملف الشخصي">👤</button>
         <button class="top-action-btn" id="searchToggleBtn" onclick="toggleSearchBar()" title="بحث في القناة">🔍</button>
         <button class="top-action-btn" onclick="toggleTheme()" title="تبديل درجة البيج">🎨</button>
@@ -1599,8 +1708,20 @@
       { id: "tech", name: "برمجة", topic: "أفكار وأكواد ومشاريع" }
     ];
 
-    let activeRoomPin = localStorage.getItem("majlis_room_pin") || "";
-    let roomsMeta = {};
+    function normalize5Code(raw) {
+      return String(raw || "").replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "").toUpperCase().slice(0, 5);
+    }
+
+    let joinedGroups = JSON.parse(localStorage.getItem("majlis_joined_groups") || "[]").map(normalize5Code).filter(c => c.length === 5);
+    if (!joinedGroups.length) joinedGroups = ["MAJ01"];
+
+    let activeGroupCode = normalize5Code(localStorage.getItem("majlis_active_group") || joinedGroups[0] || "MAJ01");
+    if (activeGroupCode.length !== 5) activeGroupCode = joinedGroups[0];
+    if (!joinedGroups.includes(activeGroupCode)) joinedGroups.unshift(activeGroupCode);
+    localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
+    localStorage.setItem("majlis_active_group", activeGroupCode);
+
+    let accountKey = localStorage.getItem("majlis_account_key") || "";
     let activeChannelId = "general";
     let username = localStorage.getItem("majlis_username") || "";
     let avatarData = localStorage.getItem("majlis_avatar") || "";
@@ -1656,68 +1777,87 @@
       iceCandidatePoolSize: 6
     };
 
-    function getRoomBasePath() {
-      const safePin = (activeRoomPin || "642543").replace(/[^a-zA-Z0-9_-]/g, "_");
-      return `rooms/${safePin}`;
+    function getCodeSlotInputs() {
+      return Array.from(document.querySelectorAll("#code5Slots .code-slot-input"));
     }
 
-    function openRoomGateModal() {
-      document.getElementById("roomPinInput").value = activeRoomPin || "";
-      document.getElementById("roomTitleInput").value = roomsMeta[activeRoomPin]?.title || "";
+    function setup5SlotInputs() {
+      const inputs = getCodeSlotInputs();
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener("input", () => {
+          const clean = normalize5Code(inp.value);
+          inp.value = clean.slice(0, 1);
+          if (clean.length > 1) {
+            clean.split("").forEach((ch, offset) => {
+              if (inputs[idx + offset]) inputs[idx + offset].value = ch;
+            });
+            const nextEmpty = inputs.find(i => !i.value) || inputs[inputs.length - 1];
+            nextEmpty.focus();
+            return;
+          }
+          if (inp.value && inputs[idx + 1]) {
+            inputs[idx + 1].focus();
+          }
+        });
+
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Backspace" && !inp.value && inputs[idx - 1]) {
+            inputs[idx - 1].focus();
+          }
+        });
+
+        inp.addEventListener("paste", e => {
+          e.preventDefault();
+          const pasted = normalize5Code((e.clipboardData || window.clipboardData).getData("text") || "");
+          if (!pasted) return;
+          inputs.forEach((slot, i) => {
+            slot.value = pasted[i] || "";
+          });
+          const target = inputs[Math.min(pasted.length, inputs.length - 1)];
+          target.focus();
+        });
+      });
+    }
+
+    function read5SlotCode() {
+      return normalize5Code(getCodeSlotInputs().map(i => i.value).join(""));
+    }
+
+    function openRoomGateModal(prefillCode = "") {
+      const errBox = document.getElementById("roomErrorBox");
+      errBox.textContent = "";
+      errBox.classList.remove("show");
+      const inputs = getCodeSlotInputs();
+      const norm = normalize5Code(prefillCode);
+      inputs.forEach((inp, i) => {
+        inp.value = norm[i] || "";
+      });
       document.getElementById("roomGateModal").classList.add("show");
-      setTimeout(() => document.getElementById("roomPinInput").focus(), 50);
+      setTimeout(() => {
+        const firstEmpty = inputs.find(i => !i.value) || inputs[0];
+        firstEmpty.focus();
+      }, 50);
     }
 
     function closeRoomGateModal() {
-      if (!activeRoomPin) {
-        activeRoomPin = "642543";
-        localStorage.setItem("majlis_room_pin", activeRoomPin);
-        updateRoomBanner();
-      }
       document.getElementById("roomGateModal").classList.remove("show");
     }
 
-    async function submitRoomCode(e) {
-      e.preventDefault();
-      const pin = document.getElementById("roomPinInput").value.trim();
-      const customTitle = document.getElementById("roomTitleInput").value.trim();
-      if (!pin) return;
-
-      const safePin = pin.replace(/[^a-zA-Z0-9_-]/g, "_");
-      let roomInfo = null;
-      try {
-        const res = await fetch(`${DB_URL}/rooms_meta/${safePin}.json`);
-        roomInfo = await res.json();
-      } catch (err) {}
-
-      if (!roomInfo) {
-        const titleToSave = customTitle || `روم ${pin}`;
-        roomInfo = { title: titleToSave, pin, createdAt: Date.now() };
-        try {
-          await fetch(`${DB_URL}/rooms_meta/${safePin}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(roomInfo)
-          });
-        } catch (err) {}
-      } else if (customTitle) {
-        roomInfo = { ...roomInfo, title: customTitle };
-        try {
-          await fetch(`${DB_URL}/rooms_meta/${safePin}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(roomInfo)
-          });
-        } catch (err) {}
-      }
+    async function switchToGroupCode(code, forceReload = false) {
+      const clean = normalize5Code(code);
+      if (clean.length !== 5) return;
+      if (!forceReload && clean === activeGroupCode) return;
 
       if (activeVoiceRoomId) {
         await leaveVoiceRoom(true);
       }
 
-      activeRoomPin = pin;
-      roomsMeta[safePin] = roomInfo;
-      localStorage.setItem("majlis_room_pin", activeRoomPin);
+      activeGroupCode = clean;
+      if (!joinedGroups.includes(clean)) {
+        joinedGroups.unshift(clean);
+      }
+      localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
+      localStorage.setItem("majlis_active_group", activeGroupCode);
 
       messagesByChannel = {};
       pinnedByChannel = {};
@@ -1731,24 +1871,187 @@
       lastVoiceSignature = "";
       lastTeamsGridSignature = "";
 
-      document.getElementById("roomGateModal").classList.remove("show");
       updateRoomBanner();
+      renderServers();
       renderMessages(true);
       renderMembers(true);
       renderVoiceRoomsList(true);
-      publishPresence();
-      syncAllFromFirebase();
+      await publishPresence();
+      await syncAllFromFirebase();
+    }
+
+    async function submitRoomCode(e) {
+      e.preventDefault();
+      const code = read5SlotCode();
+      if (code.length !== 5) {
+        const errBox = document.getElementById("roomErrorBox");
+        errBox.textContent = "اكتب 5 خانات كاملة للدخول على المجموعة.";
+        errBox.classList.add("show");
+        return;
+      }
+
+      document.getElementById("roomGateModal").classList.remove("show");
+      await switchToGroupCode(code, true);
 
       if (!username) {
-        openProfileModal();
+        openLoginModal();
       }
     }
 
     function updateRoomBanner() {
-      const safePin = (activeRoomPin || "642543").replace(/[^a-zA-Z0-9_-]/g, "_");
-      const metaTitle = roomsMeta[safePin]?.title || `روم ${activeRoomPin || "642543"}`;
-      document.getElementById("sidebarRoomName").textContent = metaTitle;
-      document.getElementById("sidebarRoomPin").textContent = `الرقم السري: ${activeRoomPin || "642543"}`;
+      document.getElementById("sidebarRoomCode").textContent = activeGroupCode;
+      document.getElementById("sidebarRoomSub").textContent = `${joinedGroups.length} مجموعة مضافة`;
+
+      const strip = document.getElementById("groupsSwitcherStrip");
+      strip.innerHTML = "";
+      joinedGroups.forEach(code => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "group-chip-btn" + (code === activeGroupCode ? " active" : "");
+        btn.textContent = code;
+        btn.onclick = () => switchToGroupCode(code);
+        strip.appendChild(btn);
+      });
+    }
+
+    function getRoomBasePath() {
+      return `rooms/${encodeURIComponent(activeGroupCode)}`;
+    }
+
+    function sanitizeAccountKey(rawName) {
+      const cleaned = String(rawName || "").trim().toLowerCase().replace(/[^a-z0-9_\u0600-\u06FF-]/g, "_");
+      return cleaned || ("acc_" + clientId);
+    }
+
+    function openLoginModal(errorMsg = "") {
+      const errBox = document.getElementById("loginErrorBox");
+      if (errorMsg) {
+        errBox.textContent = errorMsg;
+        errBox.classList.add("show");
+      } else {
+        errBox.textContent = "";
+        errBox.classList.remove("show");
+      }
+      document.getElementById("loginUsernameInput").value = username || "";
+      document.getElementById("loginPasscodeInput").value = "";
+      document.getElementById("loginStatusHint").textContent = "جاهز للدخول";
+      document.getElementById("loginModal").classList.add("show");
+      setTimeout(() => document.getElementById("loginUsernameInput").focus(), 50);
+    }
+
+    async function submitLoginAccount(e) {
+      e.preventDefault();
+      const rawName = document.getElementById("loginUsernameInput").value.trim();
+      const passcode = document.getElementById("loginPasscodeInput").value;
+      if (!rawName) return;
+
+      const accId = sanitizeAccountKey(rawName);
+      const submitBtn = document.getElementById("loginSubmitBtn");
+      const statusHint = document.getElementById("loginStatusHint");
+      submitBtn.disabled = true;
+      statusHint.textContent = "جاري التحقق من الحساب...";
+
+      let existingAcc = null;
+      try {
+        const res = await fetch(`${DB_URL}/accounts/${encodeURIComponent(accId)}.json`);
+        existingAcc = await res.json();
+      } catch (err) {}
+
+      if (existingAcc) {
+        if (existingAcc.passcode && existingAcc.passcode !== passcode) {
+          submitBtn.disabled = false;
+          statusHint.textContent = "تعذر الدخول";
+          openLoginModal("الرمز السري للحساب غير صحيح.");
+          return;
+        }
+        accountKey = accId;
+        username = existingAcc.name || rawName;
+        avatarData = existingAcc.avatar || "";
+        role = existingAcc.role || "عضو";
+        presenceState = existingAcc.presenceState || "online";
+        activity = existingAcc.activity || "متصل الآن 🚀";
+        bioText = existingAcc.bio || "";
+      } else {
+        accountKey = accId;
+        username = rawName;
+        avatarData = "";
+        role = "عضو";
+        presenceState = "online";
+        activity = "متصل الآن 🚀";
+        bioText = "";
+        await saveAccountToCloud(passcode);
+      }
+
+      persistProfileLocal();
+      submitBtn.disabled = false;
+      document.getElementById("loginModal").classList.remove("show");
+      renderUser();
+      renderMembers(true);
+      renderTeamsStage(true);
+      publishPresence();
+      if (activeVoiceRoomId) publishVoicePresence();
+    }
+
+    async function saveAccountToCloud(newPasscode = undefined) {
+      if (!accountKey || !username) return;
+      let existingPasscode = "";
+      try {
+        const res = await fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}/passcode.json`);
+        existingPasscode = (await res.json()) || "";
+      } catch (e) {}
+
+      const payload = {
+        accountKey,
+        name: username,
+        avatar: avatarData || "",
+        role,
+        presenceState,
+        activity,
+        bio: bioText || "",
+        passcode: newPasscode !== undefined ? newPasscode : existingPasscode,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    }
+
+    function persistProfileLocal() {
+      localStorage.setItem("majlis_account_key", accountKey);
+      localStorage.setItem("majlis_username", username);
+      localStorage.setItem("majlis_avatar", avatarData);
+      localStorage.setItem("majlis_role", role);
+      localStorage.setItem("majlis_presence_state", presenceState);
+      localStorage.setItem("majlis_activity", activity);
+      localStorage.setItem("majlis_bio", bioText);
+    }
+
+    async function logoutAccount() {
+      if (activeVoiceRoomId) {
+        await leaveVoiceRoom(true);
+      }
+      accountKey = "";
+      username = "";
+      avatarData = "";
+      role = "عضو";
+      presenceState = "online";
+      activity = "متصل الآن 🚀";
+      bioText = "";
+      localStorage.removeItem("majlis_account_key");
+      localStorage.removeItem("majlis_username");
+      localStorage.removeItem("majlis_avatar");
+      localStorage.removeItem("majlis_role");
+      localStorage.removeItem("majlis_presence_state");
+      localStorage.removeItem("majlis_activity");
+      localStorage.removeItem("majlis_bio");
+      document.getElementById("profileModal").classList.remove("show");
+      renderUser();
+      openLoginModal();
     }
 
     function renderAvatarMarkup(nameText, photoSrc, cls = "") {
@@ -1803,6 +2106,10 @@
     }
 
     function openProfileModal() {
+      if (!username) {
+        openLoginModal();
+        return;
+      }
       draftAvatarData = avatarData || "";
       document.getElementById("modalNameInput").value = username;
       document.getElementById("modalAvatarFileInput").value = "";
@@ -1816,28 +2123,26 @@
       setTimeout(() => document.getElementById("modalNameInput").focus(), 50);
     }
 
-    function saveProfileFromModal(e) {
+    async function saveProfileFromModal(e) {
       e.preventDefault();
       const val = document.getElementById("modalNameInput").value.trim();
       if (!val) return;
       username = val;
+      if (!accountKey) {
+        accountKey = sanitizeAccountKey(val);
+      }
       avatarData = draftAvatarData;
       role = document.getElementById("modalRoleInput").value;
       presenceState = document.getElementById("modalPresenceInput").value;
       activity = document.getElementById("modalActivityInput").value.trim() || "متصل الآن 🚀";
       bioText = document.getElementById("modalBioInput").value.trim();
 
-      localStorage.setItem("majlis_username", username);
-      localStorage.setItem("majlis_avatar", avatarData);
-      localStorage.setItem("majlis_role", role);
-      localStorage.setItem("majlis_presence_state", presenceState);
-      localStorage.setItem("majlis_activity", activity);
-      localStorage.setItem("majlis_bio", bioText);
-
+      persistProfileLocal();
       document.getElementById("profileModal").classList.remove("show");
       renderUser();
       renderMembers(true);
       renderTeamsStage(true);
+      await saveAccountToCloud();
       publishPresence();
       if (activeVoiceRoomId) publishVoicePresence();
     }
@@ -2182,7 +2487,7 @@
 
     async function joinVoiceRoom(roomId, roomLabel) {
       if (!username) {
-        openProfileModal();
+        openLoginModal();
         return;
       }
       unlockRemoteAudios();
@@ -2355,7 +2660,7 @@
 
     function openImageModal() {
       if (!username) {
-        openProfileModal();
+        openLoginModal();
         return;
       }
       document.getElementById("modalImageInput").value = "";
@@ -2450,11 +2755,28 @@
     }
 
     function renderServers() {
-      document.getElementById("serversBar").innerHTML = `
-        <div class="server-icon active" title="الروم الحالي">مج</div>
-        <div class="server-divider"></div>
-        <div class="server-icon" style="font-size:0.85rem;" onclick="openRoomGateModal()" title="دخول / إنشاء روم برقم سري">🔑</div>
-      `;
+      const bar = document.getElementById("serversBar");
+      bar.innerHTML = "";
+      joinedGroups.forEach(code => {
+        const btn = document.createElement("div");
+        btn.className = "server-icon" + (code === activeGroupCode ? " active" : "");
+        btn.title = `المجموعة: ${code}`;
+        btn.textContent = code;
+        btn.onclick = () => switchToGroupCode(code);
+        bar.appendChild(btn);
+      });
+
+      const divider = document.createElement("div");
+      divider.className = "server-divider";
+      bar.appendChild(divider);
+
+      const addBtn = document.createElement("div");
+      addBtn.className = "server-icon";
+      addBtn.style.fontSize = "1.1rem";
+      addBtn.title = "دخول أو إضافة مجموعة برمز 5 خانات";
+      addBtn.textContent = "+";
+      addBtn.onclick = () => openRoomGateModal();
+      bar.appendChild(addBtn);
     }
 
     function renderChannels() {
@@ -2479,9 +2801,11 @@
     }
 
     function renderUser() {
-      const display = username || "اختر اسمك";
+      const display = username || "تسجيل الدخول";
       document.getElementById("myName").textContent = display;
-      document.getElementById("myActivity").textContent = bioText ? `${role} • ${bioText}` : `${role} • ${activity}`;
+      document.getElementById("myActivity").textContent = username
+        ? (bioText ? `${role} • ${bioText}` : `${role} • ${activity}`)
+        : "اضغط للدخول أو إنشاء حساب";
       document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
       document.body.classList.toggle("theme-neon", theme === "neon");
       document.getElementById("myAvatar").innerHTML = `
@@ -2848,8 +3172,9 @@
         const moodText = text.replace("/mood", "").trim();
         if (moodText) {
           activity = moodText;
-          localStorage.setItem("majlis_activity", activity);
+          persistProfileLocal();
           renderUser();
+          await saveAccountToCloud();
           await publishPresence();
           await pushMessageObj(activeChannelId, {
             senderId: clientId,
@@ -2869,7 +3194,7 @@
     async function sendMessage(e) {
       e.preventDefault();
       if (!username) {
-        openProfileModal();
+        openLoginModal();
         return;
       }
       const input = document.getElementById("msgInput");
@@ -2905,8 +3230,7 @@
     async function syncAllFromFirebase() {
       try {
         const base = getRoomBasePath();
-        const [metaRes, msgsRes, pinsRes, presRes, typRes, voiceRes] = await Promise.all([
-          fetch(`${DB_URL}/rooms_meta.json`),
+        const [msgsRes, pinsRes, presRes, typRes, voiceRes] = await Promise.all([
           fetch(`${DB_URL}/${base}/messages/${activeChannelId}.json`),
           fetch(`${DB_URL}/${base}/pins.json`),
           fetch(`${DB_URL}/${base}/presence.json`),
@@ -2914,14 +3238,12 @@
           fetch(`${DB_URL}/${base}/voice_rooms.json`)
         ]);
 
-        const metaRaw = await metaRes.json();
         const msgsRaw = await msgsRes.json();
         const pinsRaw = await pinsRes.json();
         const presRaw = await presRes.json();
         const typRaw = await typRes.json();
         const voiceRaw = await voiceRes.json();
 
-        roomsMeta = metaRaw || {};
         updateRoomBanner();
 
         const list = msgsRaw
@@ -2984,6 +3306,7 @@
       }
     });
 
+    setup5SlotInputs();
     renderServers();
     renderChannels();
     renderUser();
@@ -2992,14 +3315,11 @@
     renderMembers(true);
     renderVoiceRoomsList(true);
 
-    if (!activeRoomPin) {
-      openRoomGateModal();
+    if (!username) {
+      openLoginModal();
     } else {
       publishPresence();
       syncAllFromFirebase();
-      if (!username) {
-        openProfileModal();
-      }
     }
 
     setInterval(syncAllFromFirebase, 2500);
