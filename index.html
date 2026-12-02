@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مجلس - منصة دردشة عربية</title>
+  <title>مجلس V2 - منصة دردشة عربية تفاعلية</title>
   <style>
     :root {
-      --bg-servers: #1e1f22;
-      --bg-channels: #2b2d31;
-      --bg-chat: #313338;
-      --bg-input: #383a40;
-      --bg-hover: #35373c;
-      --bg-active: #404249;
+      --bg-servers: #18191c;
+      --bg-channels: #24262b;
+      --bg-chat: #2e3036;
+      --bg-card: #23252a;
+      --bg-input: #383a42;
+      --bg-hover: #34373e;
+      --bg-active: #40434c;
       --text-main: #f2f3f5;
       --text-muted: #949ba4;
       --brand: #5865f2;
-      --brand-hover: #4752c4;
+      --brand-glow: rgba(88, 101, 242, 0.35);
       --green: #23a55a;
       --yellow: #f0b232;
       --red: #f23f43;
-      --border: #3f4147;
+      --border: #3d4048;
     }
 
     * {
@@ -27,6 +28,7 @@
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -42,8 +44,8 @@
     .sidebar-wrapper {
       display: flex;
       height: 100%;
-      z-index: 20;
-      transition: transform 0.25s ease;
+      z-index: 30;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .servers-bar {
@@ -54,7 +56,7 @@
       align-items: center;
       padding: 12px 0;
       gap: 10px;
-      border-left: 1px solid #141517;
+      border-left: 1px solid #111214;
     }
 
     .server-icon {
@@ -66,18 +68,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 1.15rem;
+      font-weight: 800;
+      font-size: 1.1rem;
       cursor: pointer;
-      transition: border-radius 0.2s, background 0.2s;
+      transition: all 0.2s ease;
       position: relative;
       user-select: none;
     }
 
     .server-icon:hover, .server-icon.active {
       border-radius: 16px;
-      background: var(--brand);
+      background: linear-gradient(135deg, #5865f2, #7983f5);
       color: #fff;
+      box-shadow: 0 4px 14px var(--brand-glow);
     }
 
     .server-icon.active::before {
@@ -98,7 +101,7 @@
     }
 
     .channels-bar {
-      width: 230px;
+      width: 245px;
       background: var(--bg-channels);
       display: flex;
       flex-direction: column;
@@ -106,15 +109,15 @@
     }
 
     .server-header {
-      height: 52px;
+      height: 54px;
       padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 1rem;
-      border-bottom: 1px solid #1f2023;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      border-bottom: 1px solid #1b1c20;
+      background: linear-gradient(180deg, rgba(88,101,242,0.12), transparent);
     }
 
     .channels-list {
@@ -124,38 +127,46 @@
     }
 
     .category-title {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-muted);
-      padding: 6px 8px;
+      padding: 8px 8px 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      letter-spacing: 0.3px;
     }
 
     .add-ch-btn {
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       cursor: pointer;
       padding: 0 4px;
     }
 
     .add-ch-btn:hover {
-      color: var(--text-main);
+      color: #fff;
     }
 
     .channel-item {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
       padding: 8px 10px;
-      border-radius: 6px;
+      border-radius: 8px;
       color: var(--text-muted);
       cursor: pointer;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .channel-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .channel-item:hover {
@@ -169,8 +180,120 @@
       font-weight: 600;
     }
 
+    .unread-badge {
+      background: var(--red);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    /* المتواجدون داخل القناة الصوتية */
+    .voice-users {
+      padding: 4px 18px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .voice-user-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: #dbdee1;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+
+    .mini-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+      position: relative;
+    }
+
+    .mini-avatar.speaking {
+      box-shadow: 0 0 0 2px var(--green), 0 0 8px var(--green);
+      animation: pulseSpeak 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseSpeak {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    /* شريط التحكم بالصوت عند الاتصال */
+    .voice-dock {
+      background: #1d1e22;
+      border-top: 1px solid #2e3036;
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .voice-dock.active {
+      display: flex;
+    }
+
+    .voice-status-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .voice-connected-label {
+      color: var(--green);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .voice-sub {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+    }
+
+    .voice-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .v-btn {
+      flex: 1;
+      background: var(--bg-input);
+      border: none;
+      color: var(--text-main);
+      padding: 6px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .v-btn.muted {
+      background: rgba(242, 63, 67, 0.2);
+      color: var(--red);
+    }
+
+    .v-btn.disconnect {
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* لوحة المستخدم السفلية */
     .user-panel {
-      background: #232428;
+      background: #1b1c20;
       padding: 10px 12px;
       display: flex;
       align-items: center;
@@ -181,19 +304,20 @@
     .user-info {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       cursor: pointer;
+      flex: 1;
     }
 
     .avatar {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: var(--brand);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
+      font-weight: 800;
       color: #fff;
       position: relative;
       flex-shrink: 0;
@@ -204,15 +328,19 @@
       height: 11px;
       border-radius: 50%;
       background: var(--green);
-      border: 2px solid #232428;
+      border: 2px solid #1b1c20;
       position: absolute;
       bottom: -1px;
       left: -1px;
     }
 
+    .status-dot.idle { background: var(--yellow); }
+    .status-dot.dnd { background: var(--red); }
+
     .user-name-box {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .user-name-box strong {
@@ -221,8 +349,11 @@
     }
 
     .user-name-box span {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* منطقة المحادثة الرئيسية */
@@ -232,16 +363,18 @@
       flex-direction: column;
       height: 100%;
       min-width: 0;
+      background: radial-gradient(circle at top left, rgba(88,101,242,0.06), transparent 45%), var(--bg-chat);
     }
 
     .chat-header {
-      height: 52px;
+      height: 54px;
       padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #232428;
-      background: var(--bg-chat);
+      border-bottom: 1px solid #222328;
+      background: rgba(46, 48, 54, 0.9);
+      backdrop-filter: blur(8px);
       flex-shrink: 0;
     }
 
@@ -249,70 +382,147 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .menu-btn, .members-btn {
       background: var(--bg-input);
       border: none;
       color: var(--text-main);
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       font-size: 1.1rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .channel-meta-head {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
     .channel-title {
-      font-weight: 700;
-      font-size: 1rem;
+      font-weight: 800;
+      font-size: 0.98rem;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .channel-title span {
       color: var(--text-muted);
-      font-size: 1.2rem;
+      font-size: 1.15rem;
     }
 
+    .channel-topic {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* شريط الغرفة الصوتية النشطة أعلى الدردشة */
+    .active-voice-stage {
+      display: none;
+      background: linear-gradient(135deg, #1d1f24, #262932);
+      border-bottom: 1px solid var(--border);
+      padding: 14px;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .active-voice-stage.show {
+      display: flex;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 10px;
+    }
+
+    .stage-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-card.speaking {
+      border-color: var(--green);
+      box-shadow: 0 0 14px rgba(35, 165, 90, 0.25);
+    }
+
+    .stage-card span {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* صندوق الرسائل */
     .messages-box {
       flex: 1;
       overflow-y: auto;
       padding: 16px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .welcome-banner {
-      padding: 14px;
-      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(88,101,242,0.16), rgba(35,165,90,0.08));
+      border: 1px solid rgba(88,101,242,0.25);
       margin-bottom: 6px;
     }
 
     .welcome-banner h3 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       margin-bottom: 4px;
     }
 
     .welcome-banner p {
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     .msg-row {
       display: flex;
-      gap: 12px;
+      gap: 11px;
       align-items: flex-start;
-      padding: 4px 6px;
-      border-radius: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      position: relative;
+      animation: msgSlide 0.22s ease;
+    }
+
+    @keyframes msgSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .msg-row:hover {
-      background: rgba(0, 0, 0, 0.12);
+      background: rgba(0, 0, 0, 0.16);
     }
 
     .msg-content {
@@ -320,20 +530,49 @@
       min-width: 0;
     }
 
+    .reply-quote {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.04);
+      border-right: 3px solid var(--brand);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .msg-meta {
       display: flex;
-      align-items: baseline;
-      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
       margin-bottom: 3px;
     }
 
     .msg-author {
       font-weight: 700;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
+      cursor: pointer;
+    }
+
+    .role-badge {
+      font-size: 0.67rem;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      background: rgba(88, 101, 242, 0.22);
+      color: #a3adff;
+    }
+
+    .role-badge.bot {
+      background: #5865f2;
+      color: #fff;
     }
 
     .msg-time {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--text-muted);
     }
 
@@ -341,37 +580,121 @@
       font-size: 0.95rem;
       line-height: 1.5;
       word-wrap: break-word;
-      color: #dbdee1;
+      color: #e3e5e8;
     }
 
-    .reactions-row {
+    .msg-actions-bar {
       display: flex;
+      align-items: center;
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 6px;
     }
 
     .reaction-chip {
-      background: var(--bg-channels);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 2px 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
       color: var(--text-main);
       user-select: none;
+      transition: transform 0.1s;
+    }
+
+    .reaction-chip:active {
+      transform: scale(0.92);
     }
 
     .reaction-chip.reacted {
       border-color: var(--brand);
-      background: rgba(88, 101, 242, 0.2);
+      background: rgba(88, 101, 242, 0.22);
     }
 
-    /* شريط الإرسال */
+    .reply-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .reply-btn:hover {
+      background: var(--bg-hover);
+      color: #fff;
+    }
+
+    /* مؤشر الكتابة */
+    .typing-indicator {
+      padding: 4px 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dots span {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: bounceDot 1.2s infinite ease-in-out;
+    }
+
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-4px); }
+    }
+
+    /* شريط الرد السريع وشريط الإرسال */
     .input-wrap {
-      padding: 10px 14px 14px;
+      padding: 6px 14px 14px;
       background: var(--bg-chat);
       flex-shrink: 0;
+    }
+
+    .replying-banner {
+      display: none;
+      background: var(--bg-card);
+      border-radius: 10px 10px 0 0;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .replying-banner.show {
+      display: flex;
+    }
+
+    .quick-emojis {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .q-emoji {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 3px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .input-bar {
@@ -381,6 +704,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      border: 1px solid transparent;
+    }
+
+    .input-bar:focus-within {
+      border-color: var(--brand);
     }
 
     .input-bar input {
@@ -397,38 +725,127 @@
       background: var(--brand);
       color: #fff;
       border: none;
-      border-radius: 8px;
-      padding: 7px 14px;
+      border-radius: 9px;
+      padding: 8px 15px;
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
     }
 
-    .send-btn:active {
-      background: var(--brand-hover);
-    }
-
     /* قائمة الأعضاء */
     .members-panel {
-      width: 210px;
+      width: 225px;
       background: var(--bg-channels);
       padding: 14px 10px;
-      border-right: 1px solid #232428;
+      border-right: 1px solid #222328;
       overflow-y: auto;
-      transition: transform 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .member-item {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 7px 8px;
-      border-radius: 6px;
+      padding: 8px;
+      border-radius: 8px;
       margin-bottom: 4px;
+      cursor: pointer;
     }
 
-    .member-item span {
-      font-size: 0.9rem;
+    .member-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .member-details {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .member-details strong {
+      font-size: 0.88rem;
+    }
+
+    .member-details small {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* بطاقة الملف الشخصي المنبثقة */
+    .profile-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .profile-modal.show {
+      display: flex;
+    }
+
+    .profile-card {
+      width: 100%;
+      max-width: 320px;
+      background: #1e1f24;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+
+    .profile-banner {
+      height: 74px;
+      background: linear-gradient(135deg, #5865f2, #eb459e);
+    }
+
+    .profile-body {
+      padding: 0 16px 18px;
+      position: relative;
+    }
+
+    .profile-big-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 4px solid #1e1f24;
+      margin-top: -32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fff;
+      background: var(--brand);
+    }
+
+    .profile-body h3 {
+      margin-top: 8px;
+      font-size: 1.15rem;
+    }
+
+    .profile-body p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin: 6px 0 12px;
+      line-height: 1.4;
+    }
+
+    .close-profile-btn {
+      width: 100%;
+      background: var(--bg-input);
+      border: none;
+      color: #fff;
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* طبقة التعتيم للجوال */
@@ -437,14 +854,13 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.55);
-      z-index: 15;
+      z-index: 20;
     }
 
     .overlay.show {
       display: block;
     }
 
-    /* التجاوب مع شاشة الجوال */
     @media (max-width: 768px) {
       .sidebar-wrapper {
         position: fixed;
@@ -461,7 +877,7 @@
         top: 0;
         bottom: 0;
         left: 0;
-        z-index: 20;
+        z-index: 30;
         transform: translateX(-100%);
       }
       .members-panel.open {
@@ -480,12 +896,26 @@
 
   <div id="overlay" class="overlay" onclick="closeDrawers()"></div>
 
+  <!-- بطاقة الملف الشخصي -->
+  <div id="profileModal" class="profile-modal" onclick="closeProfile(event)">
+    <div class="profile-card" onclick="event.stopPropagation()">
+      <div class="profile-banner" id="pBanner"></div>
+      <div class="profile-body">
+        <div class="profile-big-avatar" id="pAvatar">أ</div>
+        <h3 id="pName">الاسم</h3>
+        <span class="role-badge" id="pRole">رتبة</span>
+        <p id="pBio">نبذة العضو ونشاطه الحالي.</p>
+        <button class="close-profile-btn" onclick="document.getElementById('profileModal').classList.remove('show')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <!-- السيرفرات والقنوات -->
   <aside id="sidebarWrapper" class="sidebar-wrapper">
     <div class="servers-bar" id="serversBar"></div>
 
     <div class="channels-bar">
-      <div>
+      <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span id="serverTitle">مجلس الأصدقاء</span>
         </div>
@@ -495,6 +925,41 @@
             <button class="add-ch-btn" title="إضافة قناة" onclick="addChannel()">+</button>
           </div>
           <div id="channelsList"></div>
+
+          <div class="category-title" style="margin-top:12px;">
+            <span>القنوات الصوتية</span>
+          </div>
+          <div class="channel-item" onclick="joinVoice('سوالف الليل')">
+            <div class="channel-item-left"><span>🔊</span> سوالف الليل</div>
+          </div>
+          <div class="voice-users" id="voiceSidebarUsers">
+            <div class="voice-user-row">
+              <div class="mini-avatar speaking" style="background:#23a55a;">س</div>
+              <span>سعد</span>
+            </div>
+            <div class="voice-user-row">
+              <div class="mini-avatar" style="background:#f0b232;">خ</div>
+              <span>خالد</span>
+            </div>
+          </div>
+
+          <div class="channel-item" onclick="joinVoice('قيمينق وضحك')">
+            <div class="channel-item-left"><span>🔊</span> قيمينق وضحك</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط التحكم بالصوت -->
+      <div class="voice-dock" id="voiceDock">
+        <div class="voice-status-top">
+          <div>
+            <div class="voice-connected-label">📶 متصل بالصوت</div>
+            <div class="voice-sub" id="voiceRoomLabel">سوالف الليل</div>
+          </div>
+        </div>
+        <div class="voice-controls">
+          <button class="v-btn" id="muteBtn" onclick="toggleMute()">🎤 كتم</button>
+          <button class="v-btn disconnect" onclick="leaveVoice()">فصل</button>
         </div>
       </div>
 
@@ -503,7 +968,7 @@
           <div class="avatar" id="myAvatar">أ<span class="status-dot"></span></div>
           <div class="user-name-box">
             <strong id="myName">أنت</strong>
-            <span>متصل الآن • تعديل الاسم</span>
+            <span id="myActivity">متصل • تعديل الاسم</span>
           </div>
         </div>
       </div>
@@ -515,17 +980,43 @@
     <header class="chat-header">
       <div class="header-right">
         <button class="menu-btn" onclick="toggleSidebar()" title="القنوات">☰</button>
-        <div class="channel-title">
-          <span>#</span>
-          <div id="activeChannelName">عام</div>
+        <div class="channel-meta-head">
+          <div class="channel-title">
+            <span>#</span>
+            <div id="activeChannelName">عام</div>
+          </div>
+          <div class="channel-topic" id="activeChannelTopic">سوالف الشباب والنقاشات المفتوحة</div>
         </div>
       </div>
       <button class="members-btn" onclick="toggleMembers()" title="الأعضاء">👥</button>
     </header>
 
+    <!-- مسرح الغرفة الصوتية عند الانضمام -->
+    <div class="active-voice-stage" id="voiceStage">
+      <div class="stage-header">
+        <span>🔊 أنت الآن داخل روم: <strong id="stageRoomName">سوالف الليل</strong></span>
+        <button class="v-btn disconnect" style="flex:0; padding:4px 10px;" onclick="leaveVoice()">خروج</button>
+      </div>
+      <div class="stage-grid" id="stageGrid"></div>
+    </div>
+
     <div class="messages-box" id="messagesBox"></div>
 
+    <div class="typing-indicator" id="typingIndicator"></div>
+
     <div class="input-wrap">
+      <div class="quick-emojis">
+        <button type="button" class="q-emoji" onclick="insertQuick('🔥 رهيب!')">🔥 رهيب!</button>
+        <button type="button" class="q-emoji" onclick="insertQuick('😂 ههههههه')">😂 ههههههه</button>
+        <button type="button" class="q-emoji" onclick="insertQuick('حياكم الروم الصوتي 🔊')">🔊 حياكم الروم</button>
+        <button type="button" class="q-emoji" onclick="insertQuick('كفو والله 👏')">👏 كفو</button>
+      </div>
+
+      <div class="replying-banner" id="replyBanner">
+        <span id="replyTargetText">الرد على رسالة...</span>
+        <button type="button" style="background:none;border:none;color:#fff;cursor:pointer;" onclick="cancelReply()">✕</button>
+      </div>
+
       <form class="input-bar" onsubmit="sendMessage(event)">
         <input type="text" id="msgInput" placeholder="اكتب رسالتك في #عام..." autocomplete="off" />
         <button type="submit" class="send-btn">إرسال</button>
@@ -536,25 +1027,25 @@
   <!-- قائمة الأعضاء -->
   <aside id="membersPanel" class="members-panel">
     <div class="category-title">المتصلون — 4</div>
-    <div class="member-item">
-      <div class="avatar" style="background:#5865f2;">أ<span class="status-dot"></span></div>
-      <span id="memberMe">أنت (المؤسس)</span>
-    </div>
-    <div class="member-item">
-      <div class="avatar" style="background:#23a55a;">س<span class="status-dot"></span></div>
-      <span>سعد</span>
-    </div>
-    <div class="member-item">
-      <div class="avatar" style="background:#f0b232;">خ<span class="status-dot"></span></div>
-      <span>خالد</span>
-    </div>
-    <div class="member-item">
-      <div class="avatar" style="background:#e91e63;">ب<span class="status-dot"></span></div>
-      <span>بوت المجلس</span>
-    </div>
+    <div id="membersListContainer"></div>
   </aside>
 
   <script>
+    const membersData = [
+      { id: "me", name: "أنت", role: "المؤسس 👑", color: "#5865f2", status: "online", activity: "يبني منصة مجلس 🚀", bio: "مؤسس السيرفر وصاحب الفكرة." },
+      { id: "saad", name: "سعد", role: "مشرف ⚡", color: "#23a55a", status: "online", activity: "في روم سوالف الليل 🔊", bio: "متواجد دائماً للسوالف والمساعدة." },
+      { id: "khaled", name: "خالد", role: "عضو مميز ✨", color: "#f0b232", status: "idle", activity: "يلعب Rocket League 🎮", bio: "عاشق الألعاب والتقنية." },
+      { id: "bot", name: "بوت المجلس", role: "BOT", color: "#eb459e", status: "online", activity: "يرحب بالأعضاء 🤖", bio: "مساعد السيرفر الذكي، اكتب أي رسالة وسيتفاعل معك!" }
+    ];
+
+    const botReplies = [
+      "والله فكرة بطلة! كمل عليها 🔥",
+      "يا هلا والله، منور المجلس اليوم 👏",
+      "اتفق معك ١٠٠٪، الجو هنا صار غير!",
+      "وش رأيكم ندخل الروم الصوتي شوي؟ 🔊",
+      "رهيبة الرسالة، تستاهل التفاعل ❤️"
+    ];
+
     const defaultData = {
       username: "أنت",
       servers: [
@@ -563,9 +1054,9 @@
           name: "مجلس الأصدقاء",
           short: "مج",
           channels: [
-            { id: "ch-1", name: "عام" },
-            { id: "ch-2", name: "السوالف" },
-            { id: "ch-3", name: "الألعاب" }
+            { id: "ch-1", name: "عام", topic: "سوالف الشباب والنقاشات المفتوحة", unread: 0 },
+            { id: "ch-2", name: "السوالف", topic: "خذ راحتك في السوالف والضحك", unread: 2 },
+            { id: "ch-3", name: "الألعاب", topic: "تجمعات القيمرز والتحديات", unread: 0 }
           ]
         },
         {
@@ -573,8 +1064,8 @@
           name: "ديوانية التقنية",
           short: "تق",
           channels: [
-            { id: "ch-4", name: "برمجة" },
-            { id: "ch-5", name: "أفكار-مشاريع" }
+            { id: "ch-4", name: "برمجة", topic: "مشاركة الأكواد والمواقع", unread: 1 },
+            { id: "ch-5", name: "أفكار-مشاريع", topic: "عصف ذهني لأفكار تطبيقات ومواقع", unread: 0 }
           ]
         }
       ],
@@ -582,40 +1073,49 @@
         "ch-1": [
           {
             id: 1,
+            authorId: "bot",
             author: "بوت المجلس",
-            color: "#e91e63",
+            role: "BOT",
+            color: "#eb459e",
             time: "الآن",
-            text: "حياك الله في مجلسك العربي! تقدر تتنقل بين السيرفرات والقنوات، تضيف قنوات جديدة، وتكتب رسائلك هنا.",
-            reactions: { "🔥": 2, "❤️": 1 }
+            text: "حياكم الله في النسخة المطورة من مجلس! جرب تضغط على أي اسم عضو، أو ادخل الروم الصوتي، أو اكتب رسالة وشوف التفاعل الحقيقي 🚀",
+            reactions: { "🔥": 3, "❤️": 2 }
           },
           {
             id: 2,
+            authorId: "saad",
             author: "سعد",
+            role: "مشرف ⚡",
             color: "#23a55a",
-            time: "7:00 م",
-            text: "التصميم الليلي طالع رهيب على الجوال!",
-            reactions: { "👍": 1 }
+            time: "7:20 م",
+            text: "يا شباب أنا وخالد في الروم الصوتي «سوالف الليل»، تعالوا!",
+            reactions: { "👍": 2 }
           }
         ],
         "ch-2": [
           {
             id: 3,
+            authorId: "khaled",
             author: "خالد",
+            role: "عضو مميز ✨",
             color: "#f0b232",
-            time: "7:02 م",
-            text: "مساء الخير يا شباب، وش أخباركم؟",
+            time: "7:15 م",
+            text: "مساء الخير يا جماعة، وش أفضل لعبة تلعبونها هالأيام؟",
             reactions: {}
           }
         ]
       }
     };
 
-    let state = JSON.parse(localStorage.getItem("majlis_app_v1") || "null") || defaultData;
+    let state = JSON.parse(localStorage.getItem("majlis_app_v2") || "null") || defaultData;
     let activeServerId = state.servers[0].id;
     let activeChannelId = state.servers[0].channels[0].id;
+    let replyingTo = null;
+    let currentVoiceRoom = null;
+    let isMuted = false;
 
     function saveState() {
-      localStorage.setItem("majlis_app_v1", JSON.stringify(state));
+      localStorage.setItem("majlis_app_v2", JSON.stringify(state));
     }
 
     function getActiveServer() {
@@ -628,8 +1128,8 @@
     }
 
     function renderUser() {
+      membersData[0].name = state.username;
       document.getElementById("myName").textContent = state.username;
-      document.getElementById("memberMe").textContent = state.username + " (المؤسس)";
       const firstChar = state.username.trim().charAt(0) || "أ";
       document.getElementById("myAvatar").innerHTML = `${firstChar}<span class="status-dot"></span>`;
     }
@@ -639,7 +1139,24 @@
       if (name && name.trim()) {
         state.username = name.trim();
         saveState();
-        renderUser();
+        renderAll();
+      }
+    }
+
+    function openProfile(memberId) {
+      const m = membersData.find(x => x.id === memberId) || membersData[0];
+      document.getElementById("pAvatar").textContent = m.name.charAt(0);
+      document.getElementById("pAvatar").style.background = m.color;
+      document.getElementById("pBanner").style.background = `linear-gradient(135deg, ${m.color}, #1e1f24)`;
+      document.getElementById("pName").textContent = m.name;
+      document.getElementById("pRole").textContent = m.role;
+      document.getElementById("pBio").textContent = `${m.bio}\n\nالنشاط الحالي: ${m.activity}`;
+      document.getElementById("profileModal").classList.add("show");
+    }
+
+    function closeProfile(e) {
+      if (e.target.id === "profileModal") {
+        document.getElementById("profileModal").classList.remove("show");
       }
     }
 
@@ -655,6 +1172,7 @@
         div.onclick = () => {
           activeServerId = srv.id;
           activeChannelId = srv.channels[0].id;
+          srv.channels[0].unread = 0;
           renderAll();
         };
         bar.appendChild(div);
@@ -668,7 +1186,6 @@
       addBtn.className = "server-icon";
       addBtn.style.color = "#23a55a";
       addBtn.textContent = "+";
-      addBtn.title = "إنشاء سيرفر جديد";
       addBtn.onclick = addServer;
       bar.appendChild(addBtn);
     }
@@ -683,7 +1200,7 @@
         id,
         name: clean,
         short: clean.slice(0, 2),
-        channels: [{ id: chId, name: "عام" }]
+        channels: [{ id: chId, name: "عام", topic: "القناة الرئيسية للسيرفر", unread: 0 }]
       });
       activeServerId = id;
       activeChannelId = chId;
@@ -701,9 +1218,15 @@
       srv.channels.forEach(ch => {
         const item = document.createElement("div");
         item.className = "channel-item" + (ch.id === activeChannelId ? " active" : "");
-        item.innerHTML = `<span>#</span> ${ch.name}`;
+        const badge = ch.unread > 0 ? `<span class="unread-badge">${ch.unread}</span>` : "";
+        item.innerHTML = `
+          <div class="channel-item-left"><span>#</span> ${ch.name}</div>
+          ${badge}
+        `;
         item.onclick = () => {
           activeChannelId = ch.id;
+          ch.unread = 0;
+          saveState();
           renderAll();
           closeDrawers();
         };
@@ -712,26 +1235,48 @@
     }
 
     function addChannel() {
-      const name = prompt("اسم القناة الجديدة (مثال: نقاشات):");
+      const name = prompt("اسم القناة الجديدة:");
       if (!name || !name.trim()) return;
       const srv = getActiveServer();
       const chId = "ch-" + Date.now();
-      srv.channels.push({ id: chId, name: name.trim().replace(/\s+/g, "-") });
+      srv.channels.push({ id: chId, name: name.trim().replace(/\s+/g, "-"), topic: "قناة نقاش جديدة", unread: 0 });
       activeChannelId = chId;
       saveState();
       renderAll();
     }
 
+    function renderMembers() {
+      const container = document.getElementById("membersListContainer");
+      container.innerHTML = "";
+      membersData.forEach(m => {
+        const item = document.createElement("div");
+        item.className = "member-item";
+        item.onclick = () => openProfile(m.id);
+        item.innerHTML = `
+          <div class="avatar" style="background:${m.color};">
+            ${m.name.charAt(0)}
+            <span class="status-dot ${m.status}"></span>
+          </div>
+          <div class="member-details">
+            <strong style="color:${m.color}">${m.name}</strong>
+            <small>${m.activity}</small>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
     function renderMessages() {
       const ch = getActiveChannel();
       document.getElementById("activeChannelName").textContent = ch.name;
+      document.getElementById("activeChannelTopic").textContent = ch.topic || "قناة دردشة";
       document.getElementById("msgInput").placeholder = `اكتب رسالتك في #${ch.name}...`;
 
       const box = document.getElementById("messagesBox");
       box.innerHTML = `
         <div class="welcome-banner">
-          <h3>أهلاً بك في #${ch.name}</h3>
-          <p>هذه بداية المحادثة في قناة #${ch.name}.</p>
+          <h3>أهلاً بك في #${ch.name} 👋</h3>
+          <p>${ch.topic || "بداية المحادثة في هذه القناة."}</p>
         </div>
       `;
 
@@ -740,27 +1285,58 @@
         const row = document.createElement("div");
         row.className = "msg-row";
         const initial = msg.author.charAt(0) || "م";
+        const isBot = msg.role === "BOT";
 
-        const reactionsHtml = ["👍", "❤️", "🔥"].map(emoji => {
+        const replyHtml = msg.replyTo
+          ? `<div class="reply-quote">↩️ <strong>${msg.replyTo.author}:</strong> ${escapeHtml(msg.replyTo.text)}</div>`
+          : "";
+
+        const reactionsHtml = ["👍", "❤️", "🔥", "😂"].map(emoji => {
           const count = (msg.reactions && msg.reactions[emoji]) || 0;
           return `<span class="reaction-chip ${count ? "reacted" : ""}" onclick="toggleReaction(${msg.id}, '${emoji}')">${emoji} ${count || ""}</span>`;
         }).join("");
 
         row.innerHTML = `
-          <div class="avatar" style="background:${msg.color || "#5865f2"}">${initial}</div>
+          <div class="avatar" style="background:${msg.color || "#5865f2"}; cursor:pointer;" onclick="openProfile('${msg.authorId || "me"}')">${initial}</div>
           <div class="msg-content">
+            ${replyHtml}
             <div class="msg-meta">
-              <span class="msg-author" style="color:${msg.color || "#fff"}">${msg.author}</span>
+              <span class="msg-author" style="color:${msg.color || "#fff"}" onclick="openProfile('${msg.authorId || "me"}')">${msg.author}</span>
+              <span class="role-badge ${isBot ? "bot" : ""}">${msg.role || "عضو"}</span>
               <span class="msg-time">${msg.time}</span>
             </div>
             <div class="msg-text">${escapeHtml(msg.text)}</div>
-            <div class="reactions-row">${reactionsHtml}</div>
+            <div class="msg-actions-bar">
+              ${reactionsHtml}
+              <button class="reply-btn" onclick="startReply(${msg.id})">رد</button>
+            </div>
           </div>
         `;
         box.appendChild(row);
       });
 
       box.scrollTop = box.scrollHeight;
+    }
+
+    function startReply(msgId) {
+      const ch = getActiveChannel();
+      const msg = (state.messages[ch.id] || []).find(m => m.id === msgId);
+      if (!msg) return;
+      replyingTo = { author: msg.author, text: msg.text.slice(0, 45) };
+      document.getElementById("replyTargetText").textContent = `الرد على ${msg.author}: "${replyingTo.text}"`;
+      document.getElementById("replyBanner").classList.add("show");
+      document.getElementById("msgInput").focus();
+    }
+
+    function cancelReply() {
+      replyingTo = null;
+      document.getElementById("replyBanner").classList.remove("show");
+    }
+
+    function insertQuick(text) {
+      const input = document.getElementById("msgInput");
+      input.value = text;
+      input.focus();
     }
 
     function sendMessage(e) {
@@ -777,27 +1353,104 @@
 
       state.messages[ch.id].push({
         id: Date.now(),
+        authorId: "me",
         author: state.username,
+        role: "المؤسس 👑",
         color: "#5865f2",
         time: timeStr,
         text,
+        replyTo: replyingTo,
         reactions: {}
       });
 
       input.value = "";
+      cancelReply();
       saveState();
       renderMessages();
+      simulateBotResponse(ch.id);
+    }
+
+    function simulateBotResponse(channelId) {
+      const indicator = document.getElementById("typingIndicator");
+      const responder = Math.random() > 0.45 ? membersData[1] : membersData[3];
+      indicator.innerHTML = `<div class="dots"><span></span><span></span><span></span></div> <strong>${responder.name}</strong> يكتب الآن...`;
+
+      setTimeout(() => {
+        indicator.innerHTML = "";
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+        const replyText = botReplies[Math.floor(Math.random() * botReplies.length)];
+
+        if (!state.messages[channelId]) state.messages[channelId] = [];
+        state.messages[channelId].push({
+          id: Date.now() + 1,
+          authorId: responder.id,
+          author: responder.name,
+          role: responder.role,
+          color: responder.color,
+          time: timeStr,
+          text: replyText,
+          reactions: { "🔥": 1 }
+        });
+
+        saveState();
+        if (activeChannelId === channelId) {
+          renderMessages();
+        }
+      }, 1300);
     }
 
     function toggleReaction(msgId, emoji) {
       const ch = getActiveChannel();
-      const msgs = state.messages[ch.id] || [];
-      const msg = msgs.find(m => m.id === msgId);
+      const msg = (state.messages[ch.id] || []).find(m => m.id === msgId);
       if (!msg) return;
       if (!msg.reactions) msg.reactions = {};
       msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
       saveState();
       renderMessages();
+    }
+
+    /* الغرف الصوتية */
+    function joinVoice(roomName) {
+      currentVoiceRoom = roomName;
+      document.getElementById("voiceDock").classList.add("active");
+      document.getElementById("voiceRoomLabel").textContent = roomName;
+      document.getElementById("voiceStage").classList.add("show");
+      document.getElementById("stageRoomName").textContent = roomName;
+      renderVoiceStage();
+      closeDrawers();
+    }
+
+    function leaveVoice() {
+      currentVoiceRoom = null;
+      document.getElementById("voiceDock").classList.remove("active");
+      document.getElementById("voiceStage").classList.remove("show");
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      const btn = document.getElementById("muteBtn");
+      btn.textContent = isMuted ? "🔇 مكتوم" : "🎤 كتم";
+      btn.classList.toggle("muted", isMuted);
+      renderVoiceStage();
+    }
+
+    function renderVoiceStage() {
+      const grid = document.getElementById("stageGrid");
+      grid.innerHTML = `
+        <div class="stage-card ${!isMuted ? "speaking" : ""}">
+          <div class="avatar" style="background:#5865f2;">${state.username.charAt(0)}</div>
+          <span>${state.username} ${isMuted ? "🔇" : "🎙️"}</span>
+        </div>
+        <div class="stage-card speaking">
+          <div class="avatar" style="background:#23a55a;">س</div>
+          <span>سعد 🎙️</span>
+        </div>
+        <div class="stage-card">
+          <div class="avatar" style="background:#f0b232;">خ</div>
+          <span>خالد</span>
+        </div>
+      `;
     }
 
     function escapeHtml(str) {
@@ -828,6 +1481,7 @@
       renderUser();
       renderServers();
       renderChannels();
+      renderMembers();
       renderMessages();
     }
 
