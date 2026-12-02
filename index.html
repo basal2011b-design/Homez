@@ -16,7 +16,8 @@
       --text-main: #f2f3f5;
       --text-muted: #949ba4;
       --brand: #5865f2;
-      --brand-glow: rgba(88, 101, 242, 0.35);
+      --brand-hover: #4752c4;
+      --brand-glow: rgba(88, 101, 242, 0.25);
       --accent-grad: linear-gradient(135deg, #5865f2, #7983f5);
       --green: #23a55a;
       --yellow: #f0b232;
@@ -33,7 +34,8 @@
       --bg-hover: #292142;
       --bg-active: #372c59;
       --brand: #9b5de5;
-      --brand-glow: rgba(155, 93, 229, 0.38);
+      --brand-hover: #8344d4;
+      --brand-glow: rgba(155, 93, 229, 0.28);
       --accent-grad: linear-gradient(135deg, #9b5de5, #f15bb5);
       --border: #3b305e;
     }
@@ -53,14 +55,13 @@
       overflow: hidden;
       display: flex;
       position: relative;
-      transition: background 0.25s ease;
     }
 
     .sidebar-wrapper {
       display: flex;
       height: 100%;
       z-index: 30;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.22s ease;
     }
 
     .servers-bar {
@@ -84,18 +85,16 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       cursor: pointer;
-      transition: all 0.2s ease;
       position: relative;
       user-select: none;
     }
 
-    .server-icon:hover, .server-icon.active {
+    .server-icon.active {
       border-radius: 16px;
       background: var(--accent-grad);
       color: #fff;
-      box-shadow: 0 4px 14px var(--brand-glow);
     }
 
     .server-icon.active::before {
@@ -116,7 +115,7 @@
     }
 
     .channels-bar {
-      width: 245px;
+      width: 250px;
       background: var(--bg-channels);
       display: flex;
       flex-direction: column;
@@ -125,30 +124,38 @@
 
     .server-header {
       height: 54px;
-      padding: 0 16px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       border-bottom: 1px solid rgba(0, 0, 0, 0.25);
-      background: linear-gradient(180deg, var(--brand-glow), transparent);
+    }
+
+    .server-sub-pill {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      color: var(--text-muted);
     }
 
     .channels-list {
-      padding: 12px 8px;
+      padding: 10px 8px;
       flex: 1;
       overflow-y: auto;
     }
 
     .category-title {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-muted);
-      padding: 8px 8px 4px;
+      padding: 10px 8px 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      text-transform: uppercase;
     }
 
     .channel-item {
@@ -159,28 +166,8 @@
       border-radius: 8px;
       color: var(--text-muted);
       cursor: pointer;
-      font-size: 0.93rem;
+      font-size: 0.92rem;
       margin-bottom: 2px;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .channel-item.disabled-voice {
-      opacity: 0.72;
-      cursor: not-allowed;
-    }
-
-    .voice-off-tag {
-      font-size: 0.68rem;
-      background: rgba(242, 63, 67, 0.16);
-      color: #ff8b8e;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .channel-item-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .channel-item:hover {
@@ -194,9 +181,28 @@
       font-weight: 600;
     }
 
+    .channel-item.disabled-voice {
+      opacity: 0.68;
+      cursor: not-allowed;
+    }
+
+    .voice-off-tag {
+      font-size: 0.67rem;
+      background: rgba(242, 63, 67, 0.16);
+      color: #ff8b8e;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .channel-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .user-panel {
       background: var(--bg-servers);
-      padding: 10px 12px;
+      padding: 10px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -211,6 +217,12 @@
       cursor: pointer;
       flex: 1;
       min-width: 0;
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .user-info:hover {
+      background: var(--bg-hover);
     }
 
     .panel-icon-btn {
@@ -220,7 +232,7 @@
       width: 32px;
       height: 32px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -250,6 +262,9 @@
       left: -1px;
     }
 
+    .status-dot.idle { background: var(--yellow); }
+    .status-dot.dnd { background: var(--red); }
+
     .user-name-box {
       display: flex;
       flex-direction: column;
@@ -259,6 +274,9 @@
     .user-name-box strong {
       font-size: 0.88rem;
       line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .user-name-box span {
@@ -275,7 +293,7 @@
       flex-direction: column;
       height: 100%;
       min-width: 0;
-      background: radial-gradient(circle at top left, var(--brand-glow), transparent 42%), var(--bg-chat);
+      background: var(--bg-chat);
     }
 
     .chat-header {
@@ -286,8 +304,7 @@
       justify-content: space-between;
       gap: 8px;
       border-bottom: 1px solid rgba(0, 0, 0, 0.25);
-      background: rgba(36, 38, 43, 0.75);
-      backdrop-filter: blur(8px);
+      background: var(--bg-channels);
       flex-shrink: 0;
     }
 
@@ -310,11 +327,11 @@
       background: var(--bg-input);
       border: none;
       color: var(--text-main);
-      height: 36px;
-      min-width: 36px;
+      height: 35px;
+      min-width: 35px;
       padding: 0 9px;
-      border-radius: 10px;
-      font-size: 0.92rem;
+      border-radius: 9px;
+      font-size: 0.9rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -322,8 +339,13 @@
       gap: 4px;
     }
 
+    .top-action-btn.active {
+      background: var(--brand);
+      color: #fff;
+    }
+
     .live-pill {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
@@ -339,7 +361,7 @@
 
     .channel-title {
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -347,15 +369,40 @@
 
     .channel-title span.hash {
       color: var(--text-muted);
-      font-size: 1.15rem;
+      font-size: 1.12rem;
     }
 
     .channel-topic {
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .search-bar-wrap {
+      display: none;
+      padding: 8px 14px;
+      background: var(--bg-channels);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .search-bar-wrap.show {
+      display: flex;
+    }
+
+    .search-bar-wrap input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
     }
 
     .pinned-bar {
@@ -398,28 +445,28 @@
     .messages-box {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 14px;
+      padding: 14px 14px 8px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 4px;
     }
 
     .welcome-banner {
-      padding: 16px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--brand-glow), rgba(35,165,90,0.08));
-      border: 1px solid rgba(255,255,255,0.08);
-      margin-bottom: 6px;
+      padding: 15px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
     }
 
     .welcome-banner h3 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       margin-bottom: 4px;
     }
 
     .welcome-banner p {
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       line-height: 1.45;
     }
 
@@ -427,14 +474,29 @@
       display: flex;
       gap: 11px;
       align-items: flex-start;
-      padding: 6px 8px;
-      border-radius: 10px;
-      animation: msgSlide 0.22s ease;
+      padding: 5px 8px;
+      border-radius: 8px;
+      margin-top: 8px;
     }
 
-    @keyframes msgSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .msg-row.grouped {
+      margin-top: 0;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+
+    .msg-spacer {
+      width: 38px;
+      flex-shrink: 0;
+      text-align: center;
+      font-size: 0.65rem;
+      color: transparent;
+      user-select: none;
+      padding-top: 3px;
+    }
+
+    .msg-row.grouped:hover .msg-spacer {
+      color: var(--text-muted);
     }
 
     .msg-row.pinned-highlight {
@@ -443,7 +505,7 @@
     }
 
     .msg-row:hover {
-      background: rgba(0, 0, 0, 0.16);
+      background: rgba(0, 0, 0, 0.14);
     }
 
     .msg-content {
@@ -452,56 +514,81 @@
     }
 
     .reply-quote {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--text-muted);
       background: rgba(255,255,255,0.04);
       border-right: 3px solid var(--brand);
       padding: 3px 8px;
       border-radius: 4px;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .msg-meta {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 3px;
+      gap: 6px;
+      margin-bottom: 2px;
     }
 
     .msg-author {
       font-weight: 700;
-      font-size: 0.93rem;
+      font-size: 0.92rem;
       cursor: pointer;
     }
 
+    .role-badge {
+      font-size: 0.65rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      background: rgba(88, 101, 242, 0.22);
+      color: #c7ceff;
+    }
+
     .msg-time {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
     }
 
+    .edited-tag {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
     .msg-text {
-      font-size: 0.95rem;
-      line-height: 1.5;
+      font-size: 0.94rem;
+      line-height: 1.48;
       word-wrap: break-word;
       color: #e3e5e8;
       white-space: pre-line;
+    }
+
+    .msg-image {
+      margin-top: 6px;
+      max-width: 280px;
+      max-height: 210px;
+      border-radius: 10px;
+      display: block;
+      border: 1px solid var(--border);
+      object-fit: cover;
     }
 
     .msg-actions-bar {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
+      gap: 5px;
+      margin-top: 5px;
     }
 
     .reaction-chip {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 2px 8px;
-      font-size: 0.78rem;
+      padding: 2px 7px;
+      font-size: 0.76rem;
       cursor: pointer;
       color: var(--text-main);
       user-select: none;
@@ -516,8 +603,8 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
-      font-size: 0.75rem;
-      padding: 2px 7px;
+      font-size: 0.74rem;
+      padding: 2px 6px;
       border-radius: 6px;
       cursor: pointer;
     }
@@ -527,12 +614,20 @@
       color: #fff;
     }
 
-    .action-mini-btn.del:hover {
+    .action-mini-btn.del {
       color: var(--red);
     }
 
+    .typing-indicator {
+      min-height: 20px;
+      padding: 0 16px 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
     .input-wrap {
-      padding: 6px 14px 14px;
+      padding: 4px 14px 14px;
       background: var(--bg-chat);
       flex-shrink: 0;
     }
@@ -567,7 +662,7 @@
       color: var(--text-main);
       border-radius: 16px;
       padding: 3px 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -578,7 +673,7 @@
       padding: 6px 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       border: 1px solid transparent;
     }
 
@@ -591,9 +686,27 @@
       background: transparent;
       border: none;
       color: var(--text-main);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       outline: none;
       padding: 6px 4px;
+      min-width: 0;
+    }
+
+    .attach-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .attach-btn:hover {
+      color: #fff;
+      border-color: var(--brand);
     }
 
     .send-btn {
@@ -601,28 +714,36 @@
       color: #fff;
       border: none;
       border-radius: 9px;
-      padding: 8px 15px;
+      padding: 8px 14px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .members-panel {
-      width: 225px;
+      width: 235px;
       background: var(--bg-channels);
-      padding: 14px 10px;
+      padding: 12px 10px;
       border-right: 1px solid rgba(0, 0, 0, 0.25);
       overflow-y: auto;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.22s ease;
+    }
+
+    .member-group-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 10px 6px 5px;
     }
 
     .member-item {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px;
+      padding: 7px 8px;
       border-radius: 8px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       cursor: pointer;
     }
 
@@ -637,11 +758,14 @@
     }
 
     .member-details strong {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .member-details small {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -660,7 +784,7 @@
       display: block;
     }
 
-    .name-modal-backdrop {
+    .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
@@ -671,13 +795,13 @@
       padding: 18px;
     }
 
-    .name-modal-backdrop.show {
+    .modal-backdrop.show {
       display: flex;
     }
 
-    .name-modal-card {
+    .modal-card {
       width: 100%;
-      max-width: 360px;
+      max-width: 390px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -685,38 +809,50 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
 
-    .name-modal-card h3 {
+    .modal-card h3 {
       font-size: 1.05rem;
     }
 
-    .name-modal-card p {
-      font-size: 0.84rem;
+    .modal-card label {
+      font-size: 0.8rem;
       color: var(--text-muted);
-      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
 
-    .name-modal-card input {
+    .modal-card input, .modal-card select {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       color: var(--text-main);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
     }
 
-    .name-modal-card input:focus {
+    .modal-card input:focus, .modal-card select:focus {
       border-color: var(--brand);
     }
 
-    .name-modal-actions {
+    .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
+      margin-top: 4px;
+    }
+
+    .cancel-btn {
+      background: var(--bg-input);
+      border: none;
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      cursor: pointer;
     }
 
     @media (max-width: 768px) {
@@ -754,13 +890,54 @@
 
   <div id="overlay" class="overlay" onclick="closeDrawers()"></div>
 
-  <div id="nameModal" class="name-modal-backdrop">
-    <form class="name-modal-card" onsubmit="saveNameFromModal(event)">
-      <h3>اختر اسمك في المجلس</h3>
-      <p>اكتب الاسم الذي سيظهر للجميع عند إرسال رسائلك أو دخولك للمجلس.</p>
-      <input type="text" id="modalNameInput" placeholder="اكتب اسمك هنا..." maxlength="28" required />
-      <div class="name-modal-actions">
-        <button type="submit" class="send-btn">حفظ الاسم</button>
+  <div id="profileModal" class="modal-backdrop">
+    <form class="modal-card" onsubmit="saveProfileFromModal(event)">
+      <h3>إعدادات حسابك في المجلس</h3>
+      <label>
+        الاسم الظاهر
+        <input type="text" id="modalNameInput" placeholder="اكتب اسمك..." maxlength="28" required />
+      </label>
+      <label>
+        الرتبة
+        <select id="modalRoleInput">
+          <option value="عضو">عضو</option>
+          <option value="مشرف">مشرف</option>
+          <option value="مؤسس">مؤسس</option>
+          <option value="VIP">VIP</option>
+        </select>
+      </label>
+      <label>
+        الحالة
+        <select id="modalPresenceInput">
+          <option value="online">متصل</option>
+          <option value="idle">مشغول / بعيد</option>
+          <option value="dnd">عدم الإزعاج</option>
+        </select>
+      </label>
+      <label>
+        الحالة المخصصة / النبذة
+        <input type="text" id="modalActivityInput" placeholder="مثال: يلعب أو يبرمج..." maxlength="60" />
+      </label>
+      <div class="modal-actions">
+        <button type="submit" class="send-btn">حفظ التعديلات</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="imageModal" class="modal-backdrop">
+    <form class="modal-card" onsubmit="sendImageFromModal(event)">
+      <h3>إرسال صورة عبر رابط</h3>
+      <label>
+        رابط الصورة (PNG / JPG / GIF)
+        <input type="url" id="modalImageInput" placeholder="https://..." required />
+      </label>
+      <label>
+        تعليق اختياري
+        <input type="text" id="modalImageCaption" placeholder="اكتب تعليقاً..." maxlength="140" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="closeImageModal()">إلغاء</button>
+        <button type="submit" class="send-btn">إرسال الصورة</button>
       </div>
     </form>
   </div>
@@ -772,6 +949,7 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span>مجلس الأصدقاء</span>
+          <span class="server-sub-pill">V4</span>
         </div>
         <div class="channels-list">
           <div class="category-title">
@@ -794,8 +972,8 @@
       </div>
 
       <div class="user-panel">
-        <div class="user-info" onclick="openNameModal()" title="اضغط لتحديد أو تغيير اسمك">
-          <div class="avatar" id="myAvatar">؟<span class="status-dot"></span></div>
+        <div class="user-info" onclick="openProfileModal()" title="تعديل الاسم والرتبة والحالة">
+          <div class="avatar" id="myAvatar">؟<span class="status-dot" id="myStatusDot"></span></div>
           <div class="user-name-box">
             <strong id="myName">اختر اسمك</strong>
             <span id="myActivity">متصل الآن 🚀</span>
@@ -820,10 +998,16 @@
         </div>
       </div>
       <div class="header-actions">
+        <button class="top-action-btn" id="searchToggleBtn" onclick="toggleSearchBar()" title="بحث في القناة">🔍</button>
         <button class="top-action-btn" onclick="toggleTheme()" title="تبديل الثيم">🎨</button>
         <button class="members-btn" onclick="toggleMembers()" title="الأعضاء">👥</button>
       </div>
     </header>
+
+    <div class="search-bar-wrap" id="searchBarWrap">
+      <input type="text" id="searchInput" placeholder="ابحث في رسائل القناة الحالية..." oninput="renderMessages(true)" />
+      <button type="button" class="cancel-btn" onclick="clearSearch()">إغلاق</button>
+    </div>
 
     <div class="pinned-bar" id="pinnedBar">
       <div class="pinned-text">📌 مثبت: <strong id="pinnedAuthor"></strong> — <span id="pinnedBody"></span></div>
@@ -832,8 +1016,11 @@
 
     <div class="messages-box" id="messagesBox"></div>
 
+    <div class="typing-indicator" id="typingIndicator"></div>
+
     <div class="input-wrap">
       <div class="quick-emojis">
+        <button type="button" class="q-emoji" onclick="insertMention()">@ منشن</button>
         <button type="button" class="q-emoji" onclick="insertQuick('🔥 رهيب!')">🔥 رهيب!</button>
         <button type="button" class="q-emoji" onclick="insertQuick('/mood متصل من الجوال ✨')">✨ حالتي</button>
         <button type="button" class="q-emoji" onclick="insertQuick('/help')">❓ الأوامر</button>
@@ -846,14 +1033,14 @@
       </div>
 
       <form class="input-bar" onsubmit="sendMessage(event)">
-        <input type="text" id="msgInput" placeholder="اكتب رسالتك في #عام..." autocomplete="off" />
+        <button type="button" class="attach-btn" onclick="openImageModal()" title="إرسال صورة">🖼️</button>
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك في #عام..." autocomplete="off" oninput="notifyTyping()" />
         <button type="submit" class="send-btn">إرسال</button>
       </form>
     </div>
   </main>
 
   <aside id="membersPanel" class="members-panel">
-    <div class="category-title">المتصلون حالياً</div>
     <div id="membersListContainer"></div>
   </aside>
 
@@ -871,38 +1058,119 @@
 
     let activeChannelId = "general";
     let username = localStorage.getItem("majlis_username") || "";
+    let role = localStorage.getItem("majlis_role") || "عضو";
+    let presenceState = localStorage.getItem("majlis_presence_state") || "online";
     let activity = localStorage.getItem("majlis_activity") || "متصل الآن 🚀";
     let theme = localStorage.getItem("majlis_theme") || "dark";
     let soundEnabled = localStorage.getItem("majlis_sound") !== "false";
     let messagesByChannel = {};
     let pinnedByChannel = {};
     let onlineUsers = {};
+    let typingUsers = {};
     let replyingTo = null;
     let audioCtx = null;
     let lastKnownCount = 0;
+    let lastMessagesSignature = "";
+    let lastMembersSignature = "";
+    let lastPinSignature = "";
+    let lastTypingText = "";
+    let lastTypingSent = 0;
 
     function voiceDisabledNotice() {
       alert("الروم الصوتي متوقف حالياً.");
     }
 
-    function openNameModal() {
-      const input = document.getElementById("modalNameInput");
-      input.value = username;
-      document.getElementById("nameModal").classList.add("show");
-      setTimeout(() => input.focus(), 50);
+    function openProfileModal() {
+      document.getElementById("modalNameInput").value = username;
+      document.getElementById("modalRoleInput").value = role;
+      document.getElementById("modalPresenceInput").value = presenceState;
+      document.getElementById("modalActivityInput").value = activity;
+      document.getElementById("profileModal").classList.add("show");
+      setTimeout(() => document.getElementById("modalNameInput").focus(), 50);
     }
 
-    function saveNameFromModal(e) {
+    function saveProfileFromModal(e) {
       e.preventDefault();
-      const input = document.getElementById("modalNameInput");
-      const val = input.value.trim();
+      const val = document.getElementById("modalNameInput").value.trim();
       if (!val) return;
       username = val;
+      role = document.getElementById("modalRoleInput").value;
+      presenceState = document.getElementById("modalPresenceInput").value;
+      activity = document.getElementById("modalActivityInput").value.trim() || "متصل الآن 🚀";
+
       localStorage.setItem("majlis_username", username);
-      document.getElementById("nameModal").classList.remove("show");
+      localStorage.setItem("majlis_role", role);
+      localStorage.setItem("majlis_presence_state", presenceState);
+      localStorage.setItem("majlis_activity", activity);
+
+      document.getElementById("profileModal").classList.remove("show");
       renderUser();
-      renderMembers();
+      renderMembers(true);
       publishPresence();
+    }
+
+    function openImageModal() {
+      if (!username) {
+        openProfileModal();
+        return;
+      }
+      document.getElementById("modalImageInput").value = "";
+      document.getElementById("modalImageCaption").value = "";
+      document.getElementById("imageModal").classList.add("show");
+    }
+
+    function closeImageModal() {
+      document.getElementById("imageModal").classList.remove("show");
+    }
+
+    async function sendImageFromModal(e) {
+      e.preventDefault();
+      const url = document.getElementById("modalImageInput").value.trim();
+      const caption = document.getElementById("modalImageCaption").value.trim();
+      if (!url) return;
+      closeImageModal();
+      await pushMessageObj(activeChannelId, {
+        senderId: clientId,
+        author: username,
+        role,
+        color: "#5865f2",
+        time: nowTime(),
+        createdAt: Date.now(),
+        text: caption,
+        imageUrl: url,
+        replyTo: replyingTo,
+        reactions: {}
+      });
+      cancelReply();
+    }
+
+    function insertMention() {
+      const names = Object.values(onlineUsers)
+        .filter(u => u && u.name && u.name !== username)
+        .map(u => u.name);
+      const target = names[0] || "";
+      const input = document.getElementById("msgInput");
+      input.value = (input.value ? input.value + " " : "") + "@" + target;
+      input.focus();
+    }
+
+    function toggleSearchBar() {
+      const wrap = document.getElementById("searchBarWrap");
+      const btn = document.getElementById("searchToggleBtn");
+      const showing = wrap.classList.toggle("show");
+      btn.classList.toggle("active", showing);
+      if (showing) {
+        document.getElementById("searchInput").focus();
+      } else {
+        clearSearch();
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchBarWrap").classList.remove("show");
+      document.getElementById("searchToggleBtn").classList.remove("active");
+      renderMessages(true);
     }
 
     function playTone(freq = 600, duration = 0.08) {
@@ -954,8 +1222,10 @@
         div.onclick = () => {
           activeChannelId = ch.id;
           lastKnownCount = 0;
+          lastMessagesSignature = "";
+          lastPinSignature = "";
           renderChannels();
-          renderMessages();
+          renderMessages(true);
           syncAllFromFirebase();
           closeDrawers();
         };
@@ -966,11 +1236,11 @@
     function renderUser() {
       const display = username || "اختر اسمك";
       document.getElementById("myName").textContent = display;
-      document.getElementById("myActivity").textContent = activity;
+      document.getElementById("myActivity").textContent = `${role} • ${activity}`;
       document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
       document.body.classList.toggle("theme-neon", theme === "neon");
       const firstChar = username ? username.trim().charAt(0) : "؟";
-      document.getElementById("myAvatar").innerHTML = `${escapeHtml(firstChar)}<span class="status-dot"></span>`;
+      document.getElementById("myAvatar").innerHTML = `${escapeHtml(firstChar)}<span class="status-dot ${presenceState}"></span>`;
     }
 
     async function publishPresence() {
@@ -981,44 +1251,109 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: username,
-            activity: activity,
+            role,
+            presenceState,
+            activity,
             updatedAt: Date.now()
           })
         });
       } catch (e) {}
     }
 
-    function renderMembers() {
-      const container = document.getElementById("membersListContainer");
+    async function notifyTyping() {
+      if (!username) return;
+      const now = Date.now();
+      if (now - lastTypingSent < 2200) return;
+      lastTypingSent = now;
+      try {
+        await fetch(`${DB_URL}/typing/${activeChannelId}/${clientId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: username, updatedAt: now })
+        });
+      } catch (e) {}
+    }
+
+    function renderTypingIndicator() {
+      const now = Date.now();
+      const activeTypers = Object.entries(typingUsers)
+        .filter(([id, t]) => id !== clientId && t && t.name && (now - (t.updatedAt || 0) < 4000))
+        .map(([, t]) => t.name);
+
+      const text = activeTypers.length
+        ? `${activeTypers.join("، ")} يكتب الآن...`
+        : "";
+
+      if (text === lastTypingText) return;
+      lastTypingText = text;
+      document.getElementById("typingIndicator").textContent = text;
+    }
+
+    function renderMembers(force = false) {
       const now = Date.now();
       const activeList = Object.entries(onlineUsers)
         .filter(([, u]) => u && u.name && (now - (u.updatedAt || 0) < 90000))
-        .map(([id, u]) => ({ id, ...u }));
+        .map(([id, u]) => ({
+          id,
+          name: u.name,
+          role: u.role || "عضو",
+          presenceState: u.presenceState || "online",
+          activity: u.activity || "متصل الآن"
+        }));
 
       if (username && !activeList.some(u => u.id === clientId)) {
-        activeList.unshift({ id: clientId, name: username, activity });
+        activeList.unshift({ id: clientId, name: username, role, presenceState, activity });
       }
 
+      const sig = activeList.map(u => `${u.id}|${u.name}|${u.role}|${u.presenceState}|${u.activity}`).join(";;");
+      if (!force && sig === lastMembersSignature) return;
+      lastMembersSignature = sig;
+
+      const staff = activeList.filter(u => u.role === "مؤسس" || u.role === "مشرف");
+      const regular = activeList.filter(u => u.role !== "مؤسس" && u.role !== "مشرف");
+
+      const container = document.getElementById("membersListContainer");
       container.innerHTML = "";
-      activeList.forEach(u => {
-        const div = document.createElement("div");
-        div.className = "member-item";
-        div.innerHTML = `
-          <div class="avatar" style="background:#5865f2;">
-            ${escapeHtml(u.name.trim().charAt(0) || "م")}
-            <span class="status-dot"></span>
-          </div>
-          <div class="member-details">
-            <strong>${escapeHtml(u.name)}</strong>
-            <small>${escapeHtml(u.activity || "متصل الآن")}</small>
-          </div>
-        `;
-        container.appendChild(div);
-      });
+
+      const appendGroup = (title, list) => {
+        if (!list.length) return;
+        const heading = document.createElement("div");
+        heading.className = "member-group-title";
+        heading.textContent = `${title} — ${list.length}`;
+        container.appendChild(heading);
+
+        list.forEach(u => {
+          const div = document.createElement("div");
+          div.className = "member-item";
+          div.onclick = () => {
+            const input = document.getElementById("msgInput");
+            input.value = (input.value ? input.value + " " : "") + `@${u.name} `;
+            input.focus();
+          };
+          div.innerHTML = `
+            <div class="avatar" style="background:#5865f2;">
+              ${escapeHtml(u.name.trim().charAt(0) || "م")}
+              <span class="status-dot ${escapeHtml(u.presenceState)}"></span>
+            </div>
+            <div class="member-details">
+              <strong>${escapeHtml(u.name)} <span class="role-badge">${escapeHtml(u.role)}</span></strong>
+              <small>${escapeHtml(u.activity)}</small>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      };
+
+      appendGroup("الإدارة والإشراف", staff);
+      appendGroup("الأعضاء المتصلون", regular);
     }
 
-    function renderPinnedBar(chId) {
+    function renderPinnedBar(chId, force = false) {
       const pinned = pinnedByChannel[chId];
+      const pinSig = pinned ? `${chId}|${pinned.key}|${pinned.author}|${pinned.text}` : `${chId}|none`;
+      if (!force && pinSig === lastPinSignature) return;
+      lastPinSignature = pinSig;
+
       const bar = document.getElementById("pinnedBar");
       if (!pinned) {
         bar.classList.remove("show");
@@ -1032,10 +1367,10 @@
     async function pinMessage(msgKey) {
       const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
       if (!msg) return;
-      const payload = { key: msg.key, author: msg.author, text: msg.text };
+      const payload = { key: msg.key, author: msg.author, text: msg.text || "صورة" };
       pinnedByChannel[activeChannelId] = payload;
-      renderPinnedBar(activeChannelId);
-      renderMessages();
+      renderPinnedBar(activeChannelId, true);
+      renderMessages(true);
       playTone(680, 0.07);
       try {
         await fetch(`${DB_URL}/pins/${activeChannelId}.json`, {
@@ -1048,10 +1383,29 @@
 
     async function unpinMessage() {
       delete pinnedByChannel[activeChannelId];
-      renderPinnedBar(activeChannelId);
-      renderMessages();
+      renderPinnedBar(activeChannelId, true);
+      renderMessages(true);
       try {
         await fetch(`${DB_URL}/pins/${activeChannelId}.json`, { method: "DELETE" });
+      } catch (e) {}
+    }
+
+    async function editMessage(msgKey) {
+      const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
+      if (!msg || msg.senderId !== clientId) return;
+      const nextText = prompt("تعديل الرسالة:", msg.text || "");
+      if (nextText === null) return;
+      const trimmed = nextText.trim();
+      if (!trimmed && !msg.imageUrl) return;
+      msg.text = trimmed;
+      msg.edited = true;
+      renderMessages(true);
+      try {
+        await fetch(`${DB_URL}/messages/${activeChannelId}/${msgKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: trimmed, edited: true })
+        });
       } catch (e) {}
     }
 
@@ -1060,21 +1414,37 @@
       if (pinnedByChannel[activeChannelId]?.key === msgKey) {
         await unpinMessage();
       }
-      renderMessages();
+      renderMessages(true);
       try {
         await fetch(`${DB_URL}/messages/${activeChannelId}/${msgKey}.json`, { method: "DELETE" });
       } catch (e) {}
     }
 
-    function renderMessages() {
+    function renderMessages(force = false) {
       const ch = channels.find(c => c.id === activeChannelId) || channels[0];
       document.getElementById("activeChannelName").textContent = ch.name;
       document.getElementById("activeChannelTopic").textContent = ch.topic;
       document.getElementById("msgInput").placeholder = `اكتب رسالتك في #${ch.name}...`;
-      renderPinnedBar(ch.id);
+      renderPinnedBar(ch.id, force);
 
-      const pinnedKey = pinnedByChannel[ch.id]?.key;
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const pinnedKey = pinnedByChannel[ch.id]?.key || "";
+      const allMsgs = messagesByChannel[ch.id] || [];
+      const msgs = query
+        ? allMsgs.filter(m => (m.text || "").toLowerCase().includes(query) || (m.author || "").toLowerCase().includes(query))
+        : allMsgs;
+
+      const msgsSig = `${ch.id}::${query}::${pinnedKey}::` + msgs.map(m => {
+        const rx = JSON.stringify(m.reactions || {});
+        return `${m.key}|${m.author}|${m.role || ""}|${m.text}|${m.imageUrl || ""}|${m.time}|${m.edited ? 1 : 0}|${rx}`;
+      }).join("||");
+
+      if (!force && msgsSig === lastMessagesSignature) return;
+      lastMessagesSignature = msgsSig;
+
       const box = document.getElementById("messagesBox");
+      const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
+
       box.innerHTML = `
         <div class="welcome-banner">
           <h3>أهلاً بك في #${ch.name} 👋</h3>
@@ -1082,15 +1452,27 @@
         </div>
       `;
 
-      const msgs = messagesByChannel[ch.id] || [];
-      msgs.forEach(msg => {
+      msgs.forEach((msg, idx) => {
+        const prev = idx > 0 ? msgs[idx - 1] : null;
+        const isGrouped = !query &&
+          prev &&
+          prev.senderId === msg.senderId &&
+          !msg.replyTo &&
+          !prev.imageUrl &&
+          !msg.imageUrl &&
+          Math.abs((msg.createdAt || 0) - (prev.createdAt || 0)) < 120000;
+
         const row = document.createElement("div");
-        row.className = "msg-row" + (msg.key === pinnedKey ? " pinned-highlight" : "");
+        row.className = "msg-row" + (isGrouped ? " grouped" : "") + (msg.key === pinnedKey ? " pinned-highlight" : "");
         const initial = (msg.author || "م").trim().charAt(0) || "م";
         const isMine = msg.senderId === clientId;
 
         const replyHtml = msg.replyTo
           ? `<div class="reply-quote">↩️ <strong>${escapeHtml(msg.replyTo.author)}:</strong> ${escapeHtml(msg.replyTo.text)}</div>`
+          : "";
+
+        const imgHtml = msg.imageUrl
+          ? `<img class="msg-image" src="${escapeHtml(msg.imageUrl)}" alt="مرفق" loading="lazy" />`
           : "";
 
         const reactions = msg.reactions || {};
@@ -1099,19 +1481,30 @@
           return `<span class="reaction-chip ${count ? "reacted" : ""}" onclick="toggleReaction('${msg.key}', '${emoji}')">${emoji} ${count || ""}</span>`;
         }).join("");
 
+        const avatarOrSpacer = isGrouped
+          ? `<div class="msg-spacer">${escapeHtml(msg.time || "")}</div>`
+          : `<div class="avatar" style="background:${msg.color || "#5865f2"};">${escapeHtml(initial)}</div>`;
+
+        const headerHtml = isGrouped
+          ? ""
+          : `<div class="msg-meta">
+               <span class="msg-author" style="color:${msg.color || "#fff"}">${escapeHtml(msg.author)}</span>
+               ${msg.role ? `<span class="role-badge">${escapeHtml(msg.role)}</span>` : ""}
+               <span class="msg-time">${escapeHtml(msg.time || "")}</span>
+             </div>`;
+
         row.innerHTML = `
-          <div class="avatar" style="background:${msg.color || "#5865f2"};">${escapeHtml(initial)}</div>
+          ${avatarOrSpacer}
           <div class="msg-content">
             ${replyHtml}
-            <div class="msg-meta">
-              <span class="msg-author" style="color:${msg.color || "#fff"}">${escapeHtml(msg.author)}</span>
-              <span class="msg-time">${escapeHtml(msg.time || "")}</span>
-            </div>
-            <div class="msg-text">${escapeHtml(msg.text)}</div>
+            ${headerHtml}
+            ${msg.text ? `<div class="msg-text">${escapeHtml(msg.text)}${msg.edited ? `<span class="edited-tag">(معدّلة)</span>` : ""}</div>` : ""}
+            ${imgHtml}
             <div class="msg-actions-bar">
               ${reactionsHtml}
               <button class="action-mini-btn" onclick="startReply('${msg.key}')">رد</button>
               <button class="action-mini-btn" onclick="pinMessage('${msg.key}')">📌 تثبيت</button>
+              ${isMine ? `<button class="action-mini-btn" onclick="editMessage('${msg.key}')">تعديل</button>` : ""}
               ${isMine ? `<button class="action-mini-btn del" onclick="deleteMessage('${msg.key}')">حذف</button>` : ""}
             </div>
           </div>
@@ -1119,14 +1512,16 @@
         box.appendChild(row);
       });
 
-      if (msgs.length > lastKnownCount && lastKnownCount > 0) {
-        const newest = msgs[msgs.length - 1];
+      if (allMsgs.length > lastKnownCount && lastKnownCount > 0) {
+        const newest = allMsgs[allMsgs.length - 1];
         if (newest && newest.senderId !== clientId) {
           playTone(740, 0.08);
         }
+        box.scrollTop = box.scrollHeight;
+      } else if (force || wasNearBottom) {
+        box.scrollTop = box.scrollHeight;
       }
-      lastKnownCount = msgs.length;
-      box.scrollTop = box.scrollHeight;
+      lastKnownCount = allMsgs.length;
     }
 
     async function toggleReaction(msgKey, emoji) {
@@ -1135,7 +1530,7 @@
       const current = (msg.reactions && msg.reactions[emoji]) || 0;
       const nextCount = current + 1;
       msg.reactions = { ...(msg.reactions || {}), [emoji]: nextCount };
-      renderMessages();
+      renderMessages(true);
       try {
         await fetch(`${DB_URL}/messages/${activeChannelId}/${msgKey}/reactions/${encodeURIComponent(emoji)}.json`, {
           method: "PUT",
@@ -1148,7 +1543,7 @@
     function startReply(msgKey) {
       const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
       if (!msg) return;
-      replyingTo = { author: msg.author, text: msg.text.slice(0, 45) };
+      replyingTo = { author: msg.author, text: (msg.text || "صورة").slice(0, 45) };
       document.getElementById("replyTargetText").textContent = `الرد على ${msg.author}: "${replyingTo.text}"`;
       document.getElementById("replyBanner").classList.add("show");
       document.getElementById("msgInput").focus();
@@ -1175,7 +1570,7 @@
         const data = await res.json();
         if (data && data.name) {
           messagesByChannel[chId] = [...(messagesByChannel[chId] || []), { key: data.name, ...obj }];
-          renderMessages();
+          renderMessages(true);
         }
       } catch (e) {}
     }
@@ -1185,6 +1580,7 @@
         await pushMessageObj(activeChannelId, {
           senderId: "system",
           author: "نظام المجلس",
+          role: "BOT",
           color: "#9b5de5",
           time: nowTime(),
           text: "الأوامر المتاحة:\n• /mood [نشاطك] — لتحديث حالتك للجميع\n• /clear — لمسح رسائل القناة الحالية\n• /help — لعرض الأوامر"
@@ -1194,7 +1590,7 @@
       if (text === "/clear") {
         messagesByChannel[activeChannelId] = [];
         delete pinnedByChannel[activeChannelId];
-        renderMessages();
+        renderMessages(true);
         try {
           await fetch(`${DB_URL}/messages/${activeChannelId}.json`, { method: "DELETE" });
           await fetch(`${DB_URL}/pins/${activeChannelId}.json`, { method: "DELETE" });
@@ -1211,6 +1607,7 @@
           await pushMessageObj(activeChannelId, {
             senderId: clientId,
             author: username,
+            role,
             color: "#23a55a",
             time: nowTime(),
             text: `حدث حالته إلى: "${moodText}"`
@@ -1224,7 +1621,7 @@
     async function sendMessage(e) {
       e.preventDefault();
       if (!username) {
-        openNameModal();
+        openProfileModal();
         return;
       }
       const input = document.getElementById("msgInput");
@@ -1239,6 +1636,7 @@
       const msgObj = {
         senderId: clientId,
         author: username,
+        role,
         color: "#5865f2",
         time: nowTime(),
         createdAt: Date.now(),
@@ -1257,15 +1655,17 @@
 
     async function syncAllFromFirebase() {
       try {
-        const [msgsRes, pinsRes, presRes] = await Promise.all([
+        const [msgsRes, pinsRes, presRes, typRes] = await Promise.all([
           fetch(`${DB_URL}/messages/${activeChannelId}.json`),
           fetch(`${DB_URL}/pins.json`),
-          fetch(`${DB_URL}/presence.json`)
+          fetch(`${DB_URL}/presence.json`),
+          fetch(`${DB_URL}/typing/${activeChannelId}.json`)
         ]);
 
         const msgsRaw = await msgsRes.json();
         const pinsRaw = await pinsRes.json();
         const presRaw = await presRes.json();
+        const typRaw = await typRes.json();
 
         const list = msgsRaw
           ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val }))
@@ -1275,12 +1675,21 @@
 
         pinnedByChannel = pinsRaw || {};
         onlineUsers = presRaw || {};
+        typingUsers = typRaw || {};
 
-        document.getElementById("liveStatus").textContent = "● مباشر";
-        renderMessages();
-        renderMembers();
+        const statusEl = document.getElementById("liveStatus");
+        if (statusEl.textContent !== "● مباشر") {
+          statusEl.textContent = "● مباشر";
+        }
+
+        renderMessages(false);
+        renderMembers(false);
+        renderTypingIndicator();
       } catch (e) {
-        document.getElementById("liveStatus").textContent = "○ اتصال...";
+        const statusEl = document.getElementById("liveStatus");
+        if (statusEl.textContent !== "○ اتصال...") {
+          statusEl.textContent = "○ اتصال...";
+        }
       }
     }
 
@@ -1311,16 +1720,16 @@
     renderServers();
     renderChannels();
     renderUser();
-    renderMessages();
-    renderMembers();
+    renderMessages(true);
+    renderMembers(true);
     publishPresence();
     syncAllFromFirebase();
 
     if (!username) {
-      openNameModal();
+      openProfileModal();
     }
 
-    setInterval(syncAllFromFirebase, 2500);
+    setInterval(syncAllFromFirebase, 3500);
     setInterval(publishPresence, 25000);
   </script>
 </body>
