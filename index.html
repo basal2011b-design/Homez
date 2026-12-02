@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>مجلس - منصة دردشة حية</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg-servers: #18191c;
@@ -155,7 +156,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      text-transform: uppercase;
     }
 
     .channel-item {
@@ -181,23 +181,101 @@
       font-weight: 600;
     }
 
-    .channel-item.disabled-voice {
-      opacity: 0.68;
-      cursor: not-allowed;
-    }
-
-    .voice-off-tag {
-      font-size: 0.67rem;
-      background: rgba(242, 63, 67, 0.16);
-      color: #ff8b8e;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
     .channel-item-left {
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .voice-users-box {
+      padding: 2px 14px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .voice-member-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #dbdee1;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+
+    .mini-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .voice-dock {
+      display: none;
+      background: var(--bg-servers);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .voice-dock.active {
+      display: flex;
+    }
+
+    .voice-dock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .voice-status-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #57d68d;
+    }
+
+    .voice-room-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .voice-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .v-btn {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .v-btn.muted {
+      background: rgba(242, 63, 67, 0.18);
+      border-color: var(--red);
+      color: #ff9497;
+    }
+
+    .v-btn.leave {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+      font-weight: 700;
     }
 
     .user-panel {
@@ -889,6 +967,7 @@
 <body>
 
   <div id="overlay" class="overlay" onclick="closeDrawers()"></div>
+  <div id="remoteAudioContainer" style="display:none;"></div>
 
   <div id="profileModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="saveProfileFromModal(event)">
@@ -949,7 +1028,7 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span>مجلس الأصدقاء</span>
-          <span class="server-sub-pill">V4</span>
+          <span class="server-sub-pill">V5</span>
         </div>
         <div class="channels-list">
           <div class="category-title">
@@ -958,16 +1037,28 @@
           <div id="channelsList"></div>
 
           <div class="category-title" style="margin-top:12px;">
-            <span>القنوات الصوتية (متوقفة)</span>
+            <span>القنوات الصوتية</span>
           </div>
-          <div class="channel-item disabled-voice" onclick="voiceDisabledNotice()">
-            <div class="channel-item-left"><span>🔇</span> سوالف الليل</div>
-            <span class="voice-off-tag">متوقف</span>
+          <div class="channel-item" id="voiceChNight" onclick="joinVoiceRoom('night', 'سوالف الليل')">
+            <div class="channel-item-left"><span>🔊</span> سوالف الليل</div>
           </div>
-          <div class="channel-item disabled-voice" onclick="voiceDisabledNotice()">
-            <div class="channel-item-left"><span>🔇</span> قيمينق وضحك</div>
-            <span class="voice-off-tag">متوقف</span>
+          <div class="voice-users-box" id="voiceUsersNight"></div>
+
+          <div class="channel-item" id="voiceChGaming" onclick="joinVoiceRoom('gaming', 'قيمينق وضحك')">
+            <div class="channel-item-left"><span>🔊</span> قيمينق وضحك</div>
           </div>
+          <div class="voice-users-box" id="voiceUsersGaming"></div>
+        </div>
+      </div>
+
+      <div class="voice-dock" id="voiceDock">
+        <div class="voice-dock-top">
+          <span class="voice-status-text" id="voiceStatusText">متصل بالصوت</span>
+          <span class="voice-room-sub" id="voiceRoomSub"></span>
+        </div>
+        <div class="voice-btns">
+          <button type="button" class="v-btn" id="voiceMuteBtn" onclick="toggleVoiceMute()">🎤 كتم</button>
+          <button type="button" class="v-btn leave" onclick="leaveVoiceRoom()">فصل</button>
         </div>
       </div>
 
@@ -1067,17 +1158,218 @@
     let pinnedByChannel = {};
     let onlineUsers = {};
     let typingUsers = {};
+    let voiceRoomsData = {};
     let replyingTo = null;
     let audioCtx = null;
     let lastKnownCount = 0;
     let lastMessagesSignature = "";
     let lastMembersSignature = "";
     let lastPinSignature = "";
+    let lastVoiceSignature = "";
     let lastTypingText = "";
     let lastTypingSent = 0;
 
-    function voiceDisabledNotice() {
-      alert("الروم الصوتي متوقف حالياً.");
+    // Voice call state (PeerJS + WebRTC)
+    let activeVoiceRoomId = null;
+    let activeVoiceRoomLabel = "";
+    let localAudioStream = null;
+    let voiceMuted = false;
+    let peerInstance = null;
+    let activePeerCalls = {};
+    let connectedPeerIds = new Set();
+
+    function makePeerId(roomId, uid) {
+      return `majlis_v5_${roomId}_${uid}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+
+    async function joinVoiceRoom(roomId, roomLabel) {
+      if (!username) {
+        openProfileModal();
+        return;
+      }
+      if (activeVoiceRoomId === roomId) return;
+
+      if (activeVoiceRoomId) {
+        await leaveVoiceRoom(true);
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("المتصفح لا يدعم الوصول للمايكروفون.");
+        return;
+      }
+
+      try {
+        localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      } catch (err) {
+        alert("تعذر الوصول للمايكروفون. تأكد من السماح بالمايك في إعدادات المتصفح.");
+        return;
+      }
+
+      activeVoiceRoomId = roomId;
+      activeVoiceRoomLabel = roomLabel;
+      voiceMuted = false;
+      updateVoiceDockUI();
+      await publishVoicePresence();
+
+      const myPeerId = makePeerId(roomId, clientId);
+      peerInstance = new Peer(myPeerId, { debug: 0 });
+
+      peerInstance.on("call", call => {
+        call.answer(localAudioStream);
+        attachCallEvents(call);
+      });
+
+      peerInstance.on("error", () => {});
+
+      syncVoicePeersInRoom();
+      closeDrawers();
+    }
+
+    function attachCallEvents(call) {
+      activePeerCalls[call.peer] = call;
+      call.on("stream", remoteStream => {
+        const audioId = "aud_" + call.peer.replace(/[^a-zA-Z0-9_-]/g, "_");
+        let audioEl = document.getElementById(audioId);
+        if (!audioEl) {
+          audioEl = document.createElement("audio");
+          audioEl.id = audioId;
+          audioEl.autoplay = true;
+          audioEl.playsInline = true;
+          document.getElementById("remoteAudioContainer").appendChild(audioEl);
+        }
+        audioEl.srcObject = remoteStream;
+      });
+      call.on("close", () => {
+        connectedPeerIds.delete(call.peer);
+        delete activePeerCalls[call.peer];
+        const audioEl = document.getElementById("aud_" + call.peer.replace(/[^a-zA-Z0-9_-]/g, "_"));
+        if (audioEl) audioEl.remove();
+      });
+    }
+
+    function syncVoicePeersInRoom() {
+      if (!activeVoiceRoomId || !peerInstance || peerInstance.disconnected) return;
+      const now = Date.now();
+      const roomMembers = voiceRoomsData[activeVoiceRoomId] || {};
+      Object.entries(roomMembers).forEach(([uid, info]) => {
+        if (uid === clientId) return;
+        if (!info || (now - (info.updatedAt || 0) > 20000)) return;
+        const remotePeerId = makePeerId(activeVoiceRoomId, uid);
+        if (connectedPeerIds.has(remotePeerId)) return;
+        connectedPeerIds.add(remotePeerId);
+        const call = peerInstance.call(remotePeerId, localAudioStream);
+        if (call) attachCallEvents(call);
+      });
+    }
+
+    function toggleVoiceMute() {
+      if (!localAudioStream) return;
+      voiceMuted = !voiceMuted;
+      localAudioStream.getAudioTracks().forEach(t => {
+        t.enabled = !voiceMuted;
+      });
+      updateVoiceDockUI();
+      publishVoicePresence();
+    }
+
+    async function leaveVoiceRoom(skipSync = false) {
+      const prevRoom = activeVoiceRoomId;
+      activeVoiceRoomId = null;
+      activeVoiceRoomLabel = "";
+      voiceMuted = false;
+
+      Object.values(activePeerCalls).forEach(c => {
+        try { c.close(); } catch (e) {}
+      });
+      activePeerCalls = {};
+      connectedPeerIds.clear();
+      document.getElementById("remoteAudioContainer").innerHTML = "";
+
+      if (peerInstance) {
+        try { peerInstance.destroy(); } catch (e) {}
+        peerInstance = null;
+      }
+
+      if (localAudioStream) {
+        localAudioStream.getTracks().forEach(t => t.stop());
+        localAudioStream = null;
+      }
+
+      updateVoiceDockUI();
+
+      if (prevRoom) {
+        try {
+          await fetch(`${DB_URL}/voice_rooms/${prevRoom}/${clientId}.json`, { method: "DELETE" });
+        } catch (e) {}
+        if (!skipSync) syncAllFromFirebase();
+      }
+    }
+
+    async function publishVoicePresence() {
+      if (!activeVoiceRoomId || !username) return;
+      try {
+        await fetch(`${DB_URL}/voice_rooms/${activeVoiceRoomId}/${clientId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: username,
+            muted: voiceMuted,
+            updatedAt: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    function updateVoiceDockUI() {
+      const dock = document.getElementById("voiceDock");
+      const nightCh = document.getElementById("voiceChNight");
+      const gamingCh = document.getElementById("voiceChGaming");
+      nightCh.classList.toggle("active", activeVoiceRoomId === "night");
+      gamingCh.classList.toggle("active", activeVoiceRoomId === "gaming");
+
+      if (!activeVoiceRoomId) {
+        dock.classList.remove("active");
+        return;
+      }
+      dock.classList.add("active");
+      document.getElementById("voiceRoomSub").textContent = activeVoiceRoomLabel;
+      const muteBtn = document.getElementById("voiceMuteBtn");
+      muteBtn.textContent = voiceMuted ? "🔇 مكتوم" : "🎤 كتم";
+      muteBtn.classList.toggle("muted", voiceMuted);
+    }
+
+    function renderVoiceRoomsList(force = false) {
+      const now = Date.now();
+      const buildRoomList = roomId => {
+        const raw = voiceRoomsData[roomId] || {};
+        return Object.entries(raw)
+          .filter(([, u]) => u && u.name && (now - (u.updatedAt || 0) < 20000))
+          .map(([uid, u]) => `${uid}|${u.name}|${u.muted ? 1 : 0}`);
+      };
+
+      const nightList = buildRoomList("night");
+      const gamingList = buildRoomList("gaming");
+      const sig = `n:${nightList.join(";")}||g:${gamingList.join(";")}`;
+      if (!force && sig === lastVoiceSignature) return;
+      lastVoiceSignature = sig;
+
+      const fillBox = (boxId, items) => {
+        const box = document.getElementById(boxId);
+        box.innerHTML = "";
+        items.forEach(entry => {
+          const [, name, muted] = entry.split("|");
+          const row = document.createElement("div");
+          row.className = "voice-member-row";
+          row.innerHTML = `
+            <div class="mini-avatar">${escapeHtml((name || "م").trim().charAt(0))}</div>
+            <span>${escapeHtml(name)} ${muted === "1" ? "🔇" : ""}</span>
+          `;
+          box.appendChild(row);
+        });
+      };
+
+      fillBox("voiceUsersNight", nightList);
+      fillBox("voiceUsersGaming", gamingList);
     }
 
     function openProfileModal() {
@@ -1107,6 +1399,7 @@
       renderUser();
       renderMembers(true);
       publishPresence();
+      if (activeVoiceRoomId) publishVoicePresence();
     }
 
     function openImageModal() {
@@ -1655,17 +1948,19 @@
 
     async function syncAllFromFirebase() {
       try {
-        const [msgsRes, pinsRes, presRes, typRes] = await Promise.all([
+        const [msgsRes, pinsRes, presRes, typRes, voiceRes] = await Promise.all([
           fetch(`${DB_URL}/messages/${activeChannelId}.json`),
           fetch(`${DB_URL}/pins.json`),
           fetch(`${DB_URL}/presence.json`),
-          fetch(`${DB_URL}/typing/${activeChannelId}.json`)
+          fetch(`${DB_URL}/typing/${activeChannelId}.json`),
+          fetch(`${DB_URL}/voice_rooms.json`)
         ]);
 
         const msgsRaw = await msgsRes.json();
         const pinsRaw = await pinsRes.json();
         const presRaw = await presRes.json();
         const typRaw = await typRes.json();
+        const voiceRaw = await voiceRes.json();
 
         const list = msgsRaw
           ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val }))
@@ -1676,6 +1971,7 @@
         pinnedByChannel = pinsRaw || {};
         onlineUsers = presRaw || {};
         typingUsers = typRaw || {};
+        voiceRoomsData = voiceRaw || {};
 
         const statusEl = document.getElementById("liveStatus");
         if (statusEl.textContent !== "● مباشر") {
@@ -1685,6 +1981,8 @@
         renderMessages(false);
         renderMembers(false);
         renderTypingIndicator();
+        renderVoiceRoomsList(false);
+        syncVoicePeersInRoom();
       } catch (e) {
         const statusEl = document.getElementById("liveStatus");
         if (statusEl.textContent !== "○ اتصال...") {
@@ -1717,11 +2015,18 @@
       document.getElementById("overlay").classList.remove("show");
     }
 
+    window.addEventListener("beforeunload", () => {
+      if (activeVoiceRoomId) {
+        navigator.sendBeacon?.(`${DB_URL}/voice_rooms/${activeVoiceRoomId}/${clientId}.json`, "");
+      }
+    });
+
     renderServers();
     renderChannels();
     renderUser();
     renderMessages(true);
     renderMembers(true);
+    renderVoiceRoomsList(true);
     publishPresence();
     syncAllFromFirebase();
 
@@ -1731,6 +2036,7 @@
 
     setInterval(syncAllFromFirebase, 3500);
     setInterval(publishPresence, 25000);
+    setInterval(publishVoicePresence, 8000);
   </script>
 </body>
 </html>
