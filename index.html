@@ -506,8 +506,8 @@
 
     .avatar-wrap-story {
       position: relative;
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       flex-shrink: 0;
     }
 
@@ -522,30 +522,32 @@
       font-weight: 800;
       color: #fffdf9;
       position: relative;
+      cursor: pointer;
     }
 
     .avatar.has-story {
-      box-shadow: 0 0 0 2.5px var(--green);
+      box-shadow: 0 0 0 2.5px #18a957;
     }
 
     .story-plus-badge {
       position: absolute;
-      bottom: -2px;
-      right: -2px;
-      width: 18px;
-      height: 18px;
+      bottom: -3px;
+      right: -3px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: var(--brand);
-      color: #fff;
-      border: 2px solid var(--bg-card);
-      font-size: 0.78rem;
+      background: #17a2f2;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 0.9rem;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 4;
+      z-index: 5;
       line-height: 1;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.22);
     }
 
     .avatar-inner {
@@ -1104,6 +1106,14 @@
       color: var(--text-muted);
     }
 
+    .seen-eye-icon {
+      font-size: 0.65rem;
+      line-height: 1;
+      opacity: 0.72;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
     .edited-tag {
       font-size: 0.69rem;
       color: var(--text-muted);
@@ -1347,6 +1357,129 @@
       margin-top: 2px;
     }
 
+    /* عارض الستوري الكامل مثل السناب والإنستا */
+    .fullscreen-story-viewer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #09090b;
+      z-index: 95;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+
+    .fullscreen-story-viewer.show {
+      display: flex;
+    }
+
+    .story-progress-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 14px 8px;
+    }
+
+    .story-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: #ffffff;
+    }
+
+    .story-top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 16px 10px;
+      gap: 10px;
+    }
+
+    .story-author-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .story-hud-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .story-hud-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-close-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.05rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .story-stage-media {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .story-stage-media img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 16px;
+      object-fit: contain;
+    }
+
+    .story-caption-overlay {
+      position: absolute;
+      bottom: 18px;
+      left: 20px;
+      right: 20px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .story-bottom-bar {
+      padding: 10px 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-reply-box {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: #ffffff;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
     .overlay {
       display: none;
       position: fixed;
@@ -1555,23 +1688,6 @@
       object-fit: cover;
     }
 
-    .story-box-card {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .story-box-card img {
-      width: 100%;
-      max-height: 220px;
-      border-radius: 12px;
-      object-fit: cover;
-    }
-
     .modal-actions {
       display: flex;
       justify-content: space-between;
@@ -1683,6 +1799,35 @@
   <input type="file" id="storyGalleryInput" accept="image/*" style="display:none;" onchange="handleQuickStoryGalleryPick(event)" />
   <input type="file" id="chatGalleryInput" accept="image/*" style="display:none;" onchange="handleChatGalleryPick(event)" />
   <input type="file" id="groupBgGalleryInput" accept="image/*" style="display:none;" onchange="handleGroupBgGalleryPick(event)" />
+
+  <!-- عارض الستوري بملء الشاشة عند الضغط على الصورة -->
+  <div id="storyFullscreenViewer" class="fullscreen-story-viewer">
+    <div>
+      <div class="story-progress-track">
+        <div class="story-progress-fill"></div>
+      </div>
+      <div class="story-top-hud">
+        <div class="story-author-cluster">
+          <div class="story-hud-avatar" id="storyViewerAvatar">؟</div>
+          <div>
+            <div style="font-weight:800; font-size:0.92rem;" id="storyViewerAuthor">مستخدم</div>
+            <div style="font-size:0.74rem; color:rgba(255,255,255,0.75);" id="storyViewerTime">منذ قليل</div>
+          </div>
+        </div>
+        <button type="button" class="story-close-btn" onclick="closeStoryFullscreenViewer()">✕</button>
+      </div>
+    </div>
+
+    <div class="story-stage-media" onclick="closeStoryFullscreenViewer()">
+      <img id="storyViewerImage" src="" alt="ستوري" onclick="event.stopPropagation()" />
+      <div class="story-caption-overlay" id="storyViewerCaption" style="display:none;" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <div class="story-bottom-bar">
+      <input type="text" class="story-reply-box" id="storyQuickReplyInput" placeholder="إرسال رد سريع..." />
+      <button type="button" class="send-btn" onclick="sendStoryQuickReply()">إرسال</button>
+    </div>
+  </div>
 
   <!-- تسجيل الدخول وحجز يوزر فريد -->
   <div id="loginModal" class="modal-backdrop">
@@ -1815,10 +1960,10 @@
     </div>
   </div>
 
-  <!-- الملف الشخصي + الستوري -->
+  <!-- الملف الشخصي -->
   <div id="profileModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="saveProfileFromModal(event)">
-      <h3>الملف الشخصي والستوري</h3>
+      <h3>الملف الشخصي</h3>
       <div class="avatar-upload-row">
         <div class="avatar-preview-box" id="avatarPreviewBox">؟</div>
         <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
@@ -1862,27 +2007,14 @@
         <textarea id="modalBioInput" rows="2" placeholder="اكتب نبذة وتفاصيل عنك..." maxlength="160"></textarea>
       </label>
 
-      <div class="story-box-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <strong style="font-size:0.84rem;">✨ ستوري 24 ساعة (صورة من المعرض)</strong>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="tiny-action-btn" onclick="triggerStoryGallery()">+ من المعرض</button>
-            <button type="button" class="tiny-action-btn" onclick="clearMyStory()">حذف</button>
-          </div>
-        </div>
-        <div id="modalStoryTimerHint" class="modal-hint">بدون ستوري نشط حالياً</div>
-        <img id="modalStoryPreviewImg" src="" alt="معاينة الستوري" style="display:none;" />
-        <input type="text" id="modalStoryCaptionInput" placeholder="تعليق قصير على الستوري (اختياري)..." maxlength="100" />
-      </div>
-
       <div class="modal-actions">
         <button type="button" class="cancel-btn" onclick="logoutAccount()">تبديل الحساب</button>
-        <button type="submit" class="send-btn">حفظ الكل</button>
+        <button type="submit" class="send-btn">حفظ</button>
       </div>
     </form>
   </div>
 
-  <!-- بطاقة عضو وعرض الستوري أو إضافة صديق -->
+  <!-- بطاقة عضو -->
   <div id="memberCardModal" class="modal-backdrop" onclick="closeMemberCardModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; align-items:center; gap:12px;">
@@ -1896,14 +2028,6 @@
       <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:10px;">
         <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">السيرة الذاتية والتفاصيل</div>
         <div id="memberCardBio" style="font-size:0.86rem; line-height:1.5; color:var(--text-main);">لا توجد سيرة ذاتية مكتوبة.</div>
-      </div>
-      <div class="story-box-card" id="memberCardStoryBox" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.72rem; color:var(--brand); font-weight:700;">✨ ستوري (24 ساعة)</span>
-          <span id="memberCardStoryRemaining" style="font-size:0.7rem; color:var(--text-muted);"></span>
-        </div>
-        <img id="memberCardStoryImg" src="" alt="ستوري" style="display:none;" />
-        <div id="memberCardStoryCaption" style="font-size:0.86rem; line-height:1.45;"></div>
       </div>
       <div class="modal-actions">
         <button type="button" class="send-btn" id="memberCardFriendBtn" onclick="handleMemberCardFriendAction()">إضافة</button>
@@ -1979,7 +2103,7 @@
       </div>
 
       <div class="user-panel">
-        <div class="user-info" onclick="openProfileModal()" title="الملف الشخصي والستوري">
+        <div class="user-info" onclick="handleOwnAvatarClick()" title="اضغط لعرض الستوري أو الملف الشخصي">
           <div class="avatar-wrap-story">
             <div class="avatar" id="myAvatar">
               <div class="avatar-inner" id="myAvatarInner">؟</div>
@@ -1992,11 +2116,11 @@
             <span id="myActivity">اضغط للدخول أو التعديل</span>
           </div>
         </div>
+        <button class="panel-icon-btn" onclick="openProfileModal()" title="تعديل الملف الشخصي">👤</button>
         <button class="panel-icon-btn" onclick="openFriendRequestsModal()" title="طلبات الإضافة">
           🤝
           <span class="req-badge-dot" id="friendReqBadgeDot">0</span>
         </button>
-        <button class="panel-icon-btn" onclick="openLoginModal()" title="تسجيل الدخول / تبديل الحساب">🔑</button>
       </div>
     </div>
   </aside>
@@ -2024,7 +2148,7 @@
           ⚙️
           <span class="req-badge-dot" id="reqBadgeDot">0</span>
         </button>
-        <button class="top-action-btn desktop-only-action" onclick="openProfileModal()" title="الملف الشخصي والستوري">👤</button>
+        <button class="top-action-btn desktop-only-action" onclick="openProfileModal()" title="الملف الشخصي">👤</button>
         <button class="top-action-btn" id="searchToggleBtn" onclick="toggleSearchBar()" title="بحث في الرسائل">💬</button>
         <button class="top-action-btn desktop-only-action" onclick="openThemeModal()" title="الثيمات">🎨</button>
         <button class="members-btn" onclick="toggleMembers()" title="الأعضاء">👥</button>
@@ -2137,6 +2261,7 @@
     let friendRequestsMap = {};
     let dmMessagesList = [];
     let joinRequestsData = {};
+    let activeStoryViewerData = null;
 
     let username = localStorage.getItem("majlis_username") || "";
     let avatarData = localStorage.getItem("majlis_avatar") || "";
@@ -2170,6 +2295,7 @@
     let lastTeamsGridSignature = "";
     let lastTypingText = "";
     let lastTypingSent = 0;
+    let markedSeenKeys = new Set();
 
     let activeVoiceRoomId = null;
     let activeVoiceRoomLabel = "";
@@ -2198,6 +2324,27 @@
       const a = normalizeUniqueHandle(h1);
       const b = normalizeUniqueHandle(h2);
       return [a, b].sort().join("__");
+    }
+
+    function playIncomingMessageAlert() {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        [680, 920].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.08, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.15);
+        });
+      } catch (e) {}
     }
 
     function compressGalleryFile(file, maxSide, quality, callback) {
@@ -2239,7 +2386,7 @@
       const totalMins = Math.ceil(diffMs / 60000);
       const hrs = Math.floor(totalMins / 60);
       const mins = totalMins % 60;
-      if (hrs > 0) return `متبقي ${hrs}س ${mins}د`;
+      if (hrs > 0) return `منذ ${Math.max(1, 24 - hrs)}س • متبقي ${hrs}س ${mins}د`;
       return `متبقي ${mins}د`;
     }
 
@@ -2252,6 +2399,78 @@
       }
     }
 
+    function openStoryFullscreenViewer(storyPayload) {
+      if (!storyPayload || !storyPayload.img) return;
+      activeStoryViewerData = storyPayload;
+      document.getElementById("storyViewerAvatar").innerHTML = renderAvatarMarkup(storyPayload.author || "م", storyPayload.avatar || "");
+      document.getElementById("storyViewerAuthor").textContent = storyPayload.author || "مستخدم";
+      document.getElementById("storyViewerTime").textContent = storyPayload.expiresAt
+        ? formatRemainingStoryTime(storyPayload.expiresAt)
+        : "ستوري 24 ساعة";
+      const imgEl = document.getElementById("storyViewerImage");
+      imgEl.src = storyPayload.img;
+      const capEl = document.getElementById("storyViewerCaption");
+      if (storyPayload.caption) {
+        capEl.textContent = storyPayload.caption;
+        capEl.style.display = "block";
+      } else {
+        capEl.textContent = "";
+        capEl.style.display = "none";
+      }
+      document.getElementById("storyQuickReplyInput").value = "";
+      document.getElementById("storyFullscreenViewer").classList.add("show");
+    }
+
+    function closeStoryFullscreenViewer() {
+      activeStoryViewerData = null;
+      document.getElementById("storyFullscreenViewer").classList.remove("show");
+    }
+
+    async function sendStoryQuickReply() {
+      const input = document.getElementById("storyQuickReplyInput");
+      const txt = input.value.trim();
+      if (!txt || !activeStoryViewerData) return;
+      const targetAuthor = activeStoryViewerData.author || "عضو";
+      const targetHandle = normalizeUniqueHandle(activeStoryViewerData.handle || "");
+      closeStoryFullscreenViewer();
+      if (targetHandle && friendsMap[targetHandle]) {
+        await openDirectMessageWithFriend(targetHandle, targetAuthor);
+        await pushCurrentChatMessage({
+          senderId: clientId,
+          senderHandle: uniqueHandle,
+          author: username,
+          avatar: avatarData || "",
+          role,
+          color: "#8c583a",
+          time: nowTime(),
+          createdAt: Date.now(),
+          text: `رد على الستوري: ${txt}`,
+          reactions: {}
+        });
+      } else {
+        document.getElementById("msgInput").value = `@${targetAuthor} ${txt}`;
+        document.getElementById("msgInput").focus();
+      }
+    }
+
+    function handleOwnAvatarClick() {
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      pruneExpiredOwnStory();
+      const active = getActiveStory(storyImg, storyExpiresAt, storyCaption);
+      if (active) {
+        openStoryFullscreenViewer({
+          author: username,
+          handle: uniqueHandle,
+          avatar: avatarData || "",
+          img: active.img,
+          caption: active.caption,
+          expiresAt: active.expiresAt
+        });
+      } else {
+        openProfileModal();
+      }
+    }
+
     function triggerStoryGallery() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
       document.getElementById("storyGalleryInput").value = "";
@@ -2261,8 +2480,10 @@
     async function handleQuickStoryGalleryPick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      compressGalleryFile(file, 720, 0.72, async dataUrl => {
+      const cap = prompt("تعليق قصير على الستوري (اختياري):", "") || "";
+      compressGalleryFile(file, 900, 0.75, async dataUrl => {
         storyImg = dataUrl;
+        storyCaption = cap.trim().slice(0, 100);
         storyExpiresAt = Date.now() + STORY_TTL_MS;
         persistProfileLocal();
         renderUser();
@@ -2295,7 +2516,8 @@
           text: "",
           imageUrl: dataUrl,
           replyTo: replyingTo,
-          reactions: {}
+          reactions: {},
+          seenBy: {}
         });
         cancelReply();
       });
@@ -2705,11 +2927,12 @@
         const cleanH = normalizeUniqueHandle(h);
         const liveUser = allUsersIndex[cleanH] || f;
         const displayName = liveUser.name || f.name || cleanH;
+        const activeSt = getActiveStory(liveUser.storyImg, liveUser.storyExpiresAt, liveUser.storyCaption);
         const row = document.createElement("div");
         row.className = "dm-friend-row" + (activeDmPeerHandle === cleanH ? " active" : "");
         row.innerHTML = `
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <div class="mini-avatar">${renderAvatarMarkup(displayName, liveUser.avatar || f.avatar)}</div>
+            <div class="mini-avatar ${activeSt ? "has-story" : ""}" style="${activeSt ? "box-shadow:0 0 0 2px #18a957;" : ""}">${renderAvatarMarkup(displayName, liveUser.avatar || f.avatar)}</div>
             <div style="min-width:0;">
               <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(displayName)}</div>
               <div style="font-size:0.68rem; color:var(--text-muted);">@${escapeHtml(cleanH)}</div>
@@ -2758,7 +2981,25 @@
         const list = raw ? Object.entries(raw).map(([key, val]) => ({ key, ...val })) : [];
         list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         dmMessagesList = list;
+        markVisibleMessagesSeen(list, `${DB_URL}/dm_messages/${encodeURIComponent(threadId)}`);
       } catch (e) {}
+    }
+
+    function markVisibleMessagesSeen(list, baseUrl) {
+      if (!uniqueHandle || !Array.isArray(list)) return;
+      list.forEach(msg => {
+        if (!msg || !msg.key || msg.senderId === clientId) return;
+        if (msg.seenBy && msg.seenBy[uniqueHandle]) return;
+        const markId = `${baseUrl}/${msg.key}`;
+        if (markedSeenKeys.has(markId)) return;
+        markedSeenKeys.add(markId);
+        msg.seenBy = { ...(msg.seenBy || {}), [uniqueHandle]: Date.now() };
+        fetch(`${baseUrl}/${msg.key}/seenBy/${encodeURIComponent(uniqueHandle)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Date.now())
+        }).catch(() => {});
+      });
     }
 
     async function createNewGroupAsAdmin(code) {
@@ -3239,6 +3480,9 @@
         deviceId: clientId,
         name: username,
         avatar: avatarData || "",
+        storyImg: storyImg || "",
+        storyCaption: storyCaption || "",
+        storyExpiresAt: storyExpiresAt || 0,
         updatedAt: Date.now()
       };
 
@@ -3308,21 +3552,6 @@
       document.getElementById("avatarPreviewBox").innerHTML = renderAvatarMarkup(nameVal, draftAvatarData);
     }
 
-    function updateStoryModalPreview() {
-      const imgEl = document.getElementById("modalStoryPreviewImg");
-      const hintEl = document.getElementById("modalStoryTimerHint");
-      const active = getActiveStory(storyImg, storyExpiresAt);
-      if (active) {
-        imgEl.src = active.img;
-        imgEl.style.display = "block";
-        hintEl.textContent = `ستوري نشط • ${formatRemainingStoryTime(active.expiresAt)}`;
-      } else {
-        imgEl.src = "";
-        imgEl.style.display = "none";
-        hintEl.textContent = "اضغط على (+) عند صورتك لاختيار صورة من المعرض لمدة 24 ساعة";
-      }
-    }
-
     function handleAvatarFileChange(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -3338,14 +3567,6 @@
       updateAvatarPreview();
     }
 
-    function clearMyStory() {
-      storyImg = "";
-      storyCaption = "";
-      storyExpiresAt = 0;
-      document.getElementById("modalStoryCaptionInput").value = "";
-      updateStoryModalPreview();
-    }
-
     function openProfileModal() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
       pruneExpiredOwnStory();
@@ -3358,9 +3579,7 @@
       document.getElementById("modalPresenceInput").value = presenceState;
       document.getElementById("modalActivityInput").value = activity;
       document.getElementById("modalBioInput").value = bioText;
-      document.getElementById("modalStoryCaptionInput").value = storyCaption;
       updateAvatarPreview();
-      updateStoryModalPreview();
       document.getElementById("profileModal").classList.add("show");
       setTimeout(() => document.getElementById("modalNameInput").focus(), 50);
     }
@@ -3375,7 +3594,6 @@
       presenceState = document.getElementById("modalPresenceInput").value;
       activity = document.getElementById("modalActivityInput").value.trim() || "متصل الآن 🚀";
       bioText = document.getElementById("modalBioInput").value.trim();
-      storyCaption = document.getElementById("modalStoryCaptionInput").value.trim();
 
       persistProfileLocal();
       document.getElementById("profileModal").classList.remove("show");
@@ -3387,6 +3605,22 @@
       if (activeVoiceRoomId) publishVoicePresence();
     }
 
+    function handleMemberAvatarOrCardClick(memberObj) {
+      const activeStory = getActiveStory(memberObj.storyImg, memberObj.storyExpiresAt, memberObj.storyCaption);
+      if (activeStory) {
+        openStoryFullscreenViewer({
+          author: memberObj.name,
+          handle: memberObj.handle || "",
+          avatar: memberObj.avatar || "",
+          img: activeStory.img,
+          caption: activeStory.caption,
+          expiresAt: activeStory.expiresAt
+        });
+        return;
+      }
+      openMemberCardModal(memberObj);
+    }
+
     function openMemberCardModal(memberObj) {
       selectedMemberForCard = memberObj;
       document.getElementById("memberCardAvatar").innerHTML = renderAvatarMarkup(memberObj.name, memberObj.avatar);
@@ -3394,23 +3628,6 @@
       document.getElementById("memberCardRole").textContent = memberObj.role || "عضو";
       document.getElementById("memberCardActivity").textContent = memberObj.activity || "متصل الآن";
       document.getElementById("memberCardBio").textContent = memberObj.bio || "لا توجد سيرة ذاتية مكتوبة.";
-
-      const storyBox = document.getElementById("memberCardStoryBox");
-      const storyImgEl = document.getElementById("memberCardStoryImg");
-      const storyCapEl = document.getElementById("memberCardStoryCaption");
-      const storyRemEl = document.getElementById("memberCardStoryRemaining");
-      const activeStory = getActiveStory(memberObj.storyImg, memberObj.storyExpiresAt, memberObj.storyCaption);
-
-      if (activeStory) {
-        storyBox.style.display = "flex";
-        storyImgEl.src = activeStory.img;
-        storyImgEl.style.display = "block";
-        storyCapEl.textContent = activeStory.caption || "";
-        storyCapEl.style.display = activeStory.caption ? "block" : "none";
-        storyRemEl.textContent = formatRemainingStoryTime(activeStory.expiresAt);
-      } else {
-        storyBox.style.display = "none";
-      }
 
       const friendBtn = document.getElementById("memberCardFriendBtn");
       if (!memberObj.handle || memberObj.handle === uniqueHandle) {
@@ -3949,7 +4166,7 @@
       document.getElementById("myName").textContent = display;
       const hasStory = Boolean(getActiveStory(storyImg, storyExpiresAt));
       document.getElementById("myActivity").textContent = username
-        ? (hasStory ? `✨ ستوري (${formatRemainingStoryTime(storyExpiresAt)})` : (bioText ? `${role} • ${bioText}` : `${role} • ${activity}`))
+        ? (hasStory ? `✨ ستوري نشط • اضغط للمشاهدة` : (bioText ? `${role} • ${bioText}` : `${role} • ${activity}`))
         : "اضغط للدخول أو حجز اليوزر";
       applyThemeClasses();
       document.getElementById("myAvatarInner").innerHTML = renderAvatarMarkup(username || "؟", avatarData);
@@ -4017,18 +4234,20 @@
           const isMe = id === clientId;
           const actorId = isMe ? getCurrentActorId() : (u.accountKey || id);
           const isGroupAdmin = Boolean(groupMeta.adminKey && groupMeta.adminKey === actorId);
+          const cleanH = isMe ? uniqueHandle : normalizeUniqueHandle(u.handle || "");
+          const regEntry = cleanH && allUsersIndex[cleanH] ? allUsersIndex[cleanH] : {};
           return {
             id,
-            handle: isMe ? uniqueHandle : normalizeUniqueHandle(u.handle || ""),
+            handle: cleanH,
             name: isMe ? (username || u.name) : u.name,
-            avatar: isMe ? avatarData : (u.avatar || ""),
+            avatar: isMe ? avatarData : (u.avatar || regEntry.avatar || ""),
             role: isGroupAdmin ? "مشرف المجموعة" : (isMe ? role : (u.role || "عضو")),
             presenceState: isMe ? presenceState : (u.presenceState || "online"),
             activity: isMe ? activity : (u.activity || "متصل الآن"),
             bio: isMe ? bioText : (u.bio || ""),
-            storyImg: isMe ? storyImg : (u.storyImg || ""),
-            storyCaption: isMe ? storyCaption : (u.storyCaption || ""),
-            storyExpiresAt: isMe ? storyExpiresAt : Number(u.storyExpiresAt || "0")
+            storyImg: isMe ? storyImg : (u.storyImg || regEntry.storyImg || ""),
+            storyCaption: isMe ? storyCaption : (u.storyCaption || regEntry.storyCaption || ""),
+            storyExpiresAt: isMe ? storyExpiresAt : Number(u.storyExpiresAt || regEntry.storyExpiresAt || "0")
           };
         });
 
@@ -4074,16 +4293,23 @@
           div.className = "member-item";
           div.onclick = () => openMemberCardModal(u);
           div.innerHTML = `
-            <div class="avatar ${activeStory ? "has-story" : ""}" style="background:#8c583a;">
+            <div class="avatar ${activeStory ? "has-story" : ""}" id="memAvatar_${escapeHtml(u.id)}" style="background:#8c583a;">
               <div class="avatar-inner">${renderAvatarMarkup(u.name, u.avatar)}</div>
               <span class="status-dot ${escapeHtml(u.presenceState)}"></span>
             </div>
             <div class="member-details">
               <strong>${escapeHtml(u.name)} <span class="role-badge">${escapeHtml(u.role)}</span></strong>
               <small>${escapeHtml(u.handle ? `@${u.handle}` : u.activity)}</small>
-              ${activeStory ? `<div class="member-story-pill">✨ ستوري • ${escapeHtml(activeStory.caption || "صورة")}</div>` : ""}
+              ${activeStory ? `<div class="member-story-pill">✨ ستوري • اضغط على الصورة</div>` : ""}
             </div>
           `;
+          const avEl = div.querySelector(`#memAvatar_${CSS.escape(u.id)}`);
+          if (avEl) {
+            avEl.onclick = ev => {
+              ev.stopPropagation();
+              handleMemberAvatarOrCardClick(u);
+            };
+          }
           container.appendChild(div);
         });
       };
@@ -4198,7 +4424,8 @@
 
       const msgsSig = `${isDm ? "dm_" + activeDmPeerHandle : ch.id}::${query}::${pinnedKey}::` + msgs.map(m => {
         const rx = JSON.stringify(m.reactions || {});
-        return `${m.key}|${m.author}|${m.avatar ? 1 : 0}|${m.role || ""}|${m.text}|${m.imageUrl ? 1 : 0}|${m.time}|${m.edited ? 1 : 0}|${rx}`;
+        const seenCnt = Object.keys(m.seenBy || {}).length;
+        return `${m.key}|${m.author}|${m.avatar ? 1 : 0}|${m.role || ""}|${m.text}|${m.imageUrl ? 1 : 0}|${m.time}|${m.edited ? 1 : 0}|${seenCnt}|${rx}`;
       }).join("||");
 
       if (!force && msgsSig === lastMessagesSignature) return;
@@ -4217,6 +4444,8 @@
         const row = document.createElement("div");
         row.className = "msg-row" + (isGrouped ? " grouped" : "") + (msg.key === pinnedKey ? " pinned-highlight" : "");
         const isMine = msg.senderId === clientId;
+        const seenCount = Object.keys(msg.seenBy || {}).length;
+        const eyeHtml = (isMine && seenCount > 0) ? `<span class="seen-eye-icon" title="تمت المشاهدة">👁</span>` : "";
         const replyHtml = msg.replyTo ? `<div class="reply-quote">↩️ <strong>${escapeHtml(msg.replyTo.author)}:</strong> ${escapeHtml(msg.replyTo.text)}</div>` : "";
         const imgHtml = msg.imageUrl ? `<img class="msg-image" src="${escapeHtml(msg.imageUrl)}" alt="مرفق" loading="lazy" />` : "";
         const reactions = msg.reactions || {};
@@ -4226,7 +4455,7 @@
         }).join("");
 
         const avatarOrSpacer = isGrouped
-          ? `<div class="msg-spacer">${escapeHtml(msg.time || "")}</div>`
+          ? `<div class="msg-spacer">${escapeHtml(msg.time || "")} ${eyeHtml}</div>`
           : `<div class="avatar" style="background:${msg.color || "#8c583a"};"><div class="avatar-inner">${renderAvatarMarkup(msg.author, msg.avatar)}</div></div>`;
 
         const headerHtml = isGrouped
@@ -4235,6 +4464,7 @@
                <span class="msg-author">${escapeHtml(msg.author)}</span>
                ${!isDm && msg.role ? `<span class="role-badge">${escapeHtml(msg.role)}</span>` : ""}
                <span class="msg-time">${escapeHtml(msg.time || "")}</span>
+               ${eyeHtml}
              </div>`;
 
         row.innerHTML = `
@@ -4258,7 +4488,7 @@
 
       if (allMsgs.length > lastKnownCount && lastKnownCount > 0) {
         const newest = allMsgs[allMsgs.length - 1];
-        if (newest && newest.senderId !== clientId) playTone(740, 0.08);
+        if (newest && newest.senderId !== clientId) playIncomingMessageAlert();
         box.scrollTop = box.scrollHeight;
       } else if (force || wasNearBottom) {
         box.scrollTop = box.scrollHeight;
@@ -4404,7 +4634,8 @@
         createdAt: Date.now(),
         text,
         replyTo: replyingTo,
-        reactions: {}
+        reactions: {},
+        seenBy: {}
       };
       cancelReply();
       await pushCurrentChatMessage(msgObj);
@@ -4458,6 +4689,9 @@
         const list = msgsRaw ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val })) : [];
         list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         messagesByChannel[activeChannelId] = list;
+        if (!activeDmPeerHandle) {
+          markVisibleMessagesSeen(list, `${DB_URL}/${base}/messages/${activeChannelId}`);
+        }
 
         if (activeDmPeerHandle) {
           await syncDmMessages();
