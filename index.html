@@ -387,6 +387,34 @@
       text-overflow: ellipsis;
     }
 
+    .voice-ch-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .voice-ch-icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .voice-ch-icon-btn:hover {
+      background: var(--bg-input);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .voice-ch-icon-btn.del:hover {
+      color: var(--red);
+    }
+
     .dm-friend-row {
       display: flex;
       align-items: center;
@@ -1183,12 +1211,25 @@
       color: var(--text-muted);
     }
 
-    .seen-eye-icon {
-      font-size: 0.65rem;
+    .seen-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.66rem;
       line-height: 1;
-      opacity: 0.72;
       color: var(--text-muted);
       user-select: none;
+    }
+
+    .seen-eye-icon {
+      font-size: 0.68rem;
+      opacity: 0.82;
+    }
+
+    .seen-label-text {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .edited-tag {
@@ -1890,6 +1931,20 @@
       flex-wrap: wrap;
     }
 
+    .basil-modal-credit {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .basil-modal-credit strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
     @media (max-width: 768px) {
       .sidebar-wrapper {
         position: fixed;
@@ -2105,6 +2160,10 @@
         <button type="button" class="cancel-btn" onclick="closeGroupSettingsModal()">إغلاق</button>
         <button type="button" class="send-btn" id="saveGroupSettingsBtn" onclick="saveGroupSettings()">حفظ الإعدادات</button>
       </div>
+
+      <div class="basil-modal-credit">
+        تطوير وتصميم: <strong>باسل الحارثي</strong>
+      </div>
     </div>
   </div>
 
@@ -2239,16 +2298,9 @@
 
           <div class="category-title" style="margin-top:12px;">
             <span>القنوات الصوتية</span>
+            <button type="button" class="tiny-action-btn" onclick="addNewVoiceChannel()">+ قناة</button>
           </div>
-          <div class="channel-item" id="voiceChNight" onclick="joinVoiceRoom('night', 'سوالف الليل')">
-            <div class="channel-item-left"><span>🔊</span> <span class="channel-name-span">سوالف الليل</span></div>
-          </div>
-          <div class="voice-users-box" id="voiceUsersNight"></div>
-
-          <div class="channel-item" id="voiceChGaming" onclick="joinVoiceRoom('gaming', 'قيمينق وضحك')">
-            <div class="channel-item-left"><span>🔊</span> <span class="channel-name-span">قيمينق وضحك</span></div>
-          </div>
-          <div class="voice-users-box" id="voiceUsersGaming"></div>
+          <div id="voiceChannelsList"></div>
         </div>
       </div>
 
@@ -2305,6 +2357,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" class="top-action-btn" id="dmCallBtn" style="display:none;" onclick="startOrToggleDmVoiceCall()" title="اتصال صوتي خاص">📞</button>
         <button class="top-action-btn desktop-only-action" onclick="openRoomGateModal()" title="بحث عن شخص أو مجموعة">🔍</button>
         <button class="top-action-btn desktop-only-action" onclick="openFriendRequestsModal()" title="طلبات الإضافة">
           🤝
@@ -2400,6 +2453,11 @@
       { id: "tech", name: "برمجة", topic: "أفكار وأكواد ومشاريع" }
     ];
 
+    const defaultVoiceChannels = [
+      { id: "night", name: "سوالف الليل" },
+      { id: "gaming", name: "قيمينق وضحك" }
+    ];
+
     function normalizeGroupCode(raw) {
       return String(raw || "").trim().replace(/\s+/g, "").toUpperCase().slice(0, 14);
     }
@@ -2434,6 +2492,7 @@
     let searchMode = "person";
     let customizingChannelId = null;
     let channels = [...defaultChannels];
+    let voiceChannels = [...defaultVoiceChannels];
     let groupMeta = { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {}, lastMsgAt: 0 };
     let allGroupsIndex = {};
     let allUsersIndex = {};
@@ -2522,6 +2581,113 @@
       const a = normalizeUniqueHandle(h1);
       const b = normalizeUniqueHandle(h2);
       return [a, b].sort().join("__");
+    }
+
+    function getDmVoiceRoomId(peerHandle) {
+      const a = normalizeUniqueHandle(uniqueHandle);
+      const b = normalizeUniqueHandle(peerHandle);
+      if (!a || !b) return "";
+      return "dm_" + [a, b].sort().join("__");
+    }
+
+    function getActiveVoiceSignalsUrl(roomId = activeVoiceRoomId) {
+      if (roomId && roomId.startsWith("dm_")) {
+        return `${DB_URL}/voice_calls/${encodeURIComponent(roomId)}/signals`;
+      }
+      return `${DB_URL}/${getRoomBasePath()}/voice_signals/${roomId}`;
+    }
+
+    function getActiveVoicePresenceUrl(roomId = activeVoiceRoomId) {
+      if (roomId && roomId.startsWith("dm_")) {
+        return `${DB_URL}/voice_calls/${encodeURIComponent(roomId)}/participants/${encodeURIComponent(clientId)}.json`;
+      }
+      return `${DB_URL}/${getRoomBasePath()}/voice_rooms/${roomId}/${clientId}.json`;
+    }
+
+    function updateDmCallHeaderButton() {
+      const btn = document.getElementById("dmCallBtn");
+      if (!btn) return;
+      if (!activeDmPeerHandle) {
+        btn.style.display = "none";
+        btn.classList.remove("active");
+        return;
+      }
+      btn.style.display = "flex";
+      const dmRoomId = getDmVoiceRoomId(activeDmPeerHandle);
+      const inCallWithPeer = Boolean(activeVoiceRoomId && activeVoiceRoomId === dmRoomId);
+      btn.classList.toggle("active", inCallWithPeer);
+      btn.title = inCallWithPeer ? "إنهاء المكالمة الخاصة" : `اتصال صوتي مع @${activeDmPeerHandle}`;
+    }
+
+    async function startOrToggleDmVoiceCall() {
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      if (!activeDmPeerHandle) return;
+      const dmRoomId = getDmVoiceRoomId(activeDmPeerHandle);
+      if (!dmRoomId) return;
+
+      if (activeVoiceRoomId === dmRoomId) {
+        await leaveVoiceRoom();
+        updateDmCallHeaderButton();
+        return;
+      }
+
+      const peerObj = friendsMap[activeDmPeerHandle] || allUsersIndex[activeDmPeerHandle] || {};
+      const peerLabel = peerObj.name || `@${activeDmPeerHandle}`;
+      await joinVoiceRoom(dmRoomId, `مكالمة خاصة • ${peerLabel}`);
+      updateDmCallHeaderButton();
+    }
+
+    async function saveVoiceChannelsToFirebase() {
+      try {
+        await fetch(`${DB_URL}/${getRoomBasePath()}/voice_channels.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(voiceChannels)
+        });
+      } catch (e) {}
+    }
+
+    async function addNewVoiceChannel() {
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      const vName = prompt("اسم القناة الصوتية الجديدة:");
+      if (!vName || !vName.trim()) return;
+      const cleanName = vName.trim().slice(0, 24);
+      const id = "vc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+      voiceChannels.push({ id, name: cleanName });
+      lastVoiceSignature = "";
+      renderVoiceRoomsList(true);
+      await saveVoiceChannelsToFirebase();
+    }
+
+    async function renameVoiceChannel(vcId, ev) {
+      if (ev) ev.stopPropagation();
+      const vc = voiceChannels.find(v => v.id === vcId);
+      if (!vc) return;
+      const nextName = prompt("الاسم الجديد للقناة الصوتية:", vc.name);
+      if (!nextName || !nextName.trim()) return;
+      vc.name = nextName.trim().slice(0, 24);
+      if (activeVoiceRoomId === vcId) {
+        activeVoiceRoomLabel = vc.name;
+        updateVoiceDockUI();
+        renderTeamsStage(true);
+      }
+      lastVoiceSignature = "";
+      renderVoiceRoomsList(true);
+      await saveVoiceChannelsToFirebase();
+    }
+
+    async function deleteVoiceChannel(vcId, ev) {
+      if (ev) ev.stopPropagation();
+      if (voiceChannels.length <= 1) {
+        alert("يجب بقاء قناة صوتية واحدة على الأقل.");
+        return;
+      }
+      if (!confirm("هل أنت متأكد من حذف هذه القناة الصوتية؟")) return;
+      if (activeVoiceRoomId === vcId) {
+        await leaveVoiceRoom(true);
+      }
+      voiceChannels = voiceChannels.filter(v => v.id !== vcId);
+      lastVoiceSignature = "";
+      renderVoiceRoomsList(true);
+      await saveVoiceChannelsToFirebase();
     }
 
     function persistJoinedGroupsLocal() {
@@ -3520,6 +3686,7 @@
         await Promise.all([
           fetch(`${DB_URL}/${getRoomBasePath(clean)}/meta.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newMeta) }),
           fetch(`${DB_URL}/${getRoomBasePath(clean)}/channels.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(defaultChannels) }),
+          fetch(`${DB_URL}/${getRoomBasePath(clean)}/voice_channels.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(defaultVoiceChannels) }),
           fetch(`${DB_URL}/groups_index/${encodeURIComponent(clean)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newMeta) }),
           syncUserGroupsToCloud()
         ]);
@@ -4341,7 +4508,7 @@
       peerCallStartedAt = {};
       processedSignalKeys.clear();
       try {
-        await fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${activeVoiceRoomId}/${clientId}.json`, { method: "DELETE" });
+        await fetch(`${getActiveVoiceSignalsUrl(activeVoiceRoomId)}/${encodeURIComponent(clientId)}.json`, { method: "DELETE" });
       } catch (e) {}
       updateVoiceLinkBadge();
       await publishVoicePresence();
@@ -4451,7 +4618,7 @@
 
     async function sendVoiceSignal(roomId, toUid, type, payload) {
       try {
-        await fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${roomId}/${toUid}.json`, {
+        await fetch(`${getActiveVoiceSignalsUrl(roomId)}/${encodeURIComponent(toUid)}.json`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ fromUid: clientId, type, payload, createdAt: Date.now() })
         });
@@ -4504,15 +4671,16 @@
 
     async function processIncomingSignals(roomId) {
       if (!activeVoiceRoomId || activeVoiceRoomId !== roomId || !localAudioStream) return;
+      const baseSigUrl = getActiveVoiceSignalsUrl(roomId);
       try {
-        const res = await fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${roomId}/${clientId}.json`);
+        const res = await fetch(`${baseSigUrl}/${encodeURIComponent(clientId)}.json`);
         const raw = await res.json();
         if (!raw) return;
         const now = Date.now();
         for (const [sigKey, sig] of Object.entries(raw)) {
           if (processedSignalKeys.has(sigKey)) continue;
           processedSignalKeys.add(sigKey);
-          try { await fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${roomId}/${clientId}/${sigKey}.json`, { method: "DELETE" }); } catch (e) {}
+          try { await fetch(`${baseSigUrl}/${encodeURIComponent(clientId)}/${sigKey}.json`, { method: "DELETE" }); } catch (e) {}
           if (!sig || !sig.fromUid || sig.fromUid === clientId || (now - (sig.createdAt || 0) > 25000)) continue;
           const fromUid = sig.fromUid;
           if (sig.type === "offer" && sig.payload) {
@@ -4566,6 +4734,7 @@
       if (activeVoiceRoomId === roomId) {
         teamsMinimized = false;
         renderTeamsStage(true);
+        updateDmCallHeaderButton();
         closeDrawers();
         return;
       }
@@ -4583,6 +4752,8 @@
       voiceMuted = false;
       processedSignalKeys.clear();
       updateVoiceDockUI();
+      updateDmCallHeaderButton();
+      renderVoiceRoomsList(true);
       renderTeamsStage(true);
       await publishVoicePresence();
       await syncAllFromFirebase(true);
@@ -4615,12 +4786,14 @@
         localAudioStream = null;
       }
       updateVoiceDockUI();
+      updateDmCallHeaderButton();
+      renderVoiceRoomsList(true);
       renderTeamsStage(true);
       if (prevRoom) {
         try {
           await Promise.all([
-            fetch(`${DB_URL}/${getRoomBasePath()}/voice_rooms/${prevRoom}/${clientId}.json`, { method: "DELETE" }),
-            fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${prevRoom}/${clientId}.json`, { method: "DELETE" })
+            fetch(getActiveVoicePresenceUrl(prevRoom), { method: "DELETE" }),
+            fetch(`${getActiveVoiceSignalsUrl(prevRoom)}/${encodeURIComponent(clientId)}.json`, { method: "DELETE" })
           ]);
         } catch (e) {}
         if (!skipSync) syncAllFromFirebase(true);
@@ -4630,7 +4803,7 @@
     async function publishVoicePresence() {
       if (!activeVoiceRoomId || !username) return;
       try {
-        await fetch(`${DB_URL}/${getRoomBasePath()}/voice_rooms/${activeVoiceRoomId}/${clientId}.json`, {
+        await fetch(getActiveVoicePresenceUrl(activeVoiceRoomId), {
           method: "PUT", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: username, handle: uniqueHandle, avatar: avatarData || "", muted: voiceMuted, updatedAt: Date.now() })
         });
@@ -4639,8 +4812,9 @@
 
     function updateVoiceDockUI() {
       const dock = document.getElementById("voiceDock");
-      document.getElementById("voiceChNight").classList.toggle("active", activeVoiceRoomId === "night");
-      document.getElementById("voiceChGaming").classList.toggle("active", activeVoiceRoomId === "gaming");
+      document.querySelectorAll("#voiceChannelsList .channel-item").forEach(el => {
+        el.classList.toggle("active", activeVoiceRoomId && el.dataset.vcId === activeVoiceRoomId);
+      });
       const teamsMuteBtn = document.getElementById("teamsMuteBtn");
       if (teamsMuteBtn) {
         teamsMuteBtn.textContent = voiceMuted ? "🔇 مكتوم" : "🎤 المايك";
@@ -4665,24 +4839,45 @@
             avatar: uid === clientId ? avatarData : (u.avatar || ""), muted: uid === clientId ? voiceMuted : !!u.muted
           }));
       };
-      const nightList = buildRoomList("night");
-      const gamingList = buildRoomList("gaming");
-      const sig = `n:${nightList.map(x => `${x.uid}:${x.name}:${x.muted ? 1 : 0}`).join(";")}||g:${gamingList.map(x => `${x.uid}:${x.name}:${x.muted ? 1 : 0}`).join(";")}`;
+
+      const groupedLists = voiceChannels.map(vc => ({
+        vc,
+        members: buildRoomList(vc.id)
+      }));
+
+      const sig = `vc:${voiceChannels.map(v => `${v.id}:${v.name}`).join(",")}||` +
+        groupedLists.map(g => `${g.vc.id}=[${g.members.map(x => `${x.uid}:${x.name}:${x.muted ? 1 : 0}`).join(";")}]`).join("||");
+
       if (!force && sig === lastVoiceSignature) return;
       lastVoiceSignature = sig;
 
-      const fillBox = (boxId, items) => {
-        const box = document.getElementById(boxId);
-        box.innerHTML = "";
-        items.forEach(item => {
+      const listContainer = document.getElementById("voiceChannelsList");
+      listContainer.innerHTML = "";
+
+      groupedLists.forEach(({ vc, members }) => {
+        const chEl = document.createElement("div");
+        chEl.className = "channel-item" + (activeVoiceRoomId === vc.id ? " active" : "");
+        chEl.dataset.vcId = vc.id;
+        chEl.innerHTML = `
+          <div class="channel-item-left"><span>🔊</span> <span class="channel-name-span">${escapeHtml(vc.name)}</span></div>
+          <div class="voice-ch-actions">
+            <button type="button" class="voice-ch-icon-btn" title="إعادة تسمية" onclick="renameVoiceChannel('${vc.id}', event)">✏️</button>
+            <button type="button" class="voice-ch-icon-btn del" title="حذف القناة" onclick="deleteVoiceChannel('${vc.id}', event)">🗑️</button>
+          </div>
+        `;
+        chEl.onclick = () => joinVoiceRoom(vc.id, vc.name);
+        listContainer.appendChild(chEl);
+
+        const usersBox = document.createElement("div");
+        usersBox.className = "voice-users-box";
+        members.forEach(item => {
           const row = document.createElement("div");
           row.className = "voice-member-row";
           row.innerHTML = `<div class="mini-avatar">${renderAvatarMarkup(item.name, item.avatar)}</div><span>${escapeHtml(item.name)} ${item.muted ? "🔇" : ""}</span>`;
-          box.appendChild(row);
+          usersBox.appendChild(row);
         });
-      };
-      fillBox("voiceUsersNight", nightList);
-      fillBox("voiceUsersGaming", gamingList);
+        listContainer.appendChild(usersBox);
+      });
     }
 
     function toggleSearchBar() {
@@ -5059,6 +5254,7 @@
     }
 
     function renderMessages(force = false) {
+      updateDmCallHeaderButton();
       const ch = channels.find(c => c.id === activeChannelId) || channels[0] || defaultChannels[0];
       const isDm = Boolean(activeDmPeerHandle);
       const peerObj = isDm ? (friendsMap[activeDmPeerHandle] || allUsersIndex[activeDmPeerHandle] || {}) : null;
@@ -5092,7 +5288,7 @@
       const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
 
       box.innerHTML = isDm
-        ? `<div class="welcome-banner"><h3>دردشة خاصة مع ${escapeHtml(peerObj.name || activeDmPeerHandle)} 💬</h3><p>@${escapeHtml(activeDmPeerHandle)} — مراسلة مباشرة بينكما</p></div>`
+        ? `<div class="welcome-banner"><h3>دردشة خاصة مع ${escapeHtml(peerObj.name || activeDmPeerHandle)} 💬</h3><p>@${escapeHtml(activeDmPeerHandle)} — مراسلة مباشرة بينكما (ويمكنك الاتصال بالزر 📞 بالأعلى)</p></div>`
         : `<div class="welcome-banner"><h3>أهلاً بك في #${escapeHtml(ch.name)} 👋</h3><p>${escapeHtml(ch.topic)} — الأوامر: <code>/mood</code> <code>/clear</code> <code>/help</code></p></div>`;
 
       msgs.forEach((msg, idx) => {
@@ -5103,7 +5299,9 @@
         row.className = "msg-row" + (isGrouped ? " grouped" : "") + (msg.key === pinnedKey ? " pinned-highlight" : "") + (isMentioned ? " mentioned-me" : "");
         const isMine = msg.senderId === clientId;
         const seenCount = Object.keys(msg.seenBy || {}).length;
-        const eyeHtml = (isMine && seenCount > 0) ? `<span class="seen-eye-icon" title="تمت المشاهدة">👁</span>` : "";
+        const eyeHtml = (isMine && seenCount > 0)
+          ? `<span class="seen-indicator" title="تمت المشاهدة"><span class="seen-eye-icon">👁</span><span class="seen-label-text">تم الفتح</span></span>`
+          : "";
         const replyHtml = msg.replyTo ? `<div class="reply-quote">↩️ <strong>${escapeHtml(msg.replyTo.author)}:</strong> ${escapeHtml(msg.replyTo.text)}</div>` : "";
         const imgHtml = msg.imageUrl
           ? `<img class="msg-image" id="img_${escapeHtml(msg.key)}" src="${escapeHtml(msg.imageUrl)}" alt="مرفق" loading="lazy" />`
@@ -5336,11 +5534,12 @@
 
     async function syncRoomMessagesAndMeta() {
       const base = getRoomBasePath();
-      const [msgsRaw, pinsRaw, metaRaw, chRaw, reqRaw] = await Promise.all([
+      const [msgsRaw, pinsRaw, metaRaw, chRaw, vcRaw, reqRaw] = await Promise.all([
         fetch(`${DB_URL}/${base}/messages/${activeChannelId}.json`).then(r => r.json()).catch(() => null),
         fetch(`${DB_URL}/${base}/pins.json`).then(r => r.json()).catch(() => null),
         fetch(`${DB_URL}/${base}/meta.json`).then(r => r.json()).catch(() => null),
         fetch(`${DB_URL}/${base}/channels.json`).then(r => r.json()).catch(() => null),
+        fetch(`${DB_URL}/${base}/voice_channels.json`).then(r => r.json()).catch(() => null),
         fetch(`${DB_URL}/${base}/join_requests.json`).then(r => r.json()).catch(() => null)
       ]);
 
@@ -5356,6 +5555,10 @@
       if (Array.isArray(chRaw) && chRaw.length) {
         channels = chRaw;
         renderChannels();
+      }
+      if (Array.isArray(vcRaw) && vcRaw.length) {
+        voiceChannels = vcRaw;
+        renderVoiceRoomsList(true);
       }
       joinRequestsData = reqRaw || {};
       updateRoomBanner();
@@ -5402,11 +5605,15 @@
       try {
         const now = Date.now();
         const base = getRoomBasePath();
+        const isDmCallActive = Boolean(activeVoiceRoomId && activeVoiceRoomId.startsWith("dm_"));
 
-        const [presRaw, typRaw, voiceRaw, pulseMsgAt, usrIdxQuick] = await Promise.all([
+        const [presRaw, typRaw, voiceRaw, dmCallPartRaw, pulseMsgAt, usrIdxQuick] = await Promise.all([
           fetch(`${DB_URL}/${base}/presence.json`).then(r => r.json()).catch(() => null),
           fetch(`${DB_URL}/${base}/typing/${activeChannelId}.json`).then(r => r.json()).catch(() => null),
           fetch(`${DB_URL}/${base}/voice_rooms.json`).then(r => r.json()).catch(() => null),
+          isDmCallActive
+            ? fetch(`${DB_URL}/voice_calls/${encodeURIComponent(activeVoiceRoomId)}/participants.json`).then(r => r.json()).catch(() => null)
+            : Promise.resolve(null),
           fetch(`${DB_URL}/${base}/meta/lastMsgAt.json`).then(r => r.json()).catch(() => 0),
           fetch(`${DB_URL}/usernames_registry.json`).then(r => r.json()).catch(() => null)
         ]);
@@ -5414,6 +5621,9 @@
         onlineUsers = presRaw || {};
         typingUsers = typRaw || {};
         voiceRoomsData = voiceRaw || {};
+        if (isDmCallActive && activeVoiceRoomId) {
+          voiceRoomsData[activeVoiceRoomId] = dmCallPartRaw || {};
+        }
         if (usrIdxQuick) allUsersIndex = usrIdxQuick;
 
         const numericPulse = Number(pulseMsgAt || 0);
@@ -5506,7 +5716,7 @@
 
     window.addEventListener("beforeunload", () => {
       if (activeVoiceRoomId) {
-        navigator.sendBeacon?.(`${DB_URL}/${getRoomBasePath()}/voice_rooms/${activeVoiceRoomId}/${clientId}.json`, "");
+        navigator.sendBeacon?.(getActiveVoicePresenceUrl(activeVoiceRoomId), "");
       }
     });
 
