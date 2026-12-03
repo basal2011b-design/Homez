@@ -6445,6 +6445,12 @@
     setInterval(() => {
       syncAllFromFirebase(false);
     }, 1800);
+    window.addEventListener("load", () => {
+  if (typeof firebase !== "undefined" && firebase.auth && !firebase.auth().currentUser) {
+    firebase.auth().signInAnonymously().catch(() => {});
+  }
+});
+
   </script>
 </body>
 </html>
