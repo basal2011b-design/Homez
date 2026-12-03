@@ -1669,6 +1669,33 @@
       object-fit: cover;
     }
 
+    .story-top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .story-like-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .story-like-btn.liked {
+      background: rgba(201, 56, 59, 0.28);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
     .story-close-btn {
       background: rgba(255, 255, 255, 0.14);
       border: none;
@@ -1712,6 +1739,34 @@
       padding: 8px 14px;
       border-radius: 12px;
       font-size: 0.92rem;
+    }
+
+    .story-interactions-box {
+      margin: 0 14px 10px;
+      background: rgba(24, 24, 27, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 10px 12px;
+      max-height: 190px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .story-interactions-box.show {
+      display: flex;
+    }
+
+    .story-interaction-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 7px 10px;
+      border-radius: 11px;
+      font-size: 0.82rem;
     }
 
     .story-bottom-bar {
@@ -2080,7 +2135,17 @@
             <div style="font-size:0.74rem; color:rgba(255,255,255,0.75);" id="storyViewerTime">منذ قليل</div>
           </div>
         </div>
-        <button type="button" class="story-close-btn" onclick="closeStoryFullscreenViewer()">✕</button>
+        <div class="story-top-right-actions">
+          <button type="button" class="story-like-btn" id="storyLikeBtn" onclick="toggleStoryLike()">
+            <span id="storyLikeIcon">🤍</span>
+            <span id="storyLikeCount">0</span>
+          </button>
+          <button type="button" class="story-like-btn" id="storyInteractionsToggleBtn" style="display:none;" onclick="toggleStoryInteractionsPanel()">
+            <span>👀 التفاعلات</span>
+            <span id="storyInteractionsCount">0</span>
+          </button>
+          <button type="button" class="story-close-btn" onclick="closeStoryFullscreenViewer()">✕</button>
+        </div>
       </div>
     </div>
 
@@ -2088,6 +2153,8 @@
       <img id="storyViewerImage" src="" alt="ستوري" onclick="event.stopPropagation()" />
       <div class="story-caption-overlay" id="storyViewerCaption" style="display:none;" onclick="event.stopPropagation()"></div>
     </div>
+
+    <div class="story-interactions-box" id="storyInteractionsBox" onclick="event.stopPropagation()"></div>
 
     <div class="story-bottom-bar" id="storyReplyBar">
       <input type="text" class="story-reply-box" id="storyQuickReplyInput" placeholder="إرسال رد سريع..." />
@@ -2567,6 +2634,9 @@
     let dmMessagesList = [];
     let joinRequestsData = {};
     let activeStoryViewerData = null;
+    let myStoryInteractionsList = [];
+    let storyInteractionsExpanded = false;
+    let notifiedStoryInteractionIds = new Set();
 
     let unreadByChannel = {};
     let mentionByChannel = {};
@@ -2609,6 +2679,7 @@
     let voiceRoomsData = {};
     let replyingTo = null;
     let audioCtx = null;
+    let ringLoopTimer = null;
 
     let lastKnownCount = 0;
     let lastMessagesSignature = "";
@@ -2647,6 +2718,38 @@
       ],
       iceCandidatePoolSize: 8
     };
+
+    function requestBrowserNotificationPermission() {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
+
+    function showSystemNotification(title, body) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      if (document.visibilityState === "visible" && document.hasFocus()) return;
+      try {
+        new Notification(title, { body: body || "", dir: "rtl" });
+      } catch (e) {}
+    }
+
+    function updateRingLoop() {
+      if (currentIncomingCall && currentIncomingCall.fromHandle) {
+        if (!ringLoopTimer) {
+          ringLoopTimer = setInterval(() => {
+            if (currentIncomingCall && currentIncomingCall.fromHandle) {
+              playIncomingMessageAlert(true);
+            } else {
+              clearInterval(ringLoopTimer);
+              ringLoopTimer = null;
+            }
+          }, 3200);
+        }
+      } else if (ringLoopTimer) {
+        clearInterval(ringLoopTimer);
+        ringLoopTimer = null;
+      }
+    }
 
     function getDmThreadId(h1, h2) {
       const a = normalizeUniqueHandle(h1);
@@ -2720,6 +2823,7 @@
       if (!banner) return;
       if (!currentIncomingCall || !currentIncomingCall.fromHandle) {
         banner.classList.remove("show");
+        updateRingLoop();
         return;
       }
       const callerName = currentIncomingCall.fromName || `@${currentIncomingCall.fromHandle}`;
@@ -2728,6 +2832,7 @@
       document.getElementById("incomingCallTitle").textContent = `${callerName} (@${callerHandle})`;
       document.getElementById("incomingCallSub").textContent = "يحاول الاتصال بك صوتياً — اختر رد أو رفض";
       banner.classList.add("show");
+      updateRingLoop();
     }
 
     async function syncIncomingCallsForMe() {
@@ -2764,6 +2869,7 @@
 
         if (found && nextKey !== prevKey) {
           playIncomingMessageAlert(true);
+          showSystemNotification("مكالمة صوتية واردة", `${found.fromName || `@${found.fromHandle}`} يتصل بك الآن`);
         }
       } catch (e) {}
 
@@ -2869,6 +2975,7 @@
     async function startOrToggleDmVoiceCall() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
       if (!activeDmPeerHandle) return;
+      requestBrowserNotificationPermission();
       const dmRoomId = getDmVoiceRoomId(activeDmPeerHandle);
       if (!dmRoomId) return;
 
@@ -3027,6 +3134,7 @@
       document.getElementById("mentionAlertText").textContent = `🔔 منشن لك (@): ${labelText}`;
       el.classList.add("show");
       playIncomingMessageAlert(true);
+      showSystemNotification("منشن جديد @", labelText);
     }
 
     function dismissMentionAlert() {
@@ -3073,6 +3181,7 @@
           triggerMentionBanner(sourceLabel || "رسالة جديدة");
         } else {
           playIncomingMessageAlert(false);
+          showSystemNotification(sourceLabel || "رسالة جديدة", `لديك ${addedUnread} رسالة جديدة`);
         }
       }
     }
@@ -3293,15 +3402,231 @@
       }
     }
 
+    function getStoryOwnerKey(storyPayload) {
+      if (!storyPayload) return "";
+      const h = normalizeUniqueHandle(storyPayload.handle || "");
+      if (h) return h;
+      if (storyPayload.author === username && uniqueHandle) return uniqueHandle;
+      return normalizeUniqueHandle(storyPayload.author || "");
+    }
+
+    function getStorySlotId(ownerHandle, expiresAt) {
+      return `${normalizeUniqueHandle(ownerHandle)}_${Number(expiresAt || 0)}`;
+    }
+
+    async function recordStoryInteraction(ownerHandle, storyExp, type, detailText = "") {
+      const cleanOwner = normalizeUniqueHandle(ownerHandle);
+      if (!cleanOwner || !uniqueHandle || cleanOwner === uniqueHandle) return;
+      const slotId = getStorySlotId(cleanOwner, storyExp);
+      const actorId = `${uniqueHandle}_${type}`;
+      try {
+        await fetch(`${DB_URL}/story_interactions/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(slotId)}/${encodeURIComponent(actorId)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            byHandle: uniqueHandle,
+            byName: username || uniqueHandle,
+            byAvatar: avatarData || "",
+            type,
+            detailText: detailText || "",
+            updatedAt: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function removeStoryLikeInteraction(ownerHandle, storyExp) {
+      const cleanOwner = normalizeUniqueHandle(ownerHandle);
+      if (!cleanOwner || !uniqueHandle || cleanOwner === uniqueHandle) return;
+      const slotId = getStorySlotId(cleanOwner, storyExp);
+      const actorId = `${uniqueHandle}_like`;
+      try {
+        await fetch(`${DB_URL}/story_interactions/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(slotId)}/${encodeURIComponent(actorId)}.json`, {
+          method: "DELETE"
+        });
+      } catch (e) {}
+    }
+
+    async function toggleStoryLike() {
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      if (!activeStoryViewerData || activeStoryViewerData.isPhotoOnly) return;
+
+      const ownerHandle = getStoryOwnerKey(activeStoryViewerData);
+      const storyExp = Number(activeStoryViewerData.expiresAt || 0);
+      if (!ownerHandle) return;
+
+      const isOwnStory = ownerHandle === uniqueHandle;
+      const likeBtn = document.getElementById("storyLikeBtn");
+      const likeIcon = document.getElementById("storyLikeIcon");
+      const likeCountEl = document.getElementById("storyLikeCount");
+
+      if (isOwnStory) {
+        const likesCount = myStoryInteractionsList.filter(i => i.type === "like").length;
+        likeCountEl.textContent = String(likesCount);
+        storyInteractionsExpanded = !storyInteractionsExpanded;
+        renderStoryInteractionsPanel();
+        return;
+      }
+
+      const currentlyLiked = likeBtn.classList.contains("liked");
+      const currentCount = parseInt(likeCountEl.textContent || "0", 10) || 0;
+
+      if (currentlyLiked) {
+        likeBtn.classList.remove("liked");
+        likeIcon.textContent = "🤍";
+        likeCountEl.textContent = String(Math.max(0, currentCount - 1));
+        await removeStoryLikeInteraction(ownerHandle, storyExp);
+      } else {
+        likeBtn.classList.add("liked");
+        likeIcon.textContent = "❤️";
+        likeCountEl.textContent = String(currentCount + 1);
+        playTone(820, 0.08);
+        await recordStoryInteraction(ownerHandle, storyExp, "like", "أعجب بالستوري");
+      }
+    }
+
+    function toggleStoryInteractionsPanel() {
+      storyInteractionsExpanded = !storyInteractionsExpanded;
+      renderStoryInteractionsPanel();
+    }
+
+    function renderStoryInteractionsPanel() {
+      const box = document.getElementById("storyInteractionsBox");
+      const toggleBtn = document.getElementById("storyInteractionsToggleBtn");
+      const countEl = document.getElementById("storyInteractionsCount");
+
+      if (!activeStoryViewerData || activeStoryViewerData.isPhotoOnly) {
+        box.classList.remove("show");
+        toggleBtn.style.display = "none";
+        return;
+      }
+
+      const ownerHandle = getStoryOwnerKey(activeStoryViewerData);
+      const isOwnStory = Boolean(uniqueHandle && ownerHandle === uniqueHandle);
+
+      if (!isOwnStory) {
+        toggleBtn.style.display = "none";
+        box.classList.remove("show");
+        return;
+      }
+
+      toggleBtn.style.display = "inline-flex";
+      countEl.textContent = String(myStoryInteractionsList.length);
+
+      if (!storyInteractionsExpanded) {
+        box.classList.remove("show");
+        return;
+      }
+
+      box.classList.add("show");
+      box.innerHTML = `<div style="font-size:0.78rem; font-weight:800; color:rgba(255,255,255,0.85); margin-bottom:2px;">من تفاعل مع الستوري حقك (${myStoryInteractionsList.length})</div>`;
+
+      if (!myStoryInteractionsList.length) {
+        const emptyRow = document.createElement("div");
+        emptyRow.className = "story-interaction-item";
+        emptyRow.style.color = "rgba(255,255,255,0.68)";
+        emptyRow.textContent = "لا يوجد تفاعلات على الستوري حتى الآن.";
+        box.appendChild(emptyRow);
+        return;
+      }
+
+      myStoryInteractionsList.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "story-interaction-item";
+        const isLike = item.type === "like";
+        const badgeText = isLike ? "❤️ إعجاب بالستوري" : `💬 رد: ${item.detailText || ""}`;
+        const timeStr = item.updatedAt ? new Date(item.updatedAt).toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" }) : "";
+        row.innerHTML = `
+          <div style="min-width:0;">
+            <strong style="color:#ffffff;">${escapeHtml(item.byName || item.byHandle)}</strong>
+            <span style="color:rgba(255,255,255,0.65); font-size:0.72rem;" dir="ltr">@${escapeHtml(item.byHandle)}</span>
+            <div style="color:#fde68a; font-size:0.78rem; margin-top:2px;">${escapeHtml(badgeText)}</div>
+          </div>
+          <span style="font-size:0.7rem; color:rgba(255,255,255,0.65); flex-shrink:0;">${escapeHtml(timeStr)}</span>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function syncStoryInteractionsForViewer() {
+      if (!activeStoryViewerData || activeStoryViewerData.isPhotoOnly || !uniqueHandle) return;
+      const ownerHandle = getStoryOwnerKey(activeStoryViewerData);
+      const storyExp = Number(activeStoryViewerData.expiresAt || 0);
+      if (!ownerHandle) return;
+
+      const slotId = getStorySlotId(ownerHandle, storyExp);
+      try {
+        const res = await fetch(`${DB_URL}/story_interactions/${encodeURIComponent(ownerHandle)}/${encodeURIComponent(slotId)}.json`);
+        const raw = await res.json();
+        const entries = raw && typeof raw === "object"
+          ? Object.entries(raw).map(([key, val]) => ({ key, ...val }))
+          : [];
+        entries.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        const likeBtn = document.getElementById("storyLikeBtn");
+        const likeIcon = document.getElementById("storyLikeIcon");
+        const likeCountEl = document.getElementById("storyLikeCount");
+
+        const likes = entries.filter(e => e.type === "like");
+        const myLiked = likes.some(e => normalizeUniqueHandle(e.byHandle || "") === uniqueHandle);
+
+        likeCountEl.textContent = String(likes.length);
+        if (ownerHandle === uniqueHandle) {
+          likeBtn.classList.toggle("liked", likes.length > 0);
+          likeIcon.textContent = likes.length > 0 ? "❤️" : "🤍";
+          myStoryInteractionsList = entries;
+          renderStoryInteractionsPanel();
+        } else {
+          likeBtn.classList.toggle("liked", myLiked);
+          likeIcon.textContent = myLiked ? "❤️" : "🤍";
+        }
+      } catch (e) {}
+    }
+
+    async function pollMyStoryInteractionsBackground() {
+      if (!uniqueHandle || !storyImg || !storyExpiresAt || Date.now() > storyExpiresAt) return;
+      const slotId = getStorySlotId(uniqueHandle, storyExpiresAt);
+      try {
+        const res = await fetch(`${DB_URL}/story_interactions/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(slotId)}.json`);
+        const raw = await res.json();
+        const entries = raw && typeof raw === "object"
+          ? Object.entries(raw).map(([key, val]) => ({ key, ...val }))
+          : [];
+        entries.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        myStoryInteractionsList = entries;
+
+        entries.forEach(item => {
+          const nid = `${slotId}_${item.key}_${item.updatedAt || 0}`;
+          if (!notifiedStoryInteractionIds.has(nid)) {
+            notifiedStoryInteractionIds.add(nid);
+            if (item.byHandle && item.byHandle !== uniqueHandle) {
+              const summary = item.type === "like"
+                ? `${item.byName || `@${item.byHandle}`} أعجب بالستوري حقك ❤️`
+                : `${item.byName || `@${item.byHandle}`} رد على الستوري: ${item.detailText || ""}`;
+              playIncomingMessageAlert(false);
+              showSystemNotification("تفاعل جديد على الستوري", summary);
+            }
+          }
+        });
+
+        if (activeStoryViewerData && getStoryOwnerKey(activeStoryViewerData) === uniqueHandle) {
+          renderStoryInteractionsPanel();
+        }
+      } catch (e) {}
+    }
+
     function openStoryFullscreenViewer(storyPayload) {
       if (!storyPayload || !storyPayload.img) return;
       activeStoryViewerData = storyPayload;
+      storyInteractionsExpanded = !storyPayload.isPhotoOnly && getStoryOwnerKey(storyPayload) === uniqueHandle;
+
       document.getElementById("storyViewerAvatar").innerHTML = renderAvatarMarkup(storyPayload.author || "م", storyPayload.avatar || "");
       document.getElementById("storyViewerAuthor").textContent = storyPayload.author || "مستخدم";
       document.getElementById("storyViewerTime").textContent = storyPayload.expiresAt
         ? formatRemainingStoryTime(storyPayload.expiresAt)
         : (storyPayload.subLabel || "معاينة كاملة");
       document.getElementById("storyViewerImage").src = storyPayload.img;
+
       const capEl = document.getElementById("storyViewerCaption");
       if (storyPayload.caption) {
         capEl.textContent = storyPayload.caption;
@@ -3310,13 +3635,24 @@
         capEl.textContent = "";
         capEl.style.display = "none";
       }
-      document.getElementById("storyReplyBar").style.display = storyPayload.isPhotoOnly ? "none" : "flex";
+
+      const isOwn = getStoryOwnerKey(storyPayload) === uniqueHandle;
+      document.getElementById("storyReplyBar").style.display = (storyPayload.isPhotoOnly || isOwn) ? "none" : "flex";
+      document.getElementById("storyLikeBtn").style.display = storyPayload.isPhotoOnly ? "none" : "inline-flex";
+      document.getElementById("storyLikeIcon").textContent = "🤍";
+      document.getElementById("storyLikeCount").textContent = "0";
+      document.getElementById("storyLikeBtn").classList.remove("liked");
       document.getElementById("storyQuickReplyInput").value = "";
       document.getElementById("storyFullscreenViewer").classList.add("show");
+
+      renderStoryInteractionsPanel();
+      syncStoryInteractionsForViewer();
     }
 
     function closeStoryFullscreenViewer() {
       activeStoryViewerData = null;
+      storyInteractionsExpanded = false;
+      document.getElementById("storyInteractionsBox").classList.remove("show");
       document.getElementById("storyFullscreenViewer").classList.remove("show");
     }
 
@@ -3326,6 +3662,12 @@
       if (!txt || !activeStoryViewerData) return;
       const targetAuthor = activeStoryViewerData.author || "عضو";
       const targetHandle = normalizeUniqueHandle(activeStoryViewerData.handle || "");
+      const storyExp = Number(activeStoryViewerData.expiresAt || 0);
+
+      if (targetHandle && targetHandle !== uniqueHandle) {
+        await recordStoryInteraction(targetHandle, storyExp, "reply", txt);
+      }
+
       closeStoryFullscreenViewer();
       if (targetHandle && friendsMap[targetHandle]) {
         await openDirectMessageWithFriend(targetHandle, targetAuthor);
@@ -3379,6 +3721,8 @@
         storyImg = dataUrl;
         storyCaption = cap.trim().slice(0, 100);
         storyExpiresAt = Date.now() + STORY_TTL_MS;
+        myStoryInteractionsList = [];
+        notifiedStoryInteractionIds.clear();
         persistProfileLocal();
         renderUser();
         renderFriendsSidebar();
@@ -4432,6 +4776,8 @@
       storyImg = "";
       storyCaption = "";
       storyExpiresAt = 0;
+      myStoryInteractionsList = [];
+      notifiedStoryInteractionIds.clear();
       friendsMap = {};
       friendRequestsMap = {};
       dmMessagesList = [];
@@ -4450,6 +4796,7 @@
 
     async function submitLoginAccount(e) {
       e.preventDefault();
+      requestBrowserNotificationPermission();
       const rawHandle = document.getElementById("loginUsernameInput").value.trim();
       const passcode = document.getElementById("loginPasscodeInput").value;
       const cleanHandle = normalizeUniqueHandle(rawHandle);
@@ -4888,10 +5235,17 @@
       pc.onicecandidate = event => {
         if (event.candidate) sendVoiceSignal(roomId, remoteUid, "ice", event.candidate.toJSON());
       };
-      pc.oniceconnectionstatechange = () => updateVoiceLinkBadge();
+      pc.oniceconnectionstatechange = () => {
+        updateVoiceLinkBadge();
+        if (pc.iceConnectionState === "disconnected" || pc.iceConnectionState === "failed") {
+          try {
+            if (typeof pc.restartIce === "function") pc.restartIce();
+          } catch (e) {}
+        }
+      };
       pc.onconnectionstatechange = () => {
         updateVoiceLinkBadge();
-        if (pc.connectionState === "closed") {
+        if (pc.connectionState === "failed") {
           try { pc.close(); } catch (e) {}
           delete peerConnections[remoteUid];
           delete peerCallStartedAt[remoteUid];
@@ -5749,7 +6103,7 @@
           await publishPresence();
           await pushCurrentChatMessage({
             senderId: clientId, author: username, avatar: avatarData || "", role, color: "#1f8a4c", time: nowTime(),
-            text: `حدث حالته إلى: "${moodText}"`
+            text: `غيّر حالته إلى: ${moodText}`
           });
         }
         return true;
@@ -5760,202 +6114,223 @@
     async function sendMessage(e) {
       e.preventDefault();
       if (!username || !uniqueHandle) { openLoginModal(); return; }
-      document.getElementById("mentionPickerPopup").classList.remove("show");
       const input = document.getElementById("msgInput");
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
-      playTone(540, 0.06);
+      document.getElementById("mentionPickerPopup").classList.remove("show");
+      playTone(760, 0.06);
       if (await handleCommand(text)) return;
+
       const msgObj = {
         senderId: clientId, senderHandle: uniqueHandle, author: username, avatar: avatarData || "",
-        role, color: "#8c583a", time: nowTime(), createdAt: Date.now(), text,
-        replyTo: replyingTo, reactions: {}, reactionUsers: {}, seenBy: {}
+        role, color: "#8c583a", time: nowTime(), createdAt: Date.now(), text, replyTo: replyingTo,
+        reactions: {}, seenBy: {}
       };
       cancelReply();
       await pushCurrentChatMessage(msgObj);
+    }
+
+    async function syncRoomMessagesAndMeta() {
+      const base = getRoomBasePath();
+      const [metaRes, chRes, vcRes, msgsRes, pinsRes, reqsRes] = await Promise.all([
+        fetch(`${DB_URL}/${base}/meta.json`),
+        fetch(`${DB_URL}/${base}/channels.json`),
+        fetch(`${DB_URL}/${base}/voice_channels.json`),
+        fetch(`${DB_URL}/${base}/messages.json`),
+        fetch(`${DB_URL}/${base}/pins.json`),
+        fetch(`${DB_URL}/${base}/join_requests.json`)
+      ]);
+
+      const [metaData, chData, vcData, msgsData, pinsData, reqsData] = await Promise.all([
+        metaRes.json(), chRes.json(), vcRes.json(), msgsRes.json(), pinsRes.json(), reqsRes.json()
+      ]);
+
+      const actor = getCurrentActorId();
+      if (metaData && metaData.kickedUsers && (metaData.kickedUsers[actor] || (uniqueHandle && metaData.kickedUsers[`usr_${uniqueHandle}`]))) {
+        await leaveCurrentGroupCleanly();
+        alert("تم استبعادك من هذه المجموعة من قِبل المشرف.");
+        return;
+      }
+
+      const prevAdminKey = groupMeta.adminKey;
+      groupMeta = metaData || { name: `مجموعة ${activeGroupCode}`, bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {}, lastMsgAt: 0 };
+      if (!groupMeta.adminKey && !prevAdminKey && username) {
+        const autoAdminMeta = { ...groupMeta, name: groupMeta.name || `مجموعة ${activeGroupCode}`, adminKey: actor, adminName: username };
+        groupMeta = autoAdminMeta;
+        fetch(`${DB_URL}/${base}/meta.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(autoAdminMeta) }).catch(() => {});
+        fetch(`${DB_URL}/groups_index/${encodeURIComponent(activeGroupCode)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(autoAdminMeta) }).catch(() => {});
+      }
+
+      if (Array.isArray(chData) && chData.length) channels = chData;
+      else channels = [...defaultChannels];
+
+      if (Array.isArray(vcData) && vcData.length) voiceChannels = vcData;
+      else voiceChannels = [...defaultVoiceChannels];
+
+      joinRequestsData = reqsData || {};
+      updateRoomBanner();
+      renderServers();
+      renderChannels();
+
+      const nextMessagesByChannel = {};
+      if (msgsData) {
+        for (const [chId, chMsgs] of Object.entries(msgsData)) {
+          const list = Object.entries(chMsgs || {}).map(([key, val]) => ({ key, ...val }));
+          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          nextMessagesByChannel[chId] = list;
+          const isCurrentCh = !activeDmPeerHandle && chId === activeChannelId;
+          const chObj = channels.find(c => c.id === chId);
+          trackIncomingNotifications(chId, list, isCurrentCh, `#${chObj ? chObj.name : chId}`, true, activeGroupCode);
+          if (isCurrentCh) {
+            markVisibleMessagesSeen(list, `${DB_URL}/${base}/messages/${chId}`);
+          }
+        }
+      }
+      messagesByChannel = nextMessagesByChannel;
+      pinnedByChannel = pinsData || {};
+      renderMessages();
+    }
+
+    async function pollBackgroundJoinedGroups(forceNow = false) {
+      const now = Date.now();
+      if (!forceNow && (now - lastBackgroundGroupsSyncAt < 3500)) return;
+      lastBackgroundGroupsSyncAt = now;
+
+      const otherCodes = joinedGroups.filter(c => c && c !== activeGroupCode);
+      for (const code of otherCodes) {
+        try {
+          const res = await fetch(`${DB_URL}/${getRoomBasePath(code)}/messages.json`);
+          const msgsData = await res.json();
+          if (!msgsData || typeof msgsData !== "object") continue;
+          for (const [chId, chMsgs] of Object.entries(msgsData)) {
+            const list = Object.entries(chMsgs || {}).map(([key, val]) => ({ key, ...val }));
+            list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            trackIncomingNotifications(`${code}__${chId}`, list, false, `مجموعة ${code}`, true, code);
+          }
+        } catch (e) {}
+      }
+      updateRoomBanner();
+      renderServers();
+      renderChannels();
+    }
+
+    async function syncAllFromFirebase(force = false) {
+      if (isSyncInFlight && !force) return;
+      isSyncInFlight = true;
+      const statusEl = document.getElementById("liveStatus");
+      const now = Date.now();
+      const base = getRoomBasePath();
+
+      try {
+        await syncIncomingCallsForMe();
+        await pollMyStoryInteractionsBackground();
+
+        if (uniqueHandle) {
+          const [frRes, reqRes] = await Promise.all([
+            fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}.json`),
+            fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}.json`)
+          ]);
+          const [frData, reqData] = await Promise.all([frRes.json(), reqRes.json()]);
+          friendsMap = frData || {};
+          friendRequestsMap = reqData || {};
+          updateFriendBadges();
+          renderFriendsSidebar();
+          if (activeDmPeerHandle) await syncDmMessages();
+        }
+
+        const shouldRefreshSlowIndexes = force || (now - lastSlowIndexSyncAt > 12000);
+        if (shouldRefreshSlowIndexes) {
+          lastSlowIndexSyncAt = now;
+          const [gIdxRes, uIdxRes] = await Promise.all([
+            fetch(`${DB_URL}/groups_index.json`),
+            fetch(`${DB_URL}/usernames_registry.json`)
+          ]);
+          const [gIdxData, uIdxData] = await Promise.all([gIdxRes.json(), uIdxRes.json()]);
+          allGroupsIndex = gIdxData || {};
+          allUsersIndex = uIdxData || {};
+          renderFriendsSidebar();
+        }
+
+        let needRoomRefresh = force || (now - lastSlowIndexSyncAt < 3000) || (Object.keys(messagesByChannel).length === 0);
+        if (!needRoomRefresh) {
+          try {
+            const pulseRes = await fetch(`${DB_URL}/${base}/meta/lastMsgAt.json`);
+            const pulseTs = Number((await pulseRes.json()) || 0);
+            if (pulseTs !== lastPulseGroupMsgAt) {
+              lastPulseGroupMsgAt = pulseTs;
+              needRoomRefresh = true;
+            }
+          } catch (e) {
+            needRoomRefresh = true;
+          }
+        }
+
+        if (needRoomRefresh) {
+          await syncRoomMessagesAndMeta();
+        }
+
+        const [presRes, typRes, voiceRes] = await Promise.all([
+          fetch(`${DB_URL}/${base}/presence.json`),
+          fetch(`${DB_URL}/${base}/typing/${activeChannelId}.json`),
+          fetch(`${DB_URL}/${base}/voice_rooms.json`)
+        ]);
+
+        const [presData, typData, voiceData] = await Promise.all([presRes.json(), typRes.json(), voiceRes.json()]);
+
+        onlineUsers = presData || {};
+        typingUsers = typData || {};
+        voiceRoomsData = { ...(voiceData || {}) };
+
+        if (activeVoiceRoomId && activeVoiceRoomId.startsWith("dm_")) {
+          try {
+            const dmPartRes = await fetch(`${DB_URL}/voice_calls/${encodeURIComponent(activeVoiceRoomId)}/participants.json`);
+            const dmPartData = await dmPartRes.json();
+            voiceRoomsData[activeVoiceRoomId] = dmPartData || {};
+          } catch (e) {}
+        }
+
+        statusEl.textContent = "● مباشر";
+        statusEl.classList.remove("offline-state");
+
+        renderMembers();
+        renderTypingIndicator();
+        renderVoiceRoomsList();
+        renderTeamsStage();
+        syncVoiceMesh();
+        await pollBackgroundJoinedGroups(force);
+      } catch (err) {
+        statusEl.textContent = "● إعادة اتصال";
+        statusEl.classList.add("offline-state");
+      } finally {
+        isSyncInFlight = false;
+      }
     }
 
     function nowTime() {
       return new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
     }
 
-    async function syncRoomMessagesAndMeta() {
-      const base = getRoomBasePath();
-      const [msgsRaw, pinsRaw, metaRaw, chRaw, vcRaw, reqRaw] = await Promise.all([
-        fetch(`${DB_URL}/${base}/messages/${activeChannelId}.json`).then(r => r.json()).catch(() => null),
-        fetch(`${DB_URL}/${base}/pins.json`).then(r => r.json()).catch(() => null),
-        fetch(`${DB_URL}/${base}/meta.json`).then(r => r.json()).catch(() => null),
-        fetch(`${DB_URL}/${base}/channels.json`).then(r => r.json()).catch(() => null),
-        fetch(`${DB_URL}/${base}/voice_channels.json`).then(r => r.json()).catch(() => null),
-        fetch(`${DB_URL}/${base}/join_requests.json`).then(r => r.json()).catch(() => null)
-      ]);
-
-      groupMeta = metaRaw || { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {}, lastMsgAt: 0 };
-      const actor = getCurrentActorId();
-      const kickedNow = Boolean(groupMeta.kickedUsers && (groupMeta.kickedUsers[actor] || (uniqueHandle && groupMeta.kickedUsers[`usr_${uniqueHandle}`])));
-      if (kickedNow && joinedGroups.includes(activeGroupCode)) {
-        await leaveCurrentGroupCleanly();
-        alert("تم استبعادك من المجموعة من قِبل المشرف.");
-        return;
-      }
-
-      if (Array.isArray(chRaw) && chRaw.length) {
-        channels = chRaw;
-        renderChannels();
-      }
-      if (Array.isArray(vcRaw) && vcRaw.length) {
-        voiceChannels = vcRaw;
-        renderVoiceRoomsList(true);
-      }
-      joinRequestsData = reqRaw || {};
-      updateRoomBanner();
-      renderServers();
-
-      const list = msgsRaw ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val })) : [];
-      list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-      trackIncomingNotifications(activeChannelId, list, !activeDmPeerHandle, `#${activeChannelId}`, true, activeGroupCode);
-      messagesByChannel[activeChannelId] = list;
-      if (!activeDmPeerHandle) {
-        markVisibleMessagesSeen(list, `${DB_URL}/${base}/messages/${activeChannelId}`);
-      }
-      pinnedByChannel = pinsRaw || {};
-      renderMessages(false);
-    }
-
-    async function syncBackgroundOtherGroups() {
-      const otherCodes = joinedGroups.filter(c => c && c !== activeGroupCode);
-      if (!otherCodes.length) return;
-      for (const code of otherCodes.slice(0, 4)) {
-        try {
-          const baseOther = `rooms/${encodeURIComponent(code)}`;
-          const [chListRaw, metaOther] = await Promise.all([
-            fetch(`${DB_URL}/${baseOther}/channels.json`).then(r => r.json()).catch(() => null),
-            fetch(`${DB_URL}/${baseOther}/meta.json`).then(r => r.json()).catch(() => null)
-          ]);
-          if (metaOther) allGroupsIndex[code] = metaOther;
-          const targetChannels = Array.isArray(chListRaw) && chListRaw.length ? chListRaw : defaultChannels;
-          for (const ch of targetChannels.slice(0, 3)) {
-            const rawMsgs = await fetch(`${DB_URL}/${baseOther}/messages/${encodeURIComponent(ch.id)}.json`).then(r => r.json()).catch(() => null);
-            const arr = rawMsgs ? Object.entries(rawMsgs).map(([key, val]) => ({ key, ...val })) : [];
-            arr.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            trackIncomingNotifications(`grp_${code}_${ch.id}`, arr, false, `${code} #${ch.name}`, true, code);
-          }
-        } catch (e) {}
-      }
-      updateRoomBanner();
-      renderServers();
-    }
-
-    async function syncAllFromFirebase(forceFull = false) {
-      if (isSyncInFlight && !forceFull) return;
-      isSyncInFlight = true;
-      try {
-        const now = Date.now();
-        const base = getRoomBasePath();
-        const isDmCallActive = Boolean(activeVoiceRoomId && activeVoiceRoomId.startsWith("dm_"));
-
-        const [presRaw, typRaw, voiceRaw, dmCallPartRaw, pulseMsgAt, usrIdxQuick] = await Promise.all([
-          fetch(`${DB_URL}/${base}/presence.json`).then(r => r.json()).catch(() => null),
-          fetch(`${DB_URL}/${base}/typing/${activeChannelId}.json`).then(r => r.json()).catch(() => null),
-          fetch(`${DB_URL}/${base}/voice_rooms.json`).then(r => r.json()).catch(() => null),
-          isDmCallActive
-            ? fetch(`${DB_URL}/voice_calls/${encodeURIComponent(activeVoiceRoomId)}/participants.json`).then(r => r.json()).catch(() => null)
-            : Promise.resolve(null),
-          fetch(`${DB_URL}/${base}/meta/lastMsgAt.json`).then(r => r.json()).catch(() => 0),
-          fetch(`${DB_URL}/usernames_registry.json`).then(r => r.json()).catch(() => null)
-        ]);
-
-        onlineUsers = presRaw || {};
-        typingUsers = typRaw || {};
-        voiceRoomsData = voiceRaw || {};
-        if (isDmCallActive && activeVoiceRoomId) {
-          voiceRoomsData[activeVoiceRoomId] = dmCallPartRaw || {};
-        }
-        if (usrIdxQuick) allUsersIndex = usrIdxQuick;
-
-        const numericPulse = Number(pulseMsgAt || 0);
-        if (forceFull || numericPulse !== lastPulseGroupMsgAt || !messagesByChannel[activeChannelId]) {
-          lastPulseGroupMsgAt = numericPulse;
-          await syncRoomMessagesAndMeta();
-        }
-
-        if (activeDmPeerHandle) {
-          await syncDmMessages();
-          renderMessages(false);
-        }
-
-        if (forceFull || (now - lastSlowIndexSyncAt > 6000)) {
-          lastSlowIndexSyncAt = now;
-          const [idxRaw, frRaw, frReqRaw, accGroupsRaw] = await Promise.all([
-            fetch(`${DB_URL}/groups_index.json`).then(r => r.json()).catch(() => null),
-            uniqueHandle ? fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}.json`).then(r => r.json()).catch(() => null) : Promise.resolve(null),
-            uniqueHandle ? fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}.json`).then(r => r.json()).catch(() => null) : Promise.resolve(null),
-            accountKey ? fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}/joinedGroups.json`).then(r => r.json()).catch(() => null) : Promise.resolve(null)
-          ]);
-          allGroupsIndex = idxRaw || {};
-          if (Array.isArray(accGroupsRaw) && accGroupsRaw.length) {
-            const merged = normalizeGroupsArray([...joinedGroups, ...accGroupsRaw]);
-            if (JSON.stringify(merged) !== JSON.stringify(joinedGroups)) {
-              joinedGroups = merged;
-              persistJoinedGroupsLocal();
-              renderServers();
-              updateRoomBanner();
-            }
-          }
-          if (uniqueHandle) {
-            friendsMap = frRaw || {};
-            friendRequestsMap = frReqRaw || {};
-            updateFriendBadges();
-            renderFriendsSidebar();
-          }
-        }
-
-        if (forceFull || (now - lastBackgroundGroupsSyncAt > 12000)) {
-          lastBackgroundGroupsSyncAt = now;
-          syncBackgroundOtherGroups();
-        }
-
-        await syncIncomingCallsForMe();
-
-        const statusEl = document.getElementById("liveStatus");
-        if (statusEl.textContent !== "● مباشر") {
-          statusEl.textContent = "● مباشر";
-          statusEl.classList.remove("offline-state");
-        }
-
-        renderMembers(false);
-        renderTypingIndicator();
-        renderVoiceRoomsList(false);
-        renderTeamsStage(false);
-        syncVoiceMesh();
-      } catch (e) {
-        const statusEl = document.getElementById("liveStatus");
-        if (statusEl.textContent !== "○ اتصال...") {
-          statusEl.textContent = "○ اتصال...";
-          statusEl.classList.add("offline-state");
-        }
-      } finally {
-        isSyncInFlight = false;
-      }
-    }
-
     function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function toggleSidebar() {
-      document.getElementById("sidebarWrapper").classList.toggle("open");
-      document.getElementById("membersPanel").classList.remove("open");
-      document.getElementById("overlay").classList.toggle("show");
+      const s = document.getElementById("sidebarWrapper");
+      const m = document.getElementById("membersPanel");
+      const o = document.getElementById("overlay");
+      m.classList.remove("open");
+      const isOpen = s.classList.toggle("open");
+      o.classList.toggle("show", isOpen);
     }
 
     function toggleMembers() {
-      document.getElementById("membersPanel").classList.toggle("open");
-      document.getElementById("sidebarWrapper").classList.remove("open");
-      document.getElementById("overlay").classList.toggle("show");
+      const s = document.getElementById("sidebarWrapper");
+      const m = document.getElementById("membersPanel");
+      const o = document.getElementById("overlay");
+      s.classList.remove("open");
+      const isOpen = m.classList.toggle("open");
+      o.classList.toggle("show", isOpen);
     }
 
     function closeDrawers() {
@@ -5964,33 +6339,37 @@
       document.getElementById("overlay").classList.remove("show");
     }
 
-    window.addEventListener("beforeunload", () => {
-      if (activeVoiceRoomId) {
-        navigator.sendBeacon?.(getActiveVoicePresenceUrl(activeVoiceRoomId), "");
+    document.addEventListener("click", ev => {
+      if (!ev.target.closest(".input-wrap")) {
+        document.getElementById("mentionPickerPopup").classList.remove("show");
       }
     });
 
+    window.addEventListener("beforeunload", () => {
+      try {
+        navigator.sendBeacon && navigator.sendBeacon(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, JSON.stringify(null));
+      } catch (e) {}
+    });
+
+    pruneExpiredOwnStory();
+    applyThemeClasses();
+    updateRoomBanner();
     renderServers();
     renderChannels();
     renderFriendsSidebar();
     renderUser();
-    updateRoomBanner();
     renderMessages(true);
     renderMembers(true);
     renderVoiceRoomsList(true);
+    updateFriendBadges();
 
-    if (!username || !uniqueHandle) {
-      openLoginModal();
-    } else {
-      publishPresence();
-      syncUserGroupsToCloud();
-      syncAllFromFirebase(true);
-    }
+    if (!username || !uniqueHandle) openLoginModal();
+    else { publishPresence(); saveAccountToCloud(); }
 
+    syncAllFromFirebase(true);
     setInterval(() => syncAllFromFirebase(false), 1800);
-    setInterval(publishPresence, 25000);
-    setInterval(publishVoicePresence, 6000);
-    setInterval(renderUser, 60000);
+    setInterval(() => { if (username && uniqueHandle) publishPresence(); }, 25000);
+    setInterval(() => { if (activeVoiceRoomId) publishVoicePresence(); }, 6000);
   </script>
 </body>
 </html>
