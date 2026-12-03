@@ -2401,7 +2401,17 @@
       return String(raw || "").trim().toLowerCase().replace(/^@+/, "").replace(/\s+/g, "_").replace(/[^a-z0-9_\u0600-\u06FF-]/g, "").slice(0, 20);
     }
 
-    let joinedGroups = JSON.parse(localStorage.getItem("majlis_joined_groups") || "[]").map(normalizeGroupCode).filter(Boolean);
+    function normalizeGroupsArray(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const out = [];
+      rawList.forEach(item => {
+        const clean = normalizeGroupCode(item);
+        if (clean && !out.includes(clean)) out.push(clean);
+      });
+      return out;
+    }
+
+    let joinedGroups = normalizeGroupsArray(JSON.parse(localStorage.getItem("majlis_joined_groups") || "[]"));
     if (!joinedGroups.length) joinedGroups = ["MAJ01"];
 
     let activeGroupCode = normalizeGroupCode(localStorage.getItem("majlis_active_group") || joinedGroups[0] || "MAJ01");
@@ -2506,6 +2516,56 @@
       const a = normalizeUniqueHandle(h1);
       const b = normalizeUniqueHandle(h2);
       return [a, b].sort().join("__");
+    }
+
+    function persistJoinedGroupsLocal() {
+      joinedGroups = normalizeGroupsArray(joinedGroups);
+      if (!joinedGroups.length) joinedGroups = ["MAJ01"];
+      activeGroupCode = normalizeGroupCode(activeGroupCode) || joinedGroups[0];
+      if (!joinedGroups.includes(activeGroupCode)) joinedGroups.unshift(activeGroupCode);
+      localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
+      localStorage.setItem("majlis_active_group", activeGroupCode);
+    }
+
+    async function syncUserGroupsToCloud() {
+      persistJoinedGroupsLocal();
+      if (!accountKey) return;
+      try {
+        await Promise.all([
+          fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}/joinedGroups.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(joinedGroups)
+          }),
+          fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}/activeGroupCode.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(activeGroupCode)
+          })
+        ]);
+      } catch (e) {}
+    }
+
+    function resolveStoryForHandle(handle, fallbackObj = {}) {
+      const cleanH = normalizeUniqueHandle(handle || fallbackObj.handle || "");
+      const reg = (cleanH && allUsersIndex[cleanH]) ? allUsersIndex[cleanH] : {};
+      const onlineMatch = Object.values(onlineUsers || {}).find(
+        u => u && normalizeUniqueHandle(u.handle || "") === cleanH
+      ) || {};
+
+      const storySrc = onlineMatch.storyImg || reg.storyImg || fallbackObj.storyImg || "";
+      const storyExp = Number(onlineMatch.storyExpiresAt || reg.storyExpiresAt || fallbackObj.storyExpiresAt || 0);
+      const storyCap = onlineMatch.storyCaption || reg.storyCaption || fallbackObj.storyCaption || "";
+      const activeSt = getActiveStory(storySrc, storyExp, storyCap);
+
+      return {
+        activeStory: activeSt,
+        name: onlineMatch.name || reg.name || fallbackObj.name || cleanH,
+        avatar: onlineMatch.avatar || reg.avatar || fallbackObj.avatar || "",
+        role: onlineMatch.role || reg.role || fallbackObj.role || "عضو",
+        activity: onlineMatch.activity || reg.activity || fallbackObj.activity || "",
+        bio: onlineMatch.bio || reg.bio || fallbackObj.bio || ""
+      };
     }
 
     function playIncomingMessageAlert(isMention = false) {
@@ -2872,6 +2932,7 @@
         storyExpiresAt = Date.now() + STORY_TTL_MS;
         persistProfileLocal();
         renderUser();
+        renderFriendsSidebar();
         renderMembers(true);
         await saveAccountToCloud();
         publishPresence();
@@ -3306,10 +3367,10 @@
         return;
       }
       list.forEach(([h, f]) => {
-        const cleanH = normalizeUniqueHandle(h);
-        const liveUser = allUsersIndex[cleanH] || f;
-        const displayName = liveUser.name || f.name || cleanH;
-        const activeSt = getActiveStory(liveUser.storyImg, liveUser.storyExpiresAt, liveUser.storyCaption);
+        const cleanH = normalizeUniqueHandle(h || f.handle);
+        const resolved = resolveStoryForHandle(cleanH, f);
+        const displayName = resolved.name;
+        const activeSt = resolved.activeStory;
         const unCnt = unreadByDm[cleanH] || 0;
         const mnCnt = mentionByDm[cleanH] || 0;
 
@@ -3317,7 +3378,7 @@
         row.className = "dm-friend-row" + (activeDmPeerHandle === cleanH ? " active" : "");
         row.innerHTML = `
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <div class="mini-avatar" style="${activeSt ? "box-shadow:0 0 0 2px #18a957;" : ""}">${renderAvatarMarkup(displayName, liveUser.avatar || f.avatar)}</div>
+            <div class="mini-avatar dm-story-trigger" title="${activeSt ? "عرض الستوري" : "مراسلة خاصة"}" style="${activeSt ? "box-shadow:0 0 0 2px #18a957; cursor:pointer;" : ""}">${renderAvatarMarkup(displayName, resolved.avatar)}</div>
             <div style="min-width:0;">
               <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(displayName)}</div>
               <div style="font-size:0.68rem; color:var(--text-muted);" dir="ltr">@${escapeHtml(cleanH)}</div>
@@ -3328,6 +3389,22 @@
             ${unCnt > 0 ? `<span class="unread-pill" style="position:static;">${unCnt}</span>` : `<span style="font-size:0.75rem; color:var(--brand);">💬</span>`}
           </div>
         `;
+
+        const storyAvatarEl = row.querySelector(".dm-story-trigger");
+        if (storyAvatarEl && activeSt) {
+          storyAvatarEl.onclick = ev => {
+            ev.stopPropagation();
+            openStoryFullscreenViewer({
+              author: displayName,
+              handle: cleanH,
+              avatar: resolved.avatar,
+              img: activeSt.img,
+              caption: activeSt.caption,
+              expiresAt: activeSt.expiresAt
+            });
+          };
+        }
+
         row.onclick = () => openDirectMessageWithFriend(cleanH, displayName);
         box.appendChild(row);
       });
@@ -3400,11 +3477,16 @@
       const actor = getCurrentActorId();
       const newMeta = { name: `مجموعة ${clean}`, bgImage: "", adminKey: actor, adminName: username, kickedUsers: {}, mutedUsers: {}, lastMsgAt: Date.now(), createdAt: Date.now() };
 
+      if (!joinedGroups.includes(clean)) joinedGroups.unshift(clean);
+      activeGroupCode = clean;
+      persistJoinedGroupsLocal();
+
       try {
         await Promise.all([
           fetch(`${DB_URL}/${getRoomBasePath(clean)}/meta.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newMeta) }),
           fetch(`${DB_URL}/${getRoomBasePath(clean)}/channels.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(defaultChannels) }),
-          fetch(`${DB_URL}/groups_index/${encodeURIComponent(clean)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newMeta) })
+          fetch(`${DB_URL}/groups_index/${encodeURIComponent(clean)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newMeta) }),
+          syncUserGroupsToCloud()
         ]);
       } catch (e) {}
 
@@ -3438,8 +3520,7 @@
       delete unreadByGroup[clean];
       delete mentionByGroup[clean];
       if (!joinedGroups.includes(clean)) joinedGroups.unshift(clean);
-      localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
-      localStorage.setItem("majlis_active_group", activeGroupCode);
+      persistJoinedGroupsLocal();
 
       messagesByChannel = {};
       pinnedByChannel = {};
@@ -3462,7 +3543,7 @@
       renderMessages(true);
       renderMembers(true);
       renderVoiceRoomsList(true);
-      await publishPresence();
+      await Promise.all([syncUserGroupsToCloud(), publishPresence()]);
       await syncAllFromFirebase(true);
     }
 
@@ -3477,9 +3558,7 @@
       if (!joinedGroups.length) joinedGroups = ["MAJ01"];
       activeGroupCode = joinedGroups[0];
       activeDmPeerHandle = null;
-
-      localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
-      localStorage.setItem("majlis_active_group", activeGroupCode);
+      persistJoinedGroupsLocal();
 
       closeGroupSettingsModal();
       messagesByChannel = {};
@@ -3496,7 +3575,7 @@
       renderFriendsSidebar();
       renderMessages(true);
       renderMembers(true);
-      await publishPresence();
+      await Promise.all([syncUserGroupsToCloud(), publishPresence()]);
       await syncAllFromFirebase(true);
     }
 
@@ -3517,8 +3596,8 @@
       joinedGroups = joinedGroups.filter(c => c !== codeToDelete);
       if (!joinedGroups.length) joinedGroups = ["MAJ01"];
       activeGroupCode = joinedGroups[0];
-      localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
-      localStorage.setItem("majlis_active_group", activeGroupCode);
+      persistJoinedGroupsLocal();
+      await syncUserGroupsToCloud();
 
       closeGroupSettingsModal();
       await switchToGroupCode(activeGroupCode, true);
@@ -3915,8 +3994,7 @@
       seenMsgKeysByContext = {};
       joinedGroups = ["MAJ01"];
       activeGroupCode = "MAJ01";
-      localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
-      localStorage.setItem("majlis_active_group", activeGroupCode);
+      persistJoinedGroupsLocal();
       ["majlis_unique_handle", "majlis_account_key", "majlis_username", "majlis_avatar", "majlis_role", "majlis_presence_state", "majlis_activity", "majlis_bio", "majlis_story_img", "majlis_story_caption", "majlis_story_expires"].forEach(k => localStorage.removeItem(k));
     }
 
@@ -3972,12 +4050,26 @@
         storyCaption = existingAcc?.storyCaption || "";
         storyExpiresAt = Number(existingAcc?.storyExpiresAt || "0");
         pruneExpiredOwnStory();
+
+        const cloudGroups = normalizeGroupsArray(existingAcc?.joinedGroups);
+        if (cloudGroups.length) {
+          joinedGroups = cloudGroups;
+          const cloudActive = normalizeGroupCode(existingAcc?.activeGroupCode);
+          activeGroupCode = (cloudActive && joinedGroups.includes(cloudActive)) ? cloudActive : joinedGroups[0];
+        } else {
+          joinedGroups = ["MAJ01"];
+          activeGroupCode = "MAJ01";
+        }
+        persistJoinedGroupsLocal();
         await saveAccountToCloud(storedPass || passcode);
       } else {
         resetLocalAccountSessionFields();
         uniqueHandle = cleanHandle;
         accountKey = accId;
         username = cleanHandle;
+        joinedGroups = ["MAJ01"];
+        activeGroupCode = "MAJ01";
+        persistJoinedGroupsLocal();
         await saveAccountToCloud(passcode);
       }
 
@@ -3999,6 +4091,7 @@
     async function saveAccountToCloud(newPasscode = undefined) {
       if (!accountKey || !uniqueHandle || !username) return;
       pruneExpiredOwnStory();
+      persistJoinedGroupsLocal();
       let existingPasscode = "";
       try {
         const res = await fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}/passcode.json`);
@@ -4009,7 +4102,8 @@
       const payload = {
         accountKey, handle: uniqueHandle, deviceId: clientId, name: username, avatar: avatarData || "",
         role, presenceState, activity, bio: bioText || "", storyImg: storyImg || "",
-        storyCaption: storyCaption || "", storyExpiresAt: storyExpiresAt || 0, passcode: resolvedPass, updatedAt: Date.now()
+        storyCaption: storyCaption || "", storyExpiresAt: storyExpiresAt || 0,
+        joinedGroups, activeGroupCode, passcode: resolvedPass, updatedAt: Date.now()
       };
 
       const indexPayload = {
@@ -4038,6 +4132,7 @@
       localStorage.setItem("majlis_story_img", storyImg);
       localStorage.setItem("majlis_story_caption", storyCaption);
       localStorage.setItem("majlis_story_expires", String(storyExpiresAt || 0));
+      persistJoinedGroupsLocal();
     }
 
     async function logoutAccount() {
@@ -4115,6 +4210,7 @@
       persistProfileLocal();
       document.getElementById("profileModal").classList.remove("show");
       renderUser();
+      renderFriendsSidebar();
       renderMembers(true);
       renderTeamsStage(true);
       await saveAccountToCloud();
@@ -4123,11 +4219,16 @@
     }
 
     function handleMemberAvatarOrCardClick(memberObj) {
-      const activeStory = getActiveStory(memberObj.storyImg, memberObj.storyExpiresAt, memberObj.storyCaption);
+      const resolved = resolveStoryForHandle(memberObj.handle, memberObj);
+      const activeStory = resolved.activeStory || getActiveStory(memberObj.storyImg, memberObj.storyExpiresAt, memberObj.storyCaption);
       if (activeStory) {
         openStoryFullscreenViewer({
-          author: memberObj.name, handle: memberObj.handle || "", avatar: memberObj.avatar || "",
-          img: activeStory.img, caption: activeStory.caption, expiresAt: activeStory.expiresAt
+          author: resolved.name || memberObj.name,
+          handle: memberObj.handle || "",
+          avatar: resolved.avatar || memberObj.avatar || "",
+          img: activeStory.img,
+          caption: activeStory.caption,
+          expiresAt: activeStory.expiresAt
         });
         return;
       }
@@ -4136,11 +4237,14 @@
 
     function openMemberCardModal(memberObj) {
       selectedMemberForCard = memberObj;
-      document.getElementById("memberCardAvatar").innerHTML = renderAvatarMarkup(memberObj.name, memberObj.avatar);
-      document.getElementById("memberCardName").textContent = `${memberObj.name} ${memberObj.handle ? `(@${memberObj.handle})` : ""}`;
-      document.getElementById("memberCardRole").textContent = memberObj.role || "عضو";
-      document.getElementById("memberCardActivity").textContent = memberObj.isOnline ? (memberObj.activity || "متصل الآن") : "غير متصل حالياً";
-      document.getElementById("memberCardBio").textContent = memberObj.bio || "لا توجد سيرة ذاتية مكتوبة.";
+      const resolved = resolveStoryForHandle(memberObj.handle, memberObj);
+      const cardName = resolved.name || memberObj.name;
+      const cardAvatar = resolved.avatar || memberObj.avatar || "";
+      document.getElementById("memberCardAvatar").innerHTML = renderAvatarMarkup(cardName, cardAvatar);
+      document.getElementById("memberCardName").textContent = `${cardName} ${memberObj.handle ? `(@${memberObj.handle})` : ""}`;
+      document.getElementById("memberCardRole").textContent = memberObj.role || resolved.role || "عضو";
+      document.getElementById("memberCardActivity").textContent = memberObj.isOnline ? (memberObj.activity || resolved.activity || "متصل الآن") : "غير متصل حالياً";
+      document.getElementById("memberCardBio").textContent = memberObj.bio || resolved.bio || "لا توجد سيرة ذاتية مكتوبة.";
 
       const friendBtn = document.getElementById("memberCardFriendBtn");
       if (!memberObj.handle || memberObj.handle === uniqueHandle) friendBtn.style.display = "none";
@@ -4733,17 +4837,20 @@
         const isGroupAdmin = Boolean(groupMeta.adminKey && groupMeta.adminKey === actorId);
         const isMutedInGrp = Boolean(groupMeta.mutedUsers && groupMeta.mutedUsers[actorId]);
         const cleanH = isMe ? uniqueHandle : normalizeUniqueHandle(u.handle || "");
-        const regEntry = cleanH && allUsersIndex[cleanH] ? allUsersIndex[cleanH] : {};
+        const resolved = cleanH ? resolveStoryForHandle(cleanH, u) : {
+          activeStory: getActiveStory(u.storyImg, u.storyExpiresAt, u.storyCaption),
+          name: u.name, avatar: u.avatar || "", role: u.role || "عضو", activity: u.activity || "متصل الآن", bio: u.bio || ""
+        };
         const item = {
-          id, handle: cleanH, name: isMe ? (username || u.name) : u.name,
-          avatar: isMe ? avatarData : (u.avatar || regEntry.avatar || ""),
+          id, handle: cleanH, name: isMe ? (username || u.name) : resolved.name,
+          avatar: isMe ? avatarData : resolved.avatar,
           role: isGroupAdmin ? "مشرف المجموعة" : (isMutedInGrp ? "مكتوم" : (isMe ? role : (u.role || "عضو"))),
           presenceState: isMe ? presenceState : (u.presenceState || "online"),
-          activity: isMe ? activity : (u.activity || "متصل الآن"),
-          bio: isMe ? bioText : (u.bio || regEntry.bio || ""),
-          storyImg: isMe ? storyImg : (u.storyImg || regEntry.storyImg || ""),
-          storyCaption: isMe ? storyCaption : (u.storyCaption || regEntry.storyCaption || ""),
-          storyExpiresAt: isMe ? storyExpiresAt : Number(u.storyExpiresAt || regEntry.storyExpiresAt || "0"),
+          activity: isMe ? activity : resolved.activity,
+          bio: isMe ? bioText : resolved.bio,
+          storyImg: isMe ? storyImg : (resolved.activeStory ? resolved.activeStory.img : ""),
+          storyCaption: isMe ? storyCaption : (resolved.activeStory ? resolved.activeStory.caption : ""),
+          storyExpiresAt: isMe ? storyExpiresAt : (resolved.activeStory ? resolved.activeStory.expiresAt : 0),
           isOnline: true
         };
         if (cleanH) onlineMapByHandle.set(cleanH, item);
@@ -4764,13 +4871,15 @@
       Object.entries(friendsMap || {}).forEach(([h, f]) => {
         const cleanH = normalizeUniqueHandle(h || f?.handle || "");
         if (!cleanH || cleanH === uniqueHandle || onlineMapByHandle.has(cleanH)) return;
-        const regEntry = allUsersIndex[cleanH] || {};
+        const resolved = resolveStoryForHandle(cleanH, f);
         offlineMapByHandle.set(cleanH, {
-          id: `off_${cleanH}`, handle: cleanH, name: regEntry.name || f?.name || cleanH,
-          avatar: regEntry.avatar || f?.avatar || "", role: regEntry.role || "عضو",
-          presenceState: "offline", activity: "غير متصل", bio: regEntry.bio || "",
-          storyImg: regEntry.storyImg || "", storyCaption: regEntry.storyCaption || "",
-          storyExpiresAt: Number(regEntry.storyExpiresAt || "0"), isOnline: false
+          id: `off_${cleanH}`, handle: cleanH, name: resolved.name,
+          avatar: resolved.avatar, role: resolved.role || "عضو",
+          presenceState: "offline", activity: "غير متصل", bio: resolved.bio || "",
+          storyImg: resolved.activeStory ? resolved.activeStory.img : "",
+          storyCaption: resolved.activeStory ? resolved.activeStory.caption : "",
+          storyExpiresAt: resolved.activeStory ? resolved.activeStory.expiresAt : 0,
+          isOnline: false
         });
       });
 
@@ -5257,17 +5366,19 @@
         const now = Date.now();
         const base = getRoomBasePath();
 
-        /* نبضة خفيفة لمراقبة التحديثات الحية والصوت والكتابة */
-        const [presRaw, typRaw, voiceRaw, pulseMsgAt] = await Promise.all([
+        /* نبضة خفيفة لمراقبة التحديثات الحية والصوت والكتابة وفهرس الستوري */
+        const [presRaw, typRaw, voiceRaw, pulseMsgAt, usrIdxQuick] = await Promise.all([
           fetch(`${DB_URL}/${base}/presence.json`).then(r => r.json()).catch(() => null),
           fetch(`${DB_URL}/${base}/typing/${activeChannelId}.json`).then(r => r.json()).catch(() => null),
           fetch(`${DB_URL}/${base}/voice_rooms.json`).then(r => r.json()).catch(() => null),
-          fetch(`${DB_URL}/${base}/meta/lastMsgAt.json`).then(r => r.json()).catch(() => 0)
+          fetch(`${DB_URL}/${base}/meta/lastMsgAt.json`).then(r => r.json()).catch(() => 0),
+          fetch(`${DB_URL}/usernames_registry.json`).then(r => r.json()).catch(() => null)
         ]);
 
         onlineUsers = presRaw || {};
         typingUsers = typRaw || {};
         voiceRoomsData = voiceRaw || {};
+        if (usrIdxQuick) allUsersIndex = usrIdxQuick;
 
         const numericPulse = Number(pulseMsgAt || 0);
         if (forceFull || numericPulse !== lastPulseGroupMsgAt || !messagesByChannel[activeChannelId]) {
@@ -5280,17 +5391,25 @@
           renderMessages(false);
         }
 
-        /* مزامنة الفهارس والأصدقاء بشكل أخف كل 9 ثوانٍ */
-        if (forceFull || (now - lastSlowIndexSyncAt > 9000)) {
+        /* مزامنة الفهارس والمجموعات والأصدقاء كل 6 ثوانٍ */
+        if (forceFull || (now - lastSlowIndexSyncAt > 6000)) {
           lastSlowIndexSyncAt = now;
-          const [idxRaw, usrIdxRaw, frRaw, frReqRaw] = await Promise.all([
+          const [idxRaw, frRaw, frReqRaw, accGroupsRaw] = await Promise.all([
             fetch(`${DB_URL}/groups_index.json`).then(r => r.json()).catch(() => null),
-            fetch(`${DB_URL}/usernames_registry.json`).then(r => r.json()).catch(() => null),
             uniqueHandle ? fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}.json`).then(r => r.json()).catch(() => null) : Promise.resolve(null),
-            uniqueHandle ? fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}.json`).then(r => r.json()).catch(() => null) : Promise.resolve(null)
+            uniqueHandle ? fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}.json`).then(r => r.json()).catch(() => null) : Promise.resolve(null),
+            accountKey ? fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}/joinedGroups.json`).then(r => r.json()).catch(() => null) : Promise.resolve(null)
           ]);
           allGroupsIndex = idxRaw || {};
-          allUsersIndex = usrIdxRaw || {};
+          if (Array.isArray(accGroupsRaw) && accGroupsRaw.length) {
+            const merged = normalizeGroupsArray([...joinedGroups, ...accGroupsRaw]);
+            if (JSON.stringify(merged) !== JSON.stringify(joinedGroups)) {
+              joinedGroups = merged;
+              persistJoinedGroupsLocal();
+              renderServers();
+              updateRoomBanner();
+            }
+          }
           if (uniqueHandle) {
             friendsMap = frRaw || {};
             friendRequestsMap = frReqRaw || {};
@@ -5362,6 +5481,7 @@
       openLoginModal();
     } else {
       publishPresence();
+      syncUserGroupsToCloud();
       syncAllFromFirebase(true);
     }
 
