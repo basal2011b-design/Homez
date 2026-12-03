@@ -1954,7 +1954,6 @@
   <input type="file" id="chatGalleryInput" accept="image/*" style="display:none;" onchange="handleChatGalleryPick(event)" />
   <input type="file" id="groupBgGalleryInput" accept="image/*" style="display:none;" onchange="handleGroupBgGalleryPick(event)" />
 
-  <!-- عارض الستوري والصور الكاملة بدون قص -->
   <div id="storyFullscreenViewer" class="fullscreen-story-viewer">
     <div>
       <div class="story-progress-track">
@@ -1983,7 +1982,6 @@
     </div>
   </div>
 
-  <!-- تسجيل الدخول وحجز يوزر فريد -->
   <div id="loginModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="submitLoginAccount(event)">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
@@ -2007,7 +2005,6 @@
     </form>
   </div>
 
-  <!-- طلبات الصداقة الواردة -->
   <div id="friendRequestsModal" class="modal-backdrop" onclick="if(event.target.id==='friendRequestsModal') closeFriendRequestsModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3>طلبات الإضافة والصداقة</h3>
@@ -2019,7 +2016,6 @@
     </div>
   </div>
 
-  <!-- تخصيص الخانة -->
   <div id="channelCustomizeModal" class="modal-backdrop" onclick="if(event.target.id==='channelCustomizeModal') closeChannelCustomizeModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3>تخصيص الخانة</h3>
@@ -2046,7 +2042,6 @@
     </div>
   </div>
 
-  <!-- البحث عن شخص أو مجموعة -->
   <div id="roomGateModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>البحث عن شخص أو مجموعة</h3>
@@ -2066,7 +2061,6 @@
     </div>
   </div>
 
-  <!-- إعدادات المجموعة، الصلاحيات، طلبات الدخول، والمغادرة -->
   <div id="groupSettingsModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>إعدادات المجموعة والصلاحيات</h3>
@@ -2108,7 +2102,6 @@
     </div>
   </div>
 
-  <!-- قائمة الثيمات -->
   <div id="themeModal" class="modal-backdrop" onclick="if(event.target.id==='themeModal') closeThemeModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3>اختر ثيم المنصة</h3>
@@ -2124,7 +2117,6 @@
     </div>
   </div>
 
-  <!-- الملف الشخصي -->
   <div id="profileModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="saveProfileFromModal(event)">
       <h3>الملف الشخصي</h3>
@@ -2178,7 +2170,6 @@
     </form>
   </div>
 
-  <!-- بطاقة عضو -->
   <div id="memberCardModal" class="modal-backdrop" onclick="closeMemberCardModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; align-items:center; gap:12px;">
@@ -2426,7 +2417,7 @@
     let searchMode = "person";
     let customizingChannelId = null;
     let channels = [...defaultChannels];
-    let groupMeta = { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {} };
+    let groupMeta = { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {}, lastMsgAt: 0 };
     let allGroupsIndex = {};
     let allUsersIndex = {};
     let friendsMap = {};
@@ -2443,6 +2434,11 @@
     let unreadByGroup = {};
     let mentionByGroup = {};
     let seenMsgKeysByContext = {};
+
+    /* مؤشرات المزامنة الذكية */
+    let lastPulseGroupMsgAt = 0;
+    let lastSlowIndexSyncAt = 0;
+    let lastBackgroundGroupsSyncAt = 0;
 
     /* تسجيل مقطع صوتي قصير */
     let mediaRecorder = null;
@@ -2599,18 +2595,6 @@
           playIncomingMessageAlert(false);
         }
       }
-    }
-
-    function clearUnreadForCurrentView() {
-      if (activeDmPeerHandle) {
-        delete unreadByDm[activeDmPeerHandle];
-        delete mentionByDm[activeDmPeerHandle];
-      } else {
-        delete unreadByChannel[activeChannelId];
-        delete mentionByChannel[activeChannelId];
-      }
-      delete unreadByGroup[activeGroupCode];
-      delete mentionByGroup[activeGroupCode];
     }
 
     /* تسجيل وإرسال مقطع صوتي قصير */
@@ -2882,7 +2866,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const cap = prompt("تعليق قصير على الستوري (اختياري):", "") || "";
-      compressGalleryFile(file, 1400, 0.85, async dataUrl => {
+      compressGalleryFile(file, 1280, 0.82, async dataUrl => {
         storyImg = dataUrl;
         storyCaption = cap.trim().slice(0, 100);
         storyExpiresAt = Date.now() + STORY_TTL_MS;
@@ -2904,7 +2888,7 @@
     async function handleChatGalleryPick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      compressGalleryFile(file, 1400, 0.85, async dataUrl => {
+      compressGalleryFile(file, 1280, 0.82, async dataUrl => {
         await pushCurrentChatMessage({
           senderId: clientId,
           senderHandle: uniqueHandle,
@@ -2932,7 +2916,7 @@
     function handleGroupBgGalleryPick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      compressGalleryFile(file, 900, 0.78, dataUrl => {
+      compressGalleryFile(file, 800, 0.75, dataUrl => {
         draftGroupBgData = dataUrl;
         document.getElementById("groupBgPreviewBox").innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="غلاف" />`;
       });
@@ -3376,7 +3360,7 @@
       renderFriendsSidebar();
       renderChannels();
       renderMessages(true);
-      await syncAllFromFirebase();
+      await syncRoomMessagesAndMeta();
       closeDrawers();
     }
 
@@ -3414,7 +3398,7 @@
       const clean = normalizeGroupCode(code);
       if (!clean) return;
       const actor = getCurrentActorId();
-      const newMeta = { name: `مجموعة ${clean}`, bgImage: "", adminKey: actor, adminName: username, kickedUsers: {}, mutedUsers: {}, createdAt: Date.now() };
+      const newMeta = { name: `مجموعة ${clean}`, bgImage: "", adminKey: actor, adminName: username, kickedUsers: {}, mutedUsers: {}, lastMsgAt: Date.now(), createdAt: Date.now() };
 
       try {
         await Promise.all([
@@ -3469,6 +3453,7 @@
       lastPinSignature = "";
       lastVoiceSignature = "";
       lastTeamsGridSignature = "";
+      lastPulseGroupMsgAt = 0;
 
       updateRoomBanner();
       renderServers();
@@ -3478,10 +3463,9 @@
       renderMembers(true);
       renderVoiceRoomsList(true);
       await publishPresence();
-      await syncAllFromFirebase();
+      await syncAllFromFirebase(true);
     }
 
-    /* مغادرة المجموعة بشكل نظيف بدون تعليق */
     async function leaveCurrentGroupCleanly() {
       if (activeVoiceRoomId) await leaveVoiceRoom(true);
       try {
@@ -3504,6 +3488,7 @@
       lastKnownCount = 0;
       lastMessagesSignature = "";
       lastMembersSignature = "";
+      lastPulseGroupMsgAt = 0;
 
       updateRoomBanner();
       renderServers();
@@ -3512,10 +3497,9 @@
       renderMessages(true);
       renderMembers(true);
       await publishPresence();
-      await syncAllFromFirebase();
+      await syncAllFromFirebase(true);
     }
 
-    /* حذف المجموعة بالكامل للمشرف */
     async function deleteCurrentGroupCompletely() {
       if (!isCurrentUserGroupAdmin()) return;
       if (!confirm(`هل أنت متأكد من حذف مجموعة (${activeGroupCode}) وجميع رسائلها بالكامل؟`)) return;
@@ -3540,7 +3524,7 @@
       await switchToGroupCode(activeGroupCode, true);
     }
 
-    async function kickMemberFromGroup(targetActorKey, targetName) {
+    async function kickMemberFromGroup(targetActorKey) {
       if (!isCurrentUserGroupAdmin() || !targetActorKey) return;
       const nextKicked = { ...(groupMeta.kickedUsers || {}), [targetActorKey]: true };
       groupMeta.kickedUsers = nextKicked;
@@ -3632,7 +3616,7 @@
         kickBtn.style.padding = "4px 8px";
         kickBtn.style.fontSize = "0.72rem";
         kickBtn.textContent = "طرد";
-        kickBtn.onclick = () => kickMemberFromGroup(mem.actorKey, mem.name);
+        kickBtn.onclick = () => kickMemberFromGroup(mem.actorKey);
 
         const transBtn = document.createElement("button");
         transBtn.type = "button";
@@ -4008,7 +3992,7 @@
       renderMembers(true);
       renderTeamsStage(true);
       publishPresence();
-      syncAllFromFirebase();
+      syncAllFromFirebase(true);
       if (activeVoiceRoomId) publishVoicePresence();
     }
 
@@ -4088,7 +4072,7 @@
     function handleAvatarFileChange(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      compressGalleryFile(file, 240, 0.82, dataUrl => {
+      compressGalleryFile(file, 220, 0.8, dataUrl => {
         draftAvatarData = dataUrl;
         updateAvatarPreview();
       });
@@ -4222,7 +4206,7 @@
       } catch (e) {}
       updateVoiceLinkBadge();
       await publishVoicePresence();
-      await syncAllFromFirebase();
+      await syncAllFromFirebase(true);
     }
 
     function toggleTeamsMinimize() {
@@ -4462,7 +4446,7 @@
       updateVoiceDockUI();
       renderTeamsStage(true);
       await publishVoicePresence();
-      await syncAllFromFirebase();
+      await syncAllFromFirebase(true);
       closeDrawers();
     }
 
@@ -4500,7 +4484,7 @@
             fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${prevRoom}/${clientId}.json`, { method: "DELETE" })
           ]);
         } catch (e) {}
-        if (!skipSync) syncAllFromFirebase();
+        if (!skipSync) syncAllFromFirebase(true);
       }
     }
 
@@ -4715,7 +4699,7 @@
     async function notifyTyping() {
       if (!username || activeDmPeerHandle) return;
       const now = Date.now();
-      if (now - lastTypingSent < 2200) return;
+      if (now - lastTypingSent < 2400) return;
       lastTypingSent = now;
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/typing/${activeChannelId}/${clientId}.json`, {
@@ -4729,7 +4713,7 @@
       const activeTypers = activeDmPeerHandle
         ? []
         : Object.entries(typingUsers)
-            .filter(([id, t]) => id !== clientId && t && t.name && (now - (t.updatedAt || 0) < 4000))
+            .filter(([id, t]) => id !== clientId && t && t.name && (now - (t.updatedAt || 0) < 4200))
             .map(([, t]) => t.name);
       const text = activeTypers.length ? `${activeTypers.join("، ")} يكتب الآن...` : "";
       if (text === lastTypingText) return;
@@ -4952,8 +4936,9 @@
 
       const msgsSig = `${isDm ? "dm_" + activeDmPeerHandle : ch.id}::${query}::${pinnedKey}::` + msgs.map(m => {
         const rx = JSON.stringify(m.reactions || {});
+        const rUsers = JSON.stringify(m.reactionUsers || {});
         const seenCnt = Object.keys(m.seenBy || {}).length;
-        return `${m.key}|${m.author}|${m.avatar ? 1 : 0}|${m.role || ""}|${m.text}|${m.imageUrl ? 1 : 0}|${m.audioData ? 1 : 0}|${m.time}|${m.edited ? 1 : 0}|${seenCnt}|${rx}`;
+        return `${m.key}|${m.author}|${m.avatar ? 1 : 0}|${m.role || ""}|${m.text}|${m.imageUrl ? 1 : 0}|${m.audioData ? 1 : 0}|${m.time}|${m.edited ? 1 : 0}|${seenCnt}|${rx}|${rUsers}`;
       }).join("||");
 
       if (!force && msgsSig === lastMessagesSignature) return;
@@ -4980,12 +4965,14 @@
           ? `<img class="msg-image" id="img_${escapeHtml(msg.key)}" src="${escapeHtml(msg.imageUrl)}" alt="مرفق" loading="lazy" />`
           : "";
         const audioHtml = msg.audioData
-          ? `<audio class="msg-audio-player" controls src="${escapeHtml(msg.audioData)}"></audio>`
+          ? `<audio class="msg-audio-player" controls preload="metadata" src="${escapeHtml(msg.audioData)}"></audio>`
           : "";
         const reactions = msg.reactions || {};
+        const reactionUsers = msg.reactionUsers || {};
         const reactionsHtml = ["👍", "❤️", "🔥", "😂"].map(emoji => {
           const count = reactions[emoji] || 0;
-          return `<span class="reaction-chip ${count ? "reacted" : ""}" onclick="toggleReaction('${msg.key}', '${emoji}')">${emoji} ${count || ""}</span>`;
+          const reactedByMe = Boolean(reactionUsers[emoji] && reactionUsers[emoji][clientId]);
+          return `<span class="reaction-chip ${reactedByMe || count ? "reacted" : ""}" onclick="toggleReaction('${msg.key}', '${emoji}')">${emoji} ${count || ""}</span>`;
         }).join("");
 
         const avatarOrSpacer = isGrouped
@@ -5048,14 +5035,26 @@
       const list = activeDmPeerHandle ? dmMessagesList : (messagesByChannel[activeChannelId] || []);
       const msg = list.find(m => m.key === msgKey);
       if (!msg) return;
-      const nextCount = ((msg.reactions && msg.reactions[emoji]) || 0) + 1;
+      const emojiUsers = { ...((msg.reactionUsers && msg.reactionUsers[emoji]) || {}) };
+      const already = Boolean(emojiUsers[clientId]);
+      if (already) delete emojiUsers[clientId];
+      else emojiUsers[clientId] = true;
+
+      const nextCount = Object.keys(emojiUsers).length;
+      msg.reactionUsers = { ...(msg.reactionUsers || {}), [emoji]: emojiUsers };
       msg.reactions = { ...(msg.reactions || {}), [emoji]: nextCount };
       renderMessages(true);
-      const endpoint = activeDmPeerHandle
-        ? `${DB_URL}/dm_messages/${encodeURIComponent(getDmThreadId(uniqueHandle, activeDmPeerHandle))}/${msgKey}/reactions/${encodeURIComponent(emoji)}.json`
-        : `${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}/${msgKey}/reactions/${encodeURIComponent(emoji)}.json`;
+
+      const baseEndpoint = activeDmPeerHandle
+        ? `${DB_URL}/dm_messages/${encodeURIComponent(getDmThreadId(uniqueHandle, activeDmPeerHandle))}/${msgKey}`
+        : `${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}/${msgKey}`;
       try {
-        await fetch(endpoint, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextCount) });
+        await Promise.all([
+          fetch(`${baseEndpoint}/reactions/${encodeURIComponent(emoji)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextCount) }),
+          fetch(`${baseEndpoint}/reactionUsers/${encodeURIComponent(emoji)}/${encodeURIComponent(clientId)}.json`, {
+            method: already ? "DELETE" : "PUT", headers: { "Content-Type": "application/json" }, body: already ? "" : "true"
+          })
+        ]);
       } catch (e) {}
     }
 
@@ -5080,12 +5079,22 @@
       input.focus();
     }
 
+    async function touchGroupLastMsgTimestamp(ts) {
+      try {
+        await Promise.all([
+          fetch(`${DB_URL}/${getRoomBasePath()}/meta/lastMsgAt.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ts) }),
+          fetch(`${DB_URL}/groups_index/${encodeURIComponent(activeGroupCode)}/lastMsgAt.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ts) })
+        ]);
+      } catch (e) {}
+    }
+
     async function pushCurrentChatMessage(obj) {
       if (!activeDmPeerHandle && isCurrentUserMutedInGroup()) {
         alert("أنت مكتوم في هذه المجموعة حالياً من قِبل المشرف.");
         return;
       }
 
+      const createdTs = obj.createdAt || Date.now();
       if (activeDmPeerHandle) {
         const threadId = getDmThreadId(uniqueHandle, activeDmPeerHandle);
         try {
@@ -5112,7 +5121,9 @@
           if (!seenMsgKeysByContext[activeChannelId]) seenMsgKeysByContext[activeChannelId] = new Set();
           seenMsgKeysByContext[activeChannelId].add(data.name);
           messagesByChannel[activeChannelId] = [...(messagesByChannel[activeChannelId] || []), { key: data.name, ...obj }];
+          lastPulseGroupMsgAt = createdTs;
           renderMessages(true);
+          await touchGroupLastMsgTimestamp(createdTs);
         }
       } catch (e) {}
     }
@@ -5169,7 +5180,7 @@
       const msgObj = {
         senderId: clientId, senderHandle: uniqueHandle, author: username, avatar: avatarData || "",
         role, color: "#8c583a", time: nowTime(), createdAt: Date.now(), text,
-        replyTo: replyingTo, reactions: {}, seenBy: {}
+        replyTo: replyingTo, reactions: {}, reactionUsers: {}, seenBy: {}
       };
       cancelReply();
       await pushCurrentChatMessage(msgObj);
@@ -5179,78 +5190,124 @@
       return new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
     }
 
-    async function syncAllFromFirebase() {
+    async function syncRoomMessagesAndMeta() {
+      const base = getRoomBasePath();
+      const [msgsRaw, pinsRaw, metaRaw, chRaw, reqRaw] = await Promise.all([
+        fetch(`${DB_URL}/${base}/messages/${activeChannelId}.json`).then(r => r.json()).catch(() => null),
+        fetch(`${DB_URL}/${base}/pins.json`).then(r => r.json()).catch(() => null),
+        fetch(`${DB_URL}/${base}/meta.json`).then(r => r.json()).catch(() => null),
+        fetch(`${DB_URL}/${base}/channels.json`).then(r => r.json()).catch(() => null),
+        fetch(`${DB_URL}/${base}/join_requests.json`).then(r => r.json()).catch(() => null)
+      ]);
+
+      groupMeta = metaRaw || { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {}, lastMsgAt: 0 };
+      const actor = getCurrentActorId();
+      const kickedNow = Boolean(groupMeta.kickedUsers && (groupMeta.kickedUsers[actor] || (uniqueHandle && groupMeta.kickedUsers[`usr_${uniqueHandle}`])));
+      if (kickedNow && joinedGroups.includes(activeGroupCode)) {
+        await leaveCurrentGroupCleanly();
+        alert("تم استبعادك من المجموعة من قِبل المشرف.");
+        return;
+      }
+
+      if (Array.isArray(chRaw) && chRaw.length) {
+        channels = chRaw;
+        renderChannels();
+      }
+      joinRequestsData = reqRaw || {};
+      updateRoomBanner();
+      renderServers();
+
+      const list = msgsRaw ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val })) : [];
+      list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      trackIncomingNotifications(activeChannelId, list, !activeDmPeerHandle, `#${activeChannelId}`, true, activeGroupCode);
+      messagesByChannel[activeChannelId] = list;
+      if (!activeDmPeerHandle) {
+        markVisibleMessagesSeen(list, `${DB_URL}/${base}/messages/${activeChannelId}`);
+      }
+      pinnedByChannel = pinsRaw || {};
+      renderMessages(false);
+    }
+
+    async function syncBackgroundOtherGroups() {
+      const otherCodes = joinedGroups.filter(c => c && c !== activeGroupCode);
+      if (!otherCodes.length) return;
+      for (const code of otherCodes.slice(0, 4)) {
+        try {
+          const baseOther = `rooms/${encodeURIComponent(code)}`;
+          const [chListRaw, metaOther] = await Promise.all([
+            fetch(`${DB_URL}/${baseOther}/channels.json`).then(r => r.json()).catch(() => null),
+            fetch(`${DB_URL}/${baseOther}/meta.json`).then(r => r.json()).catch(() => null)
+          ]);
+          if (metaOther) allGroupsIndex[code] = metaOther;
+          const targetChannels = Array.isArray(chListRaw) && chListRaw.length ? chListRaw : defaultChannels;
+          for (const ch of targetChannels.slice(0, 3)) {
+            const rawMsgs = await fetch(`${DB_URL}/${baseOther}/messages/${encodeURIComponent(ch.id)}.json`).then(r => r.json()).catch(() => null);
+            const arr = rawMsgs ? Object.entries(rawMsgs).map(([key, val]) => ({ key, ...val })) : [];
+            arr.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            trackIncomingNotifications(`grp_${code}_${ch.id}`, arr, false, `${code} #${ch.name}`, true, code);
+          }
+        } catch (e) {}
+      }
+      updateRoomBanner();
+      renderServers();
+    }
+
+    async function syncAllFromFirebase(forceFull = false) {
       try {
+        const now = Date.now();
         const base = getRoomBasePath();
-        const requestsList = [
-          fetch(`${DB_URL}/${base}/messages/${activeChannelId}.json`),
-          fetch(`${DB_URL}/${base}/pins.json`),
-          fetch(`${DB_URL}/${base}/presence.json`),
-          fetch(`${DB_URL}/${base}/typing/${activeChannelId}.json`),
-          fetch(`${DB_URL}/${base}/voice_rooms.json`),
-          fetch(`${DB_URL}/${base}/meta.json`),
-          fetch(`${DB_URL}/${base}/channels.json`),
-          fetch(`${DB_URL}/${base}/join_requests.json`),
-          fetch(`${DB_URL}/groups_index.json`),
-          fetch(`${DB_URL}/usernames_registry.json`),
-          uniqueHandle ? fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}.json`) : Promise.resolve(null),
-          uniqueHandle ? fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}.json`) : Promise.resolve(null)
-        ];
 
-        const responses = await Promise.all(requestsList);
-        const [
-          msgsRaw, pinsRaw, presRaw, typRaw, voiceRaw, metaRaw, chRaw, reqRaw, idxRaw, usrIdxRaw, frRaw, frReqRaw
-        ] = await Promise.all(responses.map(r => r ? r.json() : null));
+        /* نبضة خفيفة لمراقبة التحديثات الحية والصوت والكتابة */
+        const [presRaw, typRaw, voiceRaw, pulseMsgAt] = await Promise.all([
+          fetch(`${DB_URL}/${base}/presence.json`).then(r => r.json()).catch(() => null),
+          fetch(`${DB_URL}/${base}/typing/${activeChannelId}.json`).then(r => r.json()).catch(() => null),
+          fetch(`${DB_URL}/${base}/voice_rooms.json`).then(r => r.json()).catch(() => null),
+          fetch(`${DB_URL}/${base}/meta/lastMsgAt.json`).then(r => r.json()).catch(() => 0)
+        ]);
 
-        allGroupsIndex = idxRaw || {};
-        allUsersIndex = usrIdxRaw || {};
-        if (uniqueHandle) {
-          friendsMap = frRaw || {};
-          friendRequestsMap = frReqRaw || {};
-          updateFriendBadges();
-          renderFriendsSidebar();
-        }
-
-        groupMeta = metaRaw || { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {} };
-
-        /* تحقق إذا تم طرد المستخدم الحالي من المجموعة */
-        const actor = getCurrentActorId();
-        const kickedNow = Boolean(groupMeta.kickedUsers && (groupMeta.kickedUsers[actor] || (uniqueHandle && groupMeta.kickedUsers[`usr_${uniqueHandle}`])));
-        if (kickedNow && joinedGroups.includes(activeGroupCode)) {
-          await leaveCurrentGroupCleanly();
-          alert("تم استبعادك من المجموعة من قِبل المشرف.");
-          return;
-        }
-
-        if (Array.isArray(chRaw) && chRaw.length) {
-          channels = chRaw;
-          renderChannels();
-        }
-        joinRequestsData = reqRaw || {};
-        updateRoomBanner();
-        renderServers();
-
-        const list = msgsRaw ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val })) : [];
-        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        trackIncomingNotifications(activeChannelId, list, !activeDmPeerHandle, `#${activeChannelId}`, true, activeGroupCode);
-        messagesByChannel[activeChannelId] = list;
-        if (!activeDmPeerHandle) {
-          markVisibleMessagesSeen(list, `${DB_URL}/${base}/messages/${activeChannelId}`);
-        }
-
-        if (activeDmPeerHandle) {
-          await syncDmMessages();
-        }
-
-        pinnedByChannel = pinsRaw || {};
         onlineUsers = presRaw || {};
         typingUsers = typRaw || {};
         voiceRoomsData = voiceRaw || {};
 
+        const numericPulse = Number(pulseMsgAt || 0);
+        if (forceFull || numericPulse !== lastPulseGroupMsgAt || !messagesByChannel[activeChannelId]) {
+          lastPulseGroupMsgAt = numericPulse;
+          await syncRoomMessagesAndMeta();
+        }
+
+        if (activeDmPeerHandle) {
+          await syncDmMessages();
+          renderMessages(false);
+        }
+
+        /* مزامنة الفهارس والأصدقاء بشكل أخف كل 9 ثوانٍ */
+        if (forceFull || (now - lastSlowIndexSyncAt > 9000)) {
+          lastSlowIndexSyncAt = now;
+          const [idxRaw, usrIdxRaw, frRaw, frReqRaw] = await Promise.all([
+            fetch(`${DB_URL}/groups_index.json`).then(r => r.json()).catch(() => null),
+            fetch(`${DB_URL}/usernames_registry.json`).then(r => r.json()).catch(() => null),
+            uniqueHandle ? fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}.json`).then(r => r.json()).catch(() => null) : Promise.resolve(null),
+            uniqueHandle ? fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}.json`).then(r => r.json()).catch(() => null) : Promise.resolve(null)
+          ]);
+          allGroupsIndex = idxRaw || {};
+          allUsersIndex = usrIdxRaw || {};
+          if (uniqueHandle) {
+            friendsMap = frRaw || {};
+            friendRequestsMap = frReqRaw || {};
+            updateFriendBadges();
+            renderFriendsSidebar();
+          }
+        }
+
+        /* فحص القروبات الأخرى في الخلفية كل 12 ثانية لتحديث العدادات والمنشن */
+        if (forceFull || (now - lastBackgroundGroupsSyncAt > 12000)) {
+          lastBackgroundGroupsSyncAt = now;
+          syncBackgroundOtherGroups();
+        }
+
         const statusEl = document.getElementById("liveStatus");
         if (statusEl.textContent !== "● مباشر") statusEl.textContent = "● مباشر";
 
-        renderMessages(false);
         renderMembers(false);
         renderTypingIndicator();
         renderVoiceRoomsList(false);
@@ -5305,10 +5362,10 @@
       openLoginModal();
     } else {
       publishPresence();
-      syncAllFromFirebase();
+      syncAllFromFirebase(true);
     }
 
-    setInterval(syncAllFromFirebase, 2500);
+    setInterval(() => syncAllFromFirebase(false), 1800);
     setInterval(publishPresence, 25000);
     setInterval(publishVoicePresence, 6000);
     setInterval(renderUser, 60000);
