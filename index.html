@@ -135,10 +135,19 @@
       user-select: none;
       box-shadow: 0 2px 6px rgba(40, 28, 18, 0.05);
       flex-shrink: 0;
-      overflow: hidden;
     }
 
-    .server-icon img {
+    .server-icon-clip {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .server-icon-clip img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -149,6 +158,35 @@
       background: var(--accent-grad);
       border-color: transparent;
       color: #fffdf9;
+    }
+
+    .unread-pill {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .mention-pill {
+      background: #d97706;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
     }
 
     .server-divider {
@@ -269,6 +307,9 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .group-chip-btn.active {
@@ -587,6 +628,7 @@
 
     .status-dot.idle { background: var(--yellow); }
     .status-dot.dnd { background: var(--red); }
+    .status-dot.offline { background: #8e867d; }
 
     .user-name-box {
       display: flex;
@@ -618,6 +660,24 @@
       height: 100%;
       min-width: 0;
       background: var(--bg-chat);
+      position: relative;
+    }
+
+    .mention-alert-banner {
+      display: none;
+      background: rgba(217, 119, 6, 0.14);
+      border-bottom: 1px solid rgba(217, 119, 6, 0.35);
+      color: var(--text-main);
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mention-alert-banner.show {
+      display: flex;
     }
 
     .chat-header {
@@ -1046,6 +1106,11 @@
       border: 1px solid var(--border);
     }
 
+    .msg-row.mentioned-me {
+      border-color: #d97706;
+      background: rgba(217, 119, 6, 0.08);
+    }
+
     .msg-row.grouped {
       margin-top: 2px;
       padding-top: 5px;
@@ -1134,15 +1199,37 @@
       white-space: pre-line;
     }
 
+    .mention-highlight {
+      background: rgba(217, 119, 6, 0.2);
+      color: #b45309;
+      font-weight: 800;
+      padding: 0 4px;
+      border-radius: 6px;
+    }
+
+    body.theme-dark .mention-highlight {
+      color: #fbbf24;
+    }
+
     .msg-image {
       margin-top: 6px;
-      width: 220px;
+      width: auto;
       max-width: 100%;
-      height: 155px;
+      max-height: 360px;
+      height: auto;
       border-radius: 12px;
       display: block;
       border: 1px solid var(--border);
-      object-fit: cover;
+      object-fit: contain;
+      background: var(--bg-input);
+      cursor: pointer;
+    }
+
+    .msg-audio-player {
+      margin-top: 6px;
+      width: 100%;
+      max-width: 300px;
+      height: 36px;
     }
 
     .msg-actions-bar {
@@ -1202,6 +1289,42 @@
       padding: 4px 16px 14px;
       background: var(--bg-chat);
       flex-shrink: 0;
+      position: relative;
+    }
+
+    .mention-picker-popup {
+      display: none;
+      position: absolute;
+      bottom: 100%;
+      right: 16px;
+      left: 16px;
+      max-width: 340px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      z-index: 45;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .mention-picker-popup.show {
+      display: block;
+    }
+
+    .mention-pick-item {
+      padding: 7px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+
+    .mention-pick-item:hover {
+      background: var(--bg-hover);
     }
 
     .replying-banner {
@@ -1250,7 +1373,7 @@
       padding: 7px 11px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       border: 1px solid var(--border);
     }
 
@@ -1281,6 +1404,13 @@
       flex-shrink: 0;
     }
 
+    .attach-btn.recording {
+      background: rgba(201, 56, 59, 0.16);
+      border-color: var(--red);
+      color: var(--red);
+      font-weight: 800;
+    }
+
     .send-btn {
       background: var(--brand);
       color: #fffdf9;
@@ -1298,7 +1428,7 @@
     }
 
     .members-panel {
-      width: 252px;
+      width: 262px;
       background: var(--bg-channels);
       padding: 12px 10px;
       border-right: 1px solid var(--border);
@@ -1316,7 +1446,8 @@
     .member-item {
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 8px;
       padding: 8px;
       border-radius: 12px;
       margin-bottom: 5px;
@@ -1325,8 +1456,20 @@
       border: 1px solid var(--border);
     }
 
+    .member-item.is-offline {
+      opacity: 0.78;
+    }
+
     .member-item:hover {
       background: var(--bg-input);
+    }
+
+    .member-main-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .member-details {
@@ -1444,15 +1587,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 12px;
-      overflow: hidden;
+      padding: 8px;
+      overflow: auto;
       position: relative;
+      width: 100%;
+      height: 100%;
     }
 
     .story-stage-media img {
+      width: 100%;
+      height: 100%;
       max-width: 100%;
       max-height: 100%;
-      border-radius: 16px;
+      border-radius: 8px;
       object-fit: contain;
     }
 
@@ -1462,7 +1609,7 @@
       left: 20px;
       right: 20px;
       text-align: center;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.65);
       padding: 8px 14px;
       border-radius: 12px;
       font-size: 0.92rem;
@@ -1734,6 +1881,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 6px;
+      flex-wrap: wrap;
     }
 
     @media (max-width: 768px) {
@@ -1806,7 +1954,7 @@
   <input type="file" id="chatGalleryInput" accept="image/*" style="display:none;" onchange="handleChatGalleryPick(event)" />
   <input type="file" id="groupBgGalleryInput" accept="image/*" style="display:none;" onchange="handleGroupBgGalleryPick(event)" />
 
-  <!-- عارض الستوري بملء الشاشة عند الضغط على الصورة -->
+  <!-- عارض الستوري والصور الكاملة بدون قص -->
   <div id="storyFullscreenViewer" class="fullscreen-story-viewer">
     <div>
       <div class="story-progress-track">
@@ -1829,7 +1977,7 @@
       <div class="story-caption-overlay" id="storyViewerCaption" style="display:none;" onclick="event.stopPropagation()"></div>
     </div>
 
-    <div class="story-bottom-bar">
+    <div class="story-bottom-bar" id="storyReplyBar">
       <input type="text" class="story-reply-box" id="storyQuickReplyInput" placeholder="إرسال رد سريع..." />
       <button type="button" class="send-btn" onclick="sendStoryQuickReply()">إرسال</button>
     </div>
@@ -1863,7 +2011,7 @@
   <div id="friendRequestsModal" class="modal-backdrop" onclick="if(event.target.id==='friendRequestsModal') closeFriendRequestsModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3>طلبات الإضافة والصداقة</h3>
-      <p class="modal-hint">عند قبول الطلب تُفتح دردشة خاصة بينكم مثل الواتساب.</p>
+      <p class="modal-hint">عند قبول الطلب تُفتح دردشة خاصة بينكم.</p>
       <div id="friendRequestsList"></div>
       <div class="modal-actions">
         <button type="button" class="cancel-btn" onclick="closeFriendRequestsModal()">إغلاق</button>
@@ -1871,7 +2019,7 @@
     </div>
   </div>
 
-  <!-- تخصيص الخانة عند التعليق عليها -->
+  <!-- تخصيص الخانة -->
   <div id="channelCustomizeModal" class="modal-backdrop" onclick="if(event.target.id==='channelCustomizeModal') closeChannelCustomizeModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3>تخصيص الخانة</h3>
@@ -1918,10 +2066,10 @@
     </div>
   </div>
 
-  <!-- إعدادات المجموعة وطلبات الدخول -->
+  <!-- إعدادات المجموعة، الصلاحيات، طلبات الدخول، والمغادرة -->
   <div id="groupSettingsModal" class="modal-backdrop">
     <div class="modal-card">
-      <h3>إعدادات المجموعة وإدارتها</h3>
+      <h3>إعدادات المجموعة والصلاحيات</h3>
       <p class="modal-hint" id="groupAdminStatusHint"></p>
       <div class="modal-error" id="groupSettingsError"></div>
 
@@ -1938,14 +2086,24 @@
         </div>
       </div>
 
-      <div style="margin-top:4px;">
+      <div>
         <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">طلبات الدخول المعلقة</div>
         <div id="joinRequestsList"></div>
       </div>
 
+      <div id="adminMembersManagementSection" style="display:none;">
+        <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">إدارة أعضاء المجموعة (كتم / طرد / نقل إشراف)</div>
+        <div id="adminMembersManageList"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="danger-btn" onclick="leaveCurrentGroupCleanly()">🚪 مغادرة المجموعة</button>
+        <button type="button" class="danger-btn" id="deleteGroupBtn" style="display:none;" onclick="deleteCurrentGroupCompletely()">🗑️ حذف المجموعة</button>
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="cancel-btn" onclick="closeGroupSettingsModal()">إغلاق</button>
-        <button type="button" class="send-btn" id="saveGroupSettingsBtn" onclick="saveGroupSettings()">حفظ إعدادات المجموعة</button>
+        <button type="button" class="send-btn" id="saveGroupSettingsBtn" onclick="saveGroupSettings()">حفظ الإعدادات</button>
       </div>
     </div>
   </div>
@@ -2049,7 +2207,7 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span id="sidebarAppTitle">مجلس الأصدقاء</span>
-          <button type="button" class="server-sub-pill" style="cursor:pointer;" onclick="openGroupSettingsModal()">⚙️ إعدادات</button>
+          <button type="button" class="server-sub-pill" style="cursor:pointer;" onclick="openGroupSettingsModal()">⚙️ إدارة</button>
         </div>
 
         <div class="room-code-banner" id="roomCodeBanner">
@@ -2065,13 +2223,13 @@
         <div class="mobile-drawer-tools">
           <button type="button" class="mobile-tool-btn" onclick="openRoomGateModal(); closeDrawers();">🔍 بحث شخص/مجموعة</button>
           <button type="button" class="mobile-tool-btn" onclick="openFriendRequestsModal(); closeDrawers();">🤝 طلبات الإضافة</button>
-          <button type="button" class="mobile-tool-btn" onclick="openGroupSettingsModal(); closeDrawers();">⚙️ إعدادات</button>
+          <button type="button" class="mobile-tool-btn" onclick="openGroupSettingsModal(); closeDrawers();">⚙️ إدارة المجموعة</button>
           <button type="button" class="mobile-tool-btn" onclick="openThemeModal(); closeDrawers();">🎨 الثيمات</button>
         </div>
 
         <div class="channels-list">
           <div class="category-title">
-            <span>الرسائل الخاصة (واتساب)</span>
+            <span>الرسائل الخاصة</span>
             <button type="button" class="tiny-action-btn" onclick="openRoomGateModal('person')">+ إضافة</button>
           </div>
           <div id="dmFriendsList"></div>
@@ -2132,6 +2290,11 @@
   </aside>
 
   <main class="chat-area">
+    <div class="mention-alert-banner" id="mentionAlertBanner">
+      <span id="mentionAlertText">🔔 أحدهم قام بعمل منشن لك @</span>
+      <button type="button" class="tiny-action-btn" onclick="dismissMentionAlert()">إخفاء</button>
+    </div>
+
     <header class="chat-header">
       <div class="header-right">
         <button class="menu-btn" onclick="toggleSidebar()" title="القنوات">☰</button>
@@ -2198,8 +2361,10 @@
     <div class="typing-indicator" id="typingIndicator"></div>
 
     <div class="input-wrap">
+      <div class="mention-picker-popup" id="mentionPickerPopup"></div>
+
       <div class="quick-emojis">
-        <button type="button" class="q-emoji" onclick="insertMention()">@ منشن</button>
+        <button type="button" class="q-emoji" onclick="openMentionPicker()">@ منشن</button>
         <button type="button" class="q-emoji" onclick="insertQuick('🔥 رهيب!')">🔥 رهيب!</button>
         <button type="button" class="q-emoji" onclick="insertQuick('/mood متصل من الجوال ✨')">✨ حالتي</button>
         <button type="button" class="q-emoji" onclick="insertQuick('/help')">❓ الأوامر</button>
@@ -2213,7 +2378,8 @@
 
       <form class="input-bar" onsubmit="sendMessage(event)">
         <button type="button" class="attach-btn" onclick="triggerChatGallery()" title="اختيار صورة من المعرض">🖼️</button>
-        <input type="text" id="msgInput" placeholder="اكتب رسالتك..." autocomplete="off" oninput="notifyTyping()" />
+        <button type="button" class="attach-btn" id="voiceNoteBtn" onclick="toggleVoiceNoteRecording()" title="تسجيل مقطع صوتي قصير">🎙️</button>
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك..." autocomplete="off" oninput="onChatInputChange()" />
         <button type="submit" class="send-btn">إرسال</button>
       </form>
     </div>
@@ -2260,7 +2426,7 @@
     let searchMode = "person";
     let customizingChannelId = null;
     let channels = [...defaultChannels];
-    let groupMeta = { name: "", bgImage: "", adminKey: "", adminName: "" };
+    let groupMeta = { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {} };
     let allGroupsIndex = {};
     let allUsersIndex = {};
     let friendsMap = {};
@@ -2268,6 +2434,20 @@
     let dmMessagesList = [];
     let joinRequestsData = {};
     let activeStoryViewerData = null;
+
+    /* عدادات غير المقروءة والمنشن */
+    let unreadByChannel = {};
+    let mentionByChannel = {};
+    let unreadByDm = {};
+    let mentionByDm = {};
+    let unreadByGroup = {};
+    let mentionByGroup = {};
+    let seenMsgKeysByContext = {};
+
+    /* تسجيل مقطع صوتي قصير */
+    let mediaRecorder = null;
+    let recordedAudioChunks = [];
+    let isRecordingVoiceNote = false;
 
     let username = localStorage.getItem("majlis_username") || "";
     let avatarData = localStorage.getItem("majlis_avatar") || "";
@@ -2323,7 +2503,7 @@
           credential: "openrelayproject"
         }
       ],
-      iceCandidatePoolSize: 6
+      iceCandidatePoolSize: 8
     };
 
     function getDmThreadId(h1, h2) {
@@ -2332,25 +2512,240 @@
       return [a, b].sort().join("__");
     }
 
-    function playIncomingMessageAlert() {
+    function playIncomingMessageAlert(isMention = false) {
       if (!soundEnabled) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         const now = audioCtx.currentTime;
-        [680, 920].forEach((freq, i) => {
+        const notes = isMention ? [780, 1040, 1280] : [680, 920];
+        notes.forEach((freq, i) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now + i * 0.09);
-          gain.gain.setValueAtTime(0.08, now + i * 0.09);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.14);
+          osc.type = isMention ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.08, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.14);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.09);
-          osc.stop(now + i * 0.09 + 0.15);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.15);
         });
       } catch (e) {}
+    }
+
+    function doesMessageMentionMe(text) {
+      const t = String(text || "").toLowerCase();
+      if (!t.includes("@")) return false;
+      const tokens = [
+        uniqueHandle ? `@${uniqueHandle.toLowerCase()}` : "",
+        username ? `@${username.toLowerCase()}` : "",
+        "@الجميع",
+        "@everyone"
+      ].filter(Boolean);
+      return tokens.some(tok => t.includes(tok));
+    }
+
+    function triggerMentionBanner(labelText) {
+      const el = document.getElementById("mentionAlertBanner");
+      document.getElementById("mentionAlertText").textContent = `🔔 منشن لك (@): ${labelText}`;
+      el.classList.add("show");
+      playIncomingMessageAlert(true);
+    }
+
+    function dismissMentionAlert() {
+      document.getElementById("mentionAlertBanner").classList.remove("show");
+    }
+
+    function trackIncomingNotifications(ctxId, list, isActiveNow, sourceLabel = "", isGroupItem = false, groupCodeForBadge = "") {
+      if (!Array.isArray(list)) return;
+      if (!seenMsgKeysByContext[ctxId]) {
+        seenMsgKeysByContext[ctxId] = new Set(list.map(m => m.key).filter(Boolean));
+        return;
+      }
+      const seenSet = seenMsgKeysByContext[ctxId];
+      let addedUnread = 0;
+      let addedMention = 0;
+
+      list.forEach(msg => {
+        if (!msg || !msg.key || seenSet.has(msg.key)) return;
+        seenSet.add(msg.key);
+        if (msg.senderId === clientId) return;
+        const mentioned = doesMessageMentionMe(msg.text || "");
+        if (!isActiveNow) {
+          addedUnread += 1;
+          if (mentioned) addedMention += 1;
+        } else if (mentioned) {
+          triggerMentionBanner(`${msg.author || "عضو"}: ${(msg.text || "").slice(0, 45)}`);
+        }
+      });
+
+      if (addedUnread > 0) {
+        if (ctxId.startsWith("dm_")) {
+          const peerH = ctxId.slice(3);
+          unreadByDm[peerH] = (unreadByDm[peerH] || 0) + addedUnread;
+          if (addedMention > 0) mentionByDm[peerH] = (mentionByDm[peerH] || 0) + addedMention;
+        } else {
+          unreadByChannel[ctxId] = (unreadByChannel[ctxId] || 0) + addedUnread;
+          if (addedMention > 0) mentionByChannel[ctxId] = (mentionByChannel[ctxId] || 0) + addedMention;
+        }
+        if (isGroupItem && groupCodeForBadge) {
+          unreadByGroup[groupCodeForBadge] = (unreadByGroup[groupCodeForBadge] || 0) + addedUnread;
+          if (addedMention > 0) mentionByGroup[groupCodeForBadge] = (mentionByGroup[groupCodeForBadge] || 0) + addedMention;
+        }
+        if (addedMention > 0) {
+          triggerMentionBanner(sourceLabel || "رسالة جديدة");
+        } else {
+          playIncomingMessageAlert(false);
+        }
+      }
+    }
+
+    function clearUnreadForCurrentView() {
+      if (activeDmPeerHandle) {
+        delete unreadByDm[activeDmPeerHandle];
+        delete mentionByDm[activeDmPeerHandle];
+      } else {
+        delete unreadByChannel[activeChannelId];
+        delete mentionByChannel[activeChannelId];
+      }
+      delete unreadByGroup[activeGroupCode];
+      delete mentionByGroup[activeGroupCode];
+    }
+
+    /* تسجيل وإرسال مقطع صوتي قصير */
+    async function toggleVoiceNoteRecording() {
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      const btn = document.getElementById("voiceNoteBtn");
+
+      if (!isRecordingVoiceNote) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+          alert("المتصفح لا يدعم تسجيل المقاطع الصوتية.");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recordedAudioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = ev => {
+            if (ev.data && ev.data.size > 0) recordedAudioChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(recordedAudioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            if (blob.size < 400) return;
+            const reader = new FileReader();
+            reader.onload = async () => {
+              await pushCurrentChatMessage({
+                senderId: clientId,
+                senderHandle: uniqueHandle,
+                author: username,
+                avatar: avatarData || "",
+                role,
+                color: "#8c583a",
+                time: nowTime(),
+                createdAt: Date.now(),
+                text: "🎙️ مقطع صوتي",
+                audioData: reader.result,
+                replyTo: replyingTo,
+                reactions: {},
+                seenBy: {}
+              });
+              cancelReply();
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecordingVoiceNote = true;
+          btn.classList.add("recording");
+          btn.textContent = "⏹️";
+        } catch (err) {
+          alert("تعذر تشغيل المايكروفون لتسجيل المقطع الصوتي.");
+        }
+      } else {
+        isRecordingVoiceNote = false;
+        btn.classList.remove("recording");
+        btn.textContent = "🎙️";
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      }
+    }
+
+    /* قائمة منشن سريعة */
+    function onChatInputChange() {
+      notifyTyping();
+      const val = document.getElementById("msgInput").value;
+      const lastWord = val.split(/\s/).pop() || "";
+      if (lastWord.startsWith("@") && lastWord.length >= 1) {
+        renderMentionPicker(lastWord.slice(1).toLowerCase());
+      } else {
+        document.getElementById("mentionPickerPopup").classList.remove("show");
+      }
+    }
+
+    function openMentionPicker() {
+      const input = document.getElementById("msgInput");
+      if (!input.value.endsWith("@")) {
+        input.value = (input.value ? input.value + " " : "") + "@";
+      }
+      input.focus();
+      renderMentionPicker("");
+    }
+
+    function renderMentionPicker(filterTerm) {
+      const popup = document.getElementById("mentionPickerPopup");
+      const candidates = [];
+      const seen = new Set();
+
+      Object.values(onlineUsers || {}).forEach(u => {
+        if (!u || !u.name) return;
+        const h = normalizeUniqueHandle(u.handle || "");
+        const key = h || u.name;
+        if (seen.has(key)) return;
+        seen.add(key);
+        candidates.push({ name: u.name, handle: h });
+      });
+
+      Object.values(friendsMap || {}).forEach(f => {
+        if (!f || !f.handle) return;
+        const h = normalizeUniqueHandle(f.handle);
+        if (seen.has(h)) return;
+        seen.add(h);
+        candidates.push({ name: f.name || h, handle: h });
+      });
+
+      const filtered = candidates.filter(c =>
+        c.name.toLowerCase().includes(filterTerm) || (c.handle && c.handle.toLowerCase().includes(filterTerm))
+      );
+
+      if (!filtered.length) {
+        popup.classList.remove("show");
+        return;
+      }
+
+      popup.innerHTML = "";
+      filtered.slice(0, 6).forEach(c => {
+        const row = document.createElement("div");
+        row.className = "mention-pick-item";
+        row.innerHTML = `<strong>${escapeHtml(c.name)}</strong><span style="font-size:0.75rem; color:var(--text-muted);" dir="ltr">@${escapeHtml(c.handle || c.name)}</span>`;
+        row.onclick = () => {
+          const input = document.getElementById("msgInput");
+          const parts = input.value.split(/\s/);
+          parts.pop();
+          const mentionTag = `@${c.handle || c.name}`;
+          input.value = [...parts, mentionTag].filter(Boolean).join(" ") + " ";
+          popup.classList.remove("show");
+          input.focus();
+        };
+        popup.appendChild(row);
+      });
+      popup.classList.add("show");
+    }
+
+    function formatMessageTextWithMentions(text) {
+      const escaped = escapeHtml(text || "");
+      return escaped.replace(/(@[a-zA-Z0-9_\u0600-\u06FF-]+)/g, `<span class="mention-highlight">$1</span>`);
     }
 
     function compressGalleryFile(file, maxSide, quality, callback) {
@@ -2363,10 +2758,10 @@
           let h = img.height;
           if (w > maxSide || h > maxSide) {
             if (w > h) {
-              h = Math.round((h * maxSide) / w);
+              h = Math.max(1, Math.round((h * maxSide) / w));
               w = maxSide;
             } else {
-              w = Math.round((w * maxSide) / h);
+              w = Math.max(1, Math.round((w * maxSide) / h));
               h = maxSide;
             }
           }
@@ -2412,9 +2807,8 @@
       document.getElementById("storyViewerAuthor").textContent = storyPayload.author || "مستخدم";
       document.getElementById("storyViewerTime").textContent = storyPayload.expiresAt
         ? formatRemainingStoryTime(storyPayload.expiresAt)
-        : "ستوري 24 ساعة";
-      const imgEl = document.getElementById("storyViewerImage");
-      imgEl.src = storyPayload.img;
+        : (storyPayload.subLabel || "معاينة كاملة");
+      document.getElementById("storyViewerImage").src = storyPayload.img;
       const capEl = document.getElementById("storyViewerCaption");
       if (storyPayload.caption) {
         capEl.textContent = storyPayload.caption;
@@ -2423,6 +2817,7 @@
         capEl.textContent = "";
         capEl.style.display = "none";
       }
+      document.getElementById("storyReplyBar").style.display = storyPayload.isPhotoOnly ? "none" : "flex";
       document.getElementById("storyQuickReplyInput").value = "";
       document.getElementById("storyFullscreenViewer").classList.add("show");
     }
@@ -2454,7 +2849,7 @@
           reactions: {}
         });
       } else {
-        document.getElementById("msgInput").value = `@${targetAuthor} ${txt}`;
+        document.getElementById("msgInput").value = `@${targetHandle || targetAuthor} ${txt}`;
         document.getElementById("msgInput").focus();
       }
     }
@@ -2487,7 +2882,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const cap = prompt("تعليق قصير على الستوري (اختياري):", "") || "";
-      compressGalleryFile(file, 900, 0.75, async dataUrl => {
+      compressGalleryFile(file, 1400, 0.85, async dataUrl => {
         storyImg = dataUrl;
         storyCaption = cap.trim().slice(0, 100);
         storyExpiresAt = Date.now() + STORY_TTL_MS;
@@ -2509,7 +2904,7 @@
     async function handleChatGalleryPick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      compressGalleryFile(file, 800, 0.72, async dataUrl => {
+      compressGalleryFile(file, 1400, 0.85, async dataUrl => {
         await pushCurrentChatMessage({
           senderId: clientId,
           senderHandle: uniqueHandle,
@@ -2537,7 +2932,7 @@
     function handleGroupBgGalleryPick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      compressGalleryFile(file, 640, 0.72, dataUrl => {
+      compressGalleryFile(file, 900, 0.78, dataUrl => {
         draftGroupBgData = dataUrl;
         document.getElementById("groupBgPreviewBox").innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="غلاف" />`;
       });
@@ -2555,6 +2950,12 @@
     function isCurrentUserGroupAdmin() {
       const actor = getCurrentActorId();
       return Boolean(groupMeta && groupMeta.adminKey && groupMeta.adminKey === actor);
+    }
+
+    function isCurrentUserMutedInGroup() {
+      const actor = getCurrentActorId();
+      const mutedObj = groupMeta?.mutedUsers || {};
+      return Boolean(mutedObj[actor] || (uniqueHandle && mutedObj[`usr_${uniqueHandle}`]));
     }
 
     function getRoomBasePath(code = activeGroupCode) {
@@ -2711,7 +3112,7 @@
 
       const q = normalizeGroupCode(rawInput);
       if (!q) {
-        container.innerHTML = `<div class="modal-hint">اكتب يوزر المجموعة للبحث مثل السناب وإرسال طلب دخول للمشرف.</div>`;
+        container.innerHTML = `<div class="modal-hint">اكتب يوزر المجموعة للبحث وإرسال طلب دخول للمشرف.</div>`;
         return;
       }
 
@@ -2724,15 +3125,23 @@
         } catch (e) {}
       }
 
+      const actor = getCurrentActorId();
+      const isKicked = Boolean(foundMeta?.kickedUsers && (foundMeta.kickedUsers[actor] || (uniqueHandle && foundMeta.kickedUsers[`usr_${uniqueHandle}`])));
+
+      if (isKicked) {
+        container.innerHTML = `<div class="modal-hint" style="color:var(--red);">تم استبعادك من هذه المجموعة من قِبل المشرف.</div>`;
+        return;
+      }
+
       let myReqStatus = null;
       try {
-        const rRes = await fetch(`${DB_URL}/${getRoomBasePath(q)}/join_requests/${encodeURIComponent(getCurrentActorId())}.json`);
+        const rRes = await fetch(`${DB_URL}/${getRoomBasePath(q)}/join_requests/${encodeURIComponent(actor)}.json`);
         const rData = await rRes.json();
         if (rData) myReqStatus = rData.status || "pending";
       } catch (e) {}
 
       const isMember = joinedGroups.includes(q);
-      const isAdmin = foundMeta && foundMeta.adminKey === getCurrentActorId();
+      const isAdmin = foundMeta && foundMeta.adminKey === actor;
       const titleText = (foundMeta && foundMeta.name) ? foundMeta.name : `مجموعة ${q}`;
       const adminLabel = (foundMeta && foundMeta.adminName) ? `المشرف: ${foundMeta.adminName}` : "مجموعة جديدة (يمكنك إنشاؤها وتصبح مشرفها)";
 
@@ -2861,40 +3270,25 @@
     async function acceptFriendRequest(fromHandle, fromName) {
       if (!uniqueHandle || !fromHandle) return;
       const peerInfo = allUsersIndex[fromHandle] || {};
-      const myFriendEntry = {
-        handle: fromHandle,
-        name: peerInfo.name || fromName || fromHandle,
-        avatar: peerInfo.avatar || "",
-        addedAt: Date.now()
-      };
-      const theirFriendEntry = {
-        handle: uniqueHandle,
-        name: username,
-        avatar: avatarData || "",
-        addedAt: Date.now()
-      };
+      const myFriendEntry = { handle: fromHandle, name: peerInfo.name || fromName || fromHandle, avatar: peerInfo.avatar || "", addedAt: Date.now() };
+      const theirFriendEntry = { handle: uniqueHandle, name: username, avatar: avatarData || "", addedAt: Date.now() };
 
       friendsMap[fromHandle] = myFriendEntry;
       delete friendRequestsMap[fromHandle];
       updateFriendBadges();
       renderFriendsSidebar();
       renderFriendRequestsList();
+      renderMembers(true);
 
       try {
         await Promise.all([
           fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(fromHandle)}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(myFriendEntry)
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(myFriendEntry)
           }),
           fetch(`${DB_URL}/friends/${encodeURIComponent(fromHandle)}/${encodeURIComponent(uniqueHandle)}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(theirFriendEntry)
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(theirFriendEntry)
           }),
-          fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(fromHandle)}.json`, {
-            method: "DELETE"
-          })
+          fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(fromHandle)}.json`, { method: "DELETE" })
         ]);
       } catch (e) {}
     }
@@ -2905,9 +3299,7 @@
       updateFriendBadges();
       renderFriendRequestsList();
       try {
-        await fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(fromHandle)}.json`, {
-          method: "DELETE"
-        });
+        await fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(fromHandle)}.json`, { method: "DELETE" });
       } catch (e) {}
     }
 
@@ -2934,6 +3326,9 @@
         const liveUser = allUsersIndex[cleanH] || f;
         const displayName = liveUser.name || f.name || cleanH;
         const activeSt = getActiveStory(liveUser.storyImg, liveUser.storyExpiresAt, liveUser.storyCaption);
+        const unCnt = unreadByDm[cleanH] || 0;
+        const mnCnt = mentionByDm[cleanH] || 0;
+
         const row = document.createElement("div");
         row.className = "dm-friend-row" + (activeDmPeerHandle === cleanH ? " active" : "");
         row.innerHTML = `
@@ -2944,7 +3339,10 @@
               <div style="font-size:0.68rem; color:var(--text-muted);" dir="ltr">@${escapeHtml(cleanH)}</div>
             </div>
           </div>
-          <span style="font-size:0.75rem; color:var(--brand);">💬</span>
+          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+            ${mnCnt > 0 ? `<span class="mention-pill">@${mnCnt}</span>` : ""}
+            ${unCnt > 0 ? `<span class="unread-pill" style="position:static;">${unCnt}</span>` : `<span style="font-size:0.75rem; color:var(--brand);">💬</span>`}
+          </div>
         `;
         row.onclick = () => openDirectMessageWithFriend(cleanH, displayName);
         box.appendChild(row);
@@ -2955,6 +3353,8 @@
       const cleanPeer = normalizeUniqueHandle(peerHandle);
       if (!cleanPeer || !friendsMap[cleanPeer]) return;
       activeDmPeerHandle = cleanPeer;
+      delete unreadByDm[cleanPeer];
+      delete mentionByDm[cleanPeer];
       lastKnownCount = 0;
       lastMessagesSignature = "";
       lastPinSignature = "";
@@ -2968,6 +3368,8 @@
     async function switchToGroupChannelView(chId) {
       activeDmPeerHandle = null;
       activeChannelId = chId;
+      delete unreadByChannel[chId];
+      delete mentionByChannel[chId];
       lastKnownCount = 0;
       lastMessagesSignature = "";
       lastPinSignature = "";
@@ -2986,6 +3388,7 @@
         const raw = await res.json();
         const list = raw ? Object.entries(raw).map(([key, val]) => ({ key, ...val })) : [];
         list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        trackIncomingNotifications(`dm_${activeDmPeerHandle}`, list, activeDmPeerHandle === activeDmPeerHandle, `خاص مع @${activeDmPeerHandle}`);
         dmMessagesList = list;
         markVisibleMessagesSeen(list, `${DB_URL}/dm_messages/${encodeURIComponent(threadId)}`);
       } catch (e) {}
@@ -3001,47 +3404,23 @@
         markedSeenKeys.add(markId);
         msg.seenBy = { ...(msg.seenBy || {}), [uniqueHandle]: Date.now() };
         fetch(`${baseUrl}/${msg.key}/seenBy/${encodeURIComponent(uniqueHandle)}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(Date.now())
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Date.now())
         }).catch(() => {});
       });
     }
 
     async function createNewGroupAsAdmin(code) {
-      if (!username || !uniqueHandle) {
-        closeRoomGateModal();
-        openLoginModal();
-        return;
-      }
+      if (!username || !uniqueHandle) { closeRoomGateModal(); openLoginModal(); return; }
       const clean = normalizeGroupCode(code);
       if (!clean) return;
       const actor = getCurrentActorId();
-      const newMeta = {
-        name: `مجموعة ${clean}`,
-        bgImage: "",
-        adminKey: actor,
-        adminName: username,
-        createdAt: Date.now()
-      };
+      const newMeta = { name: `مجموعة ${clean}`, bgImage: "", adminKey: actor, adminName: username, kickedUsers: {}, mutedUsers: {}, createdAt: Date.now() };
 
       try {
         await Promise.all([
-          fetch(`${DB_URL}/${getRoomBasePath(clean)}/meta.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(newMeta)
-          }),
-          fetch(`${DB_URL}/${getRoomBasePath(clean)}/channels.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(defaultChannels)
-          }),
-          fetch(`${DB_URL}/groups_index/${encodeURIComponent(clean)}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(newMeta)
-          })
+          fetch(`${DB_URL}/${getRoomBasePath(clean)}/meta.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newMeta) }),
+          fetch(`${DB_URL}/${getRoomBasePath(clean)}/channels.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(defaultChannels) }),
+          fetch(`${DB_URL}/groups_index/${encodeURIComponent(clean)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(newMeta) })
         ]);
       } catch (e) {}
 
@@ -3050,22 +3429,12 @@
     }
 
     async function sendJoinRequestToAdmin(groupCode, btnEl) {
-      if (!username || !uniqueHandle) {
-        closeRoomGateModal();
-        openLoginModal();
-        return;
-      }
+      if (!username || !uniqueHandle) { closeRoomGateModal(); openLoginModal(); return; }
       const actor = getCurrentActorId();
       try {
         await fetch(`${DB_URL}/${getRoomBasePath(groupCode)}/join_requests/${encodeURIComponent(actor)}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            requesterKey: actor,
-            requesterName: username,
-            status: "pending",
-            requestedAt: Date.now()
-          })
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ requesterKey: actor, requesterName: username, status: "pending", requestedAt: Date.now() })
         });
         btnEl.className = "cancel-btn";
         btnEl.textContent = "تم إرسال الطلب";
@@ -3082,6 +3451,8 @@
 
       activeDmPeerHandle = null;
       activeGroupCode = clean;
+      delete unreadByGroup[clean];
+      delete mentionByGroup[clean];
       if (!joinedGroups.includes(clean)) joinedGroups.unshift(clean);
       localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
       localStorage.setItem("majlis_active_group", activeGroupCode);
@@ -3101,12 +3472,179 @@
 
       updateRoomBanner();
       renderServers();
+      renderChannels();
       renderFriendsSidebar();
       renderMessages(true);
       renderMembers(true);
       renderVoiceRoomsList(true);
       await publishPresence();
       await syncAllFromFirebase();
+    }
+
+    /* مغادرة المجموعة بشكل نظيف بدون تعليق */
+    async function leaveCurrentGroupCleanly() {
+      if (activeVoiceRoomId) await leaveVoiceRoom(true);
+      try {
+        await fetch(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, { method: "DELETE" });
+      } catch (e) {}
+
+      const leavingCode = activeGroupCode;
+      joinedGroups = joinedGroups.filter(c => c !== leavingCode);
+      if (!joinedGroups.length) joinedGroups = ["MAJ01"];
+      activeGroupCode = joinedGroups[0];
+      activeDmPeerHandle = null;
+
+      localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
+      localStorage.setItem("majlis_active_group", activeGroupCode);
+
+      closeGroupSettingsModal();
+      messagesByChannel = {};
+      pinnedByChannel = {};
+      onlineUsers = {};
+      lastKnownCount = 0;
+      lastMessagesSignature = "";
+      lastMembersSignature = "";
+
+      updateRoomBanner();
+      renderServers();
+      renderChannels();
+      renderFriendsSidebar();
+      renderMessages(true);
+      renderMembers(true);
+      await publishPresence();
+      await syncAllFromFirebase();
+    }
+
+    /* حذف المجموعة بالكامل للمشرف */
+    async function deleteCurrentGroupCompletely() {
+      if (!isCurrentUserGroupAdmin()) return;
+      if (!confirm(`هل أنت متأكد من حذف مجموعة (${activeGroupCode}) وجميع رسائلها بالكامل؟`)) return;
+      const codeToDelete = activeGroupCode;
+      if (activeVoiceRoomId) await leaveVoiceRoom(true);
+
+      try {
+        await Promise.all([
+          fetch(`${DB_URL}/${getRoomBasePath(codeToDelete)}.json`, { method: "DELETE" }),
+          fetch(`${DB_URL}/groups_index/${encodeURIComponent(codeToDelete)}.json`, { method: "DELETE" })
+        ]);
+      } catch (e) {}
+
+      delete allGroupsIndex[codeToDelete];
+      joinedGroups = joinedGroups.filter(c => c !== codeToDelete);
+      if (!joinedGroups.length) joinedGroups = ["MAJ01"];
+      activeGroupCode = joinedGroups[0];
+      localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
+      localStorage.setItem("majlis_active_group", activeGroupCode);
+
+      closeGroupSettingsModal();
+      await switchToGroupCode(activeGroupCode, true);
+    }
+
+    async function kickMemberFromGroup(targetActorKey, targetName) {
+      if (!isCurrentUserGroupAdmin() || !targetActorKey) return;
+      const nextKicked = { ...(groupMeta.kickedUsers || {}), [targetActorKey]: true };
+      groupMeta.kickedUsers = nextKicked;
+      try {
+        await fetch(`${DB_URL}/${getRoomBasePath()}/meta/kickedUsers.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextKicked)
+        });
+      } catch (e) {}
+      renderAdminMembersManagement();
+    }
+
+    async function toggleMuteMemberInGroup(targetActorKey) {
+      if (!isCurrentUserGroupAdmin() || !targetActorKey) return;
+      const nextMuted = { ...(groupMeta.mutedUsers || {}) };
+      if (nextMuted[targetActorKey]) delete nextMuted[targetActorKey];
+      else nextMuted[targetActorKey] = true;
+      groupMeta.mutedUsers = nextMuted;
+      try {
+        await fetch(`${DB_URL}/${getRoomBasePath()}/meta/mutedUsers.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextMuted)
+        });
+      } catch (e) {}
+      renderAdminMembersManagement();
+    }
+
+    async function transferGroupAdminTo(targetActorKey, targetName) {
+      if (!isCurrentUserGroupAdmin() || !targetActorKey) return;
+      if (!confirm(`نقل إشراف المجموعة إلى (${targetName})؟`)) return;
+      const updatedMeta = { ...groupMeta, adminKey: targetActorKey, adminName: targetName };
+      groupMeta = updatedMeta;
+      try {
+        await Promise.all([
+          fetch(`${DB_URL}/${getRoomBasePath()}/meta.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(updatedMeta) }),
+          fetch(`${DB_URL}/groups_index/${encodeURIComponent(activeGroupCode)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(updatedMeta) })
+        ]);
+      } catch (e) {}
+      closeGroupSettingsModal();
+      updateRoomBanner();
+      renderMembers(true);
+    }
+
+    function renderAdminMembersManagement() {
+      const sec = document.getElementById("adminMembersManagementSection");
+      const listBox = document.getElementById("adminMembersManageList");
+      if (!isCurrentUserGroupAdmin()) {
+        sec.style.display = "none";
+        return;
+      }
+      sec.style.display = "block";
+      listBox.innerHTML = "";
+
+      const now = Date.now();
+      const myActor = getCurrentActorId();
+      const candidates = new Map();
+
+      Object.entries(onlineUsers || {}).forEach(([uid, u]) => {
+        if (!u || !u.name || (now - (u.updatedAt || 0) > 90000)) return;
+        const aKey = u.accountKey || (u.handle ? `usr_${normalizeUniqueHandle(u.handle)}` : uid);
+        if (!aKey || aKey === myActor) return;
+        candidates.set(aKey, { actorKey: aKey, name: u.name });
+      });
+
+      if (!candidates.size) {
+        listBox.innerHTML = `<div class="modal-hint">لا يوجد أعضاء آخرون متصلون حالياً في المجموعة.</div>`;
+        return;
+      }
+
+      candidates.forEach(mem => {
+        const isMuted = Boolean(groupMeta.mutedUsers && groupMeta.mutedUsers[mem.actorKey]);
+        const row = document.createElement("div");
+        row.className = "req-row";
+        row.innerHTML = `
+          <strong style="font-size:0.84rem;">${escapeHtml(mem.name)}</strong>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+        `;
+        const wrap = row.lastElementChild;
+
+        const muteBtn = document.createElement("button");
+        muteBtn.type = "button";
+        muteBtn.className = "cancel-btn";
+        muteBtn.style.padding = "4px 8px";
+        muteBtn.style.fontSize = "0.72rem";
+        muteBtn.textContent = isMuted ? "فك الكتم" : "كتم";
+        muteBtn.onclick = () => toggleMuteMemberInGroup(mem.actorKey);
+
+        const kickBtn = document.createElement("button");
+        kickBtn.type = "button";
+        kickBtn.className = "danger-btn";
+        kickBtn.style.padding = "4px 8px";
+        kickBtn.style.fontSize = "0.72rem";
+        kickBtn.textContent = "طرد";
+        kickBtn.onclick = () => kickMemberFromGroup(mem.actorKey, mem.name);
+
+        const transBtn = document.createElement("button");
+        transBtn.type = "button";
+        transBtn.className = "tiny-action-btn";
+        transBtn.textContent = "نقل إشراف";
+        transBtn.onclick = () => transferGroupAdminTo(mem.actorKey, mem.name);
+
+        wrap.appendChild(muteBtn);
+        wrap.appendChild(kickBtn);
+        wrap.appendChild(transBtn);
+        listBox.appendChild(row);
+      });
     }
 
     function updateRoomBanner() {
@@ -3126,10 +3664,12 @@
       const strip = document.getElementById("groupsSwitcherStrip");
       strip.innerHTML = "";
       joinedGroups.forEach(code => {
+        const gUn = unreadByGroup[code] || 0;
+        const gMn = mentionByGroup[code] || 0;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "group-chip-btn" + (code === activeGroupCode ? " active" : "");
-        btn.textContent = code;
+        btn.innerHTML = `<span>${escapeHtml(code)}</span>${gMn > 0 ? `<span class="mention-pill">@${gMn}</span>` : ""}${gUn > 0 ? `<span class="unread-pill" style="position:static; min-width:15px; height:15px; font-size:0.62rem;">${gUn}</span>` : ""}`;
         btn.onclick = () => switchToGroupCode(code);
         strip.appendChild(btn);
       });
@@ -3150,6 +3690,7 @@
       const hintEl = document.getElementById("groupAdminStatusHint");
       const nameInput = document.getElementById("groupNameInput");
       const saveBtn = document.getElementById("saveGroupSettingsBtn");
+      const delBtn = document.getElementById("deleteGroupBtn");
 
       nameInput.value = groupMeta.name || `مجموعة ${activeGroupCode}`;
       draftGroupBgData = groupMeta.bgImage || "";
@@ -3158,20 +3699,24 @@
         : "غلاف";
 
       if (isCurrentUserGroupAdmin()) {
-        hintEl.textContent = "أنت المشرف الوحيد لهذه المجموعة ويمكنك تعديل الاسم والخلفية وإدارة طلبات الدخول.";
+        hintEl.textContent = "أنت المشرف: يمكنك تعديل الاسم والخلفية وإدارة الأعضاء وطلبات الدخول أو حذف المجموعة.";
         nameInput.disabled = false;
         saveBtn.disabled = false;
+        delBtn.style.display = "inline-block";
       } else if (!groupMeta.adminKey && username) {
-        hintEl.textContent = "هذه المجموعة لا تملك مشرفاً بعد؛ بحفظ الإعدادات تصبح أنت المشرف الوحيد لها.";
+        hintEl.textContent = "هذه المجموعة لا تملك مشرفاً بعد؛ بحفظ الإعدادات تصبح أنت المشرف لها.";
         nameInput.disabled = false;
         saveBtn.disabled = false;
+        delBtn.style.display = "none";
       } else {
-        hintEl.textContent = `الصلاحية للمشرف فقط (${groupMeta.adminName || "المشرف"}). لا يمكنك تعديل الإعدادات.`;
+        hintEl.textContent = `الصلاحية للمشرف (${groupMeta.adminName || "المشرف"}). يمكنك مغادرة المجموعة في أي وقت.`;
         nameInput.disabled = true;
         saveBtn.disabled = true;
+        delBtn.style.display = "none";
       }
 
       renderJoinRequestsList();
+      renderAdminMembersManagement();
       document.getElementById("groupSettingsModal").classList.add("show");
     }
 
@@ -3188,6 +3733,7 @@
       const nextBg = draftGroupBgData || "";
 
       const updatedMeta = {
+        ...groupMeta,
         name: nextName,
         bgImage: nextBg,
         adminKey: groupMeta.adminKey || actor,
@@ -3201,16 +3747,8 @@
 
       try {
         await Promise.all([
-          fetch(`${DB_URL}/${getRoomBasePath()}/meta.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(updatedMeta)
-          }),
-          fetch(`${DB_URL}/groups_index/${encodeURIComponent(activeGroupCode)}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(updatedMeta)
-          })
+          fetch(`${DB_URL}/${getRoomBasePath()}/meta.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(updatedMeta) }),
+          fetch(`${DB_URL}/groups_index/${encodeURIComponent(activeGroupCode)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(updatedMeta) })
         ]);
       } catch (e) {}
 
@@ -3270,9 +3808,7 @@
       if (!isCurrentUserGroupAdmin()) return;
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/join_requests/${encodeURIComponent(reqKey)}/status.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(decision)
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(decision)
         });
         if (joinRequestsData[reqKey]) joinRequestsData[reqKey].status = decision;
         renderJoinRequestsList();
@@ -3283,9 +3819,7 @@
     async function saveChannelsToFirebase() {
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/channels.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(channels)
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(channels)
         });
       } catch (e) {}
     }
@@ -3345,10 +3879,7 @@
 
     async function deleteCustomChannel() {
       if (!customizingChannelId) return;
-      if (channels.length <= 1) {
-        alert("يجب بقاء خانة واحدة على الأقل.");
-        return;
-      }
+      if (channels.length <= 1) { alert("يجب بقاء خانة واحدة على الأقل."); return; }
       const idToDel = customizingChannelId;
       channels = channels.filter(c => c.id !== idToDel);
       if (activeChannelId === idToDel) activeChannelId = channels[0].id;
@@ -3391,6 +3922,13 @@
       friendsMap = {};
       friendRequestsMap = {};
       dmMessagesList = [];
+      unreadByChannel = {};
+      mentionByChannel = {};
+      unreadByDm = {};
+      mentionByDm = {};
+      unreadByGroup = {};
+      mentionByGroup = {};
+      seenMsgKeysByContext = {};
       joinedGroups = ["MAJ01"];
       activeGroupCode = "MAJ01";
       localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
@@ -3430,13 +3968,11 @@
         const storedPass = existingAcc?.passcode || "";
         const isSameDevice = ownerDevice && ownerDevice === clientId;
 
-        if (!isSameDevice) {
-          if (!storedPass || storedPass !== passcode) {
-            submitBtn.disabled = false;
-            statusHint.textContent = "اليوزر محجوز";
-            openLoginModal(`اليوزر (@${cleanHandle}) محجوز لشخص آخر، اختر يوزراً مختلفاً أو أدخل الرمز الصحيح.`);
-            return;
-          }
+        if (!isSameDevice && (!storedPass || storedPass !== passcode)) {
+          submitBtn.disabled = false;
+          statusHint.textContent = "اليوزر محجوز";
+          openLoginModal(`اليوزر (@${cleanHandle}) محجوز لشخص آخر، اختر يوزراً مختلفاً أو أدخل الرمز الصحيح.`);
+          return;
         }
 
         resetLocalAccountSessionFields();
@@ -3487,45 +4023,21 @@
 
       const resolvedPass = newPasscode !== undefined ? newPasscode : existingPasscode;
       const payload = {
-        accountKey,
-        handle: uniqueHandle,
-        deviceId: clientId,
-        name: username,
-        avatar: avatarData || "",
-        role,
-        presenceState,
-        activity,
-        bio: bioText || "",
-        storyImg: storyImg || "",
-        storyCaption: storyCaption || "",
-        storyExpiresAt: storyExpiresAt || 0,
-        passcode: resolvedPass,
-        updatedAt: Date.now()
+        accountKey, handle: uniqueHandle, deviceId: clientId, name: username, avatar: avatarData || "",
+        role, presenceState, activity, bio: bioText || "", storyImg: storyImg || "",
+        storyCaption: storyCaption || "", storyExpiresAt: storyExpiresAt || 0, passcode: resolvedPass, updatedAt: Date.now()
       };
 
       const indexPayload = {
-        handle: uniqueHandle,
-        deviceId: clientId,
-        name: username,
-        avatar: avatarData || "",
-        storyImg: storyImg || "",
-        storyCaption: storyCaption || "",
-        storyExpiresAt: storyExpiresAt || 0,
-        updatedAt: Date.now()
+        handle: uniqueHandle, deviceId: clientId, name: username, avatar: avatarData || "",
+        role, activity, bio: bioText || "", storyImg: storyImg || "", storyCaption: storyCaption || "",
+        storyExpiresAt: storyExpiresAt || 0, updatedAt: Date.now()
       };
 
       try {
         await Promise.all([
-          fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          }),
-          fetch(`${DB_URL}/usernames_registry/${encodeURIComponent(uniqueHandle)}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(indexPayload)
-          })
+          fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+          fetch(`${DB_URL}/usernames_registry/${encodeURIComponent(uniqueHandle)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(indexPayload) })
         ]);
       } catch (e) {}
     }
@@ -3553,6 +4065,7 @@
       document.getElementById("profileModal").classList.remove("show");
       updateRoomBanner();
       renderServers();
+      renderChannels();
       renderFriendsSidebar();
       renderUser();
       renderMembers(true);
@@ -3575,7 +4088,7 @@
     function handleAvatarFileChange(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      compressGalleryFile(file, 180, 0.78, dataUrl => {
+      compressGalleryFile(file, 240, 0.82, dataUrl => {
         draftAvatarData = dataUrl;
         updateAvatarPreview();
       });
@@ -3629,12 +4142,8 @@
       const activeStory = getActiveStory(memberObj.storyImg, memberObj.storyExpiresAt, memberObj.storyCaption);
       if (activeStory) {
         openStoryFullscreenViewer({
-          author: memberObj.name,
-          handle: memberObj.handle || "",
-          avatar: memberObj.avatar || "",
-          img: activeStory.img,
-          caption: activeStory.caption,
-          expiresAt: activeStory.expiresAt
+          author: memberObj.name, handle: memberObj.handle || "", avatar: memberObj.avatar || "",
+          img: activeStory.img, caption: activeStory.caption, expiresAt: activeStory.expiresAt
         });
         return;
       }
@@ -3646,19 +4155,13 @@
       document.getElementById("memberCardAvatar").innerHTML = renderAvatarMarkup(memberObj.name, memberObj.avatar);
       document.getElementById("memberCardName").textContent = `${memberObj.name} ${memberObj.handle ? `(@${memberObj.handle})` : ""}`;
       document.getElementById("memberCardRole").textContent = memberObj.role || "عضو";
-      document.getElementById("memberCardActivity").textContent = memberObj.activity || "متصل الآن";
+      document.getElementById("memberCardActivity").textContent = memberObj.isOnline ? (memberObj.activity || "متصل الآن") : "غير متصل حالياً";
       document.getElementById("memberCardBio").textContent = memberObj.bio || "لا توجد سيرة ذاتية مكتوبة.";
 
       const friendBtn = document.getElementById("memberCardFriendBtn");
-      if (!memberObj.handle || memberObj.handle === uniqueHandle) {
-        friendBtn.style.display = "none";
-      } else if (friendsMap[memberObj.handle]) {
-        friendBtn.style.display = "inline-block";
-        friendBtn.textContent = "مراسلة خاصة";
-      } else {
-        friendBtn.style.display = "inline-block";
-        friendBtn.textContent = "إضافة";
-      }
+      if (!memberObj.handle || memberObj.handle === uniqueHandle) friendBtn.style.display = "none";
+      else if (friendsMap[memberObj.handle]) { friendBtn.style.display = "inline-block"; friendBtn.textContent = "مراسلة خاصة"; }
+      else { friendBtn.style.display = "inline-block"; friendBtn.textContent = "إضافة"; }
 
       document.getElementById("memberCardModal").classList.add("show");
     }
@@ -3757,11 +4260,9 @@
         if (!u || !u.name || (now - (u.updatedAt || 0) > 20000)) return;
         seen.add(uid);
         participants.push({
-          uid,
-          name: uid === clientId ? (username || u.name) : u.name,
+          uid, name: uid === clientId ? (username || u.name) : u.name,
           avatar: uid === clientId ? avatarData : (u.avatar || ""),
-          muted: uid === clientId ? voiceMuted : !!u.muted,
-          isMe: uid === clientId
+          muted: uid === clientId ? voiceMuted : !!u.muted, isMe: uid === clientId
         });
       });
 
@@ -3828,8 +4329,7 @@
     async function sendVoiceSignal(roomId, toUid, type, payload) {
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${roomId}/${toUid}.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ fromUid: clientId, type, payload, createdAt: Date.now() })
         });
       } catch (e) {}
@@ -3928,7 +4428,7 @@
         if (uid === clientId || !info || (now - (info.updatedAt || 0) > 20000)) return;
         const existing = peerConnections[uid];
         const isConnected = existing && (existing.connectionState === "connected" || existing.iceConnectionState === "connected" || existing.iceConnectionState === "completed");
-        const stuckTooLong = existing && !isConnected && (now - (peerCallStartedAt[uid] || 0) > 11000);
+        const stuckTooLong = existing && !isConnected && (now - (peerCallStartedAt[uid] || 0) > 7500);
         if (String(clientId) < String(uid) && (!existing || stuckTooLong)) {
           startOfferToPeer(activeVoiceRoomId, uid, !!stuckTooLong);
         }
@@ -4008,8 +4508,7 @@
       if (!activeVoiceRoomId || !username) return;
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/voice_rooms/${activeVoiceRoomId}/${clientId}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          method: "PUT", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: username, handle: uniqueHandle, avatar: avatarData || "", muted: voiceMuted, updatedAt: Date.now() })
         });
       } catch (e) {}
@@ -4039,10 +4538,8 @@
         return Object.entries(raw)
           .filter(([, u]) => u && u.name && (now - (u.updatedAt || 0) < 20000))
           .map(([uid, u]) => ({
-            uid,
-            name: uid === clientId ? (username || u.name) : u.name,
-            avatar: uid === clientId ? avatarData : (u.avatar || ""),
-            muted: uid === clientId ? voiceMuted : !!u.muted
+            uid, name: uid === clientId ? (username || u.name) : u.name,
+            avatar: uid === clientId ? avatarData : (u.avatar || ""), muted: uid === clientId ? voiceMuted : !!u.muted
           }));
       };
       const nightList = buildRoomList("night");
@@ -4063,13 +4560,6 @@
       };
       fillBox("voiceUsersNight", nightList);
       fillBox("voiceUsersGaming", gamingList);
-    }
-
-    function insertMention() {
-      const names = Object.values(onlineUsers).filter(u => u && u.name && u.name !== username).map(u => u.name);
-      const input = document.getElementById("msgInput");
-      input.value = (input.value ? input.value + " " : "") + "@" + (names[0] || "");
-      input.focus();
     }
 
     function toggleSearchBar() {
@@ -4113,11 +4603,17 @@
         btn.className = "server-icon" + (!activeDmPeerHandle && code === activeGroupCode ? " active" : "");
         btn.title = `المجموعة: ${code}`;
         const meta = code === activeGroupCode ? groupMeta : allGroupsIndex[code];
-        if (meta && meta.bgImage) {
-          btn.innerHTML = `<img src="${escapeHtml(meta.bgImage)}" alt="${escapeHtml(code)}" />`;
-        } else {
-          btn.textContent = code.slice(0, 5);
-        }
+        const gUn = unreadByGroup[code] || 0;
+        const gMn = mentionByGroup[code] || 0;
+
+        const innerHtml = meta && meta.bgImage
+          ? `<img src="${escapeHtml(meta.bgImage)}" alt="${escapeHtml(code)}" />`
+          : escapeHtml(code.slice(0, 5));
+
+        btn.innerHTML = `
+          <div class="server-icon-clip">${innerHtml}</div>
+          ${gUn > 0 ? `<span class="unread-pill">${gMn > 0 ? `@${gUn}` : gUn}</span>` : ""}
+        `;
         btn.onclick = () => switchToGroupCode(code);
         bar.appendChild(btn);
       });
@@ -4130,7 +4626,7 @@
       addBtn.className = "server-icon";
       addBtn.style.fontSize = "1.1rem";
       addBtn.title = "بحث عن شخص أو مجموعة";
-      addBtn.textContent = "+";
+      addBtn.innerHTML = `<div class="server-icon-clip">+</div>`;
       addBtn.onclick = () => openRoomGateModal("group");
       bar.appendChild(addBtn);
     }
@@ -4142,9 +4638,19 @@
         activeChannelId = channels[0].id;
       }
       channels.forEach(ch => {
+        const isCurrentCh = !activeDmPeerHandle && ch.id === activeChannelId;
+        const chUn = isCurrentCh ? 0 : (unreadByChannel[ch.id] || 0);
+        const chMn = isCurrentCh ? 0 : (mentionByChannel[ch.id] || 0);
+
         const div = document.createElement("div");
-        div.className = "channel-item" + (!activeDmPeerHandle && ch.id === activeChannelId ? " active" : "");
-        div.innerHTML = `<div class="channel-item-left"><span>#</span> <span class="channel-name-span">${escapeHtml(ch.name)}</span></div>`;
+        div.className = "channel-item" + (isCurrentCh ? " active" : "");
+        div.innerHTML = `
+          <div class="channel-item-left"><span>#</span> <span class="channel-name-span">${escapeHtml(ch.name)}</span></div>
+          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+            ${chMn > 0 ? `<span class="mention-pill">@${chMn}</span>` : ""}
+            ${chUn > 0 ? `<span class="unread-pill" style="position:static;">${chUn}</span>` : ""}
+          </div>
+        `;
 
         let pressTimer = null;
         let longPressTriggered = false;
@@ -4169,10 +4675,7 @@
         });
 
         div.onclick = () => {
-          if (longPressTriggered) {
-            longPressTriggered = false;
-            return;
-          }
+          if (longPressTriggered) { longPressTriggered = false; return; }
           switchToGroupChannelView(ch.id);
         };
 
@@ -4199,21 +4702,11 @@
       pruneExpiredOwnStory();
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          method: "PUT", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            accountKey: getCurrentActorId(),
-            handle: uniqueHandle,
-            name: username,
-            avatar: avatarData || "",
-            role,
-            presenceState,
-            activity,
-            bio: bioText || "",
-            storyImg: storyImg || "",
-            storyCaption: storyCaption || "",
-            storyExpiresAt: storyExpiresAt || 0,
-            updatedAt: Date.now()
+            accountKey: getCurrentActorId(), handle: uniqueHandle, name: username, avatar: avatarData || "",
+            role, presenceState, activity, bio: bioText || "", storyImg: storyImg || "",
+            storyCaption: storyCaption || "", storyExpiresAt: storyExpiresAt || 0, updatedAt: Date.now()
           })
         });
       } catch (e) {}
@@ -4226,9 +4719,7 @@
       lastTypingSent = now;
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/typing/${activeChannelId}/${clientId}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: username, updatedAt: now })
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: username, updatedAt: now })
         });
       } catch (e) {}
     }
@@ -4248,94 +4739,117 @@
 
     function renderMembers(force = false) {
       const now = Date.now();
-      const activeList = Object.entries(onlineUsers)
-        .filter(([, u]) => u && u.name && (now - (u.updatedAt || 0) < 90000))
-        .map(([id, u]) => {
-          const isMe = id === clientId;
-          const actorId = isMe ? getCurrentActorId() : (u.accountKey || id);
-          const isGroupAdmin = Boolean(groupMeta.adminKey && groupMeta.adminKey === actorId);
-          const cleanH = isMe ? uniqueHandle : normalizeUniqueHandle(u.handle || "");
-          const regEntry = cleanH && allUsersIndex[cleanH] ? allUsersIndex[cleanH] : {};
-          return {
-            id,
-            handle: cleanH,
-            name: isMe ? (username || u.name) : u.name,
-            avatar: isMe ? avatarData : (u.avatar || regEntry.avatar || ""),
-            role: isGroupAdmin ? "مشرف المجموعة" : (isMe ? role : (u.role || "عضو")),
-            presenceState: isMe ? presenceState : (u.presenceState || "online"),
-            activity: isMe ? activity : (u.activity || "متصل الآن"),
-            bio: isMe ? bioText : (u.bio || ""),
-            storyImg: isMe ? storyImg : (u.storyImg || regEntry.storyImg || ""),
-            storyCaption: isMe ? storyCaption : (u.storyCaption || regEntry.storyCaption || ""),
-            storyExpiresAt: isMe ? storyExpiresAt : Number(u.storyExpiresAt || regEntry.storyExpiresAt || "0")
-          };
-        });
+      const onlineMapByHandle = new Map();
+      const onlineList = [];
 
-      if (username && !activeList.some(u => u.id === clientId)) {
-        activeList.unshift({
-          id: clientId,
-          handle: uniqueHandle,
-          name: username,
-          avatar: avatarData,
-          role: isCurrentUserGroupAdmin() ? "مشرف المجموعة" : role,
-          presenceState,
-          activity,
-          bio: bioText,
-          storyImg,
-          storyCaption,
-          storyExpiresAt
-        });
+      Object.entries(onlineUsers || {}).forEach(([id, u]) => {
+        if (!u || !u.name || (now - (u.updatedAt || 0) > 90000)) return;
+        const isMe = id === clientId;
+        const actorId = isMe ? getCurrentActorId() : (u.accountKey || id);
+        const isGroupAdmin = Boolean(groupMeta.adminKey && groupMeta.adminKey === actorId);
+        const isMutedInGrp = Boolean(groupMeta.mutedUsers && groupMeta.mutedUsers[actorId]);
+        const cleanH = isMe ? uniqueHandle : normalizeUniqueHandle(u.handle || "");
+        const regEntry = cleanH && allUsersIndex[cleanH] ? allUsersIndex[cleanH] : {};
+        const item = {
+          id, handle: cleanH, name: isMe ? (username || u.name) : u.name,
+          avatar: isMe ? avatarData : (u.avatar || regEntry.avatar || ""),
+          role: isGroupAdmin ? "مشرف المجموعة" : (isMutedInGrp ? "مكتوم" : (isMe ? role : (u.role || "عضو"))),
+          presenceState: isMe ? presenceState : (u.presenceState || "online"),
+          activity: isMe ? activity : (u.activity || "متصل الآن"),
+          bio: isMe ? bioText : (u.bio || regEntry.bio || ""),
+          storyImg: isMe ? storyImg : (u.storyImg || regEntry.storyImg || ""),
+          storyCaption: isMe ? storyCaption : (u.storyCaption || regEntry.storyCaption || ""),
+          storyExpiresAt: isMe ? storyExpiresAt : Number(u.storyExpiresAt || regEntry.storyExpiresAt || "0"),
+          isOnline: true
+        };
+        if (cleanH) onlineMapByHandle.set(cleanH, item);
+        onlineList.push(item);
+      });
+
+      if (username && !onlineList.some(u => u.id === clientId)) {
+        const meItem = {
+          id: clientId, handle: uniqueHandle, name: username, avatar: avatarData,
+          role: isCurrentUserGroupAdmin() ? "مشرف المجموعة" : (isCurrentUserMutedInGroup() ? "مكتوم" : role),
+          presenceState, activity, bio: bioText, storyImg, storyCaption, storyExpiresAt, isOnline: true
+        };
+        if (uniqueHandle) onlineMapByHandle.set(uniqueHandle, meItem);
+        onlineList.unshift(meItem);
       }
 
-      const sig = activeList.map(u => {
+      const offlineMapByHandle = new Map();
+      Object.entries(friendsMap || {}).forEach(([h, f]) => {
+        const cleanH = normalizeUniqueHandle(h || f?.handle || "");
+        if (!cleanH || cleanH === uniqueHandle || onlineMapByHandle.has(cleanH)) return;
+        const regEntry = allUsersIndex[cleanH] || {};
+        offlineMapByHandle.set(cleanH, {
+          id: `off_${cleanH}`, handle: cleanH, name: regEntry.name || f?.name || cleanH,
+          avatar: regEntry.avatar || f?.avatar || "", role: regEntry.role || "عضو",
+          presenceState: "offline", activity: "غير متصل", bio: regEntry.bio || "",
+          storyImg: regEntry.storyImg || "", storyCaption: regEntry.storyCaption || "",
+          storyExpiresAt: Number(regEntry.storyExpiresAt || "0"), isOnline: false
+        });
+      });
+
+      const offlineList = Array.from(offlineMapByHandle.values());
+
+      const sig = `on:${onlineList.map(u => {
         const st = getActiveStory(u.storyImg, u.storyExpiresAt, u.storyCaption);
-        return `${u.id}|${u.handle}|${u.name}|${u.avatar ? 1 : 0}|${u.role}|${u.presenceState}|${u.activity}|${u.bio}|${st ? 1 : 0}|${st ? st.caption : ""}`;
-      }).join(";;");
+        return `${u.id}|${u.handle}|${u.name}|${u.avatar ? 1 : 0}|${u.role}|${u.presenceState}|${u.activity}|${st ? 1 : 0}|${st ? st.caption : ""}`;
+      }).join(";")}||off:${offlineList.map(u => {
+        const st = getActiveStory(u.storyImg, u.storyExpiresAt, u.storyCaption);
+        return `${u.handle}|${u.name}|${u.avatar ? 1 : 0}|${st ? 1 : 0}`;
+      }).join(";")}`;
+
       if (!force && sig === lastMembersSignature) return;
       lastMembersSignature = sig;
-
-      const staff = activeList.filter(u => u.role === "مشرف المجموعة" || u.role === "مؤسس" || u.role === "مشرف");
-      const regular = activeList.filter(u => u.role !== "مشرف المجموعة" && u.role !== "مؤسس" && u.role !== "مشرف");
 
       const container = document.getElementById("membersListContainer");
       container.innerHTML = "";
 
-      const appendGroup = (title, list) => {
-        if (!list.length) return;
-        const heading = document.createElement("div");
-        heading.className = "member-group-title";
-        heading.textContent = `${title} — ${list.length}`;
-        container.appendChild(heading);
-
-        list.forEach(u => {
-          const activeStory = getActiveStory(u.storyImg, u.storyExpiresAt, u.storyCaption);
-          const div = document.createElement("div");
-          div.className = "member-item";
-          div.onclick = () => openMemberCardModal(u);
-          div.innerHTML = `
+      const renderMemberRow = u => {
+        const activeStory = getActiveStory(u.storyImg, u.storyExpiresAt, u.storyCaption);
+        const div = document.createElement("div");
+        div.className = "member-item" + (u.isOnline ? "" : " is-offline");
+        div.onclick = () => openMemberCardModal(u);
+        div.innerHTML = `
+          <div class="member-main-left">
             <div class="avatar ${activeStory ? "has-story" : ""}" id="memAvatar_${escapeHtml(u.id)}" style="background:#8c583a;">
               <div class="avatar-inner">${renderAvatarMarkup(u.name, u.avatar)}</div>
               <span class="status-dot ${escapeHtml(u.presenceState)}"></span>
             </div>
             <div class="member-details">
               <strong>${escapeHtml(u.name)} <span class="role-badge">${escapeHtml(u.role)}</span></strong>
-              <small>${escapeHtml(u.handle ? `@${u.handle}` : u.activity)}</small>
+              <small>${escapeHtml(u.isOnline ? (u.handle ? `@${u.handle}` : u.activity) : "غير متصل")}</small>
               ${activeStory ? `<div class="member-story-pill">✨ ستوري • اضغط على الصورة</div>` : ""}
             </div>
-          `;
-          const avEl = div.querySelector(`#memAvatar_${CSS.escape(u.id)}`);
-          if (avEl) {
-            avEl.onclick = ev => {
-              ev.stopPropagation();
-              handleMemberAvatarOrCardClick(u);
-            };
-          }
-          container.appendChild(div);
-        });
+          </div>
+        `;
+        const avEl = div.querySelector(`#memAvatar_${CSS.escape(u.id)}`);
+        if (avEl) {
+          avEl.onclick = ev => { ev.stopPropagation(); handleMemberAvatarOrCardClick(u); };
+        }
+        return div;
       };
 
-      appendGroup("الإدارة والإشراف", staff);
-      appendGroup("الأعضاء المتصلون", regular);
+      const onHeading = document.createElement("div");
+      onHeading.className = "member-group-title";
+      onHeading.textContent = `الأعضاء المتصلون — ${onlineList.length}`;
+      container.appendChild(onHeading);
+      onlineList.forEach(u => container.appendChild(renderMemberRow(u)));
+
+      const offHeading = document.createElement("div");
+      offHeading.className = "member-group-title";
+      offHeading.textContent = `الأعضاء غير المتصلون — ${offlineList.length}`;
+      container.appendChild(offHeading);
+      if (!offlineList.length) {
+        const emptyOff = document.createElement("div");
+        emptyOff.className = "modal-hint";
+        emptyOff.style.padding = "2px 8px";
+        emptyOff.textContent = "لا يوجد أعضاء غير متصلين حالياً.";
+        container.appendChild(emptyOff);
+      } else {
+        offlineList.forEach(u => container.appendChild(renderMemberRow(u)));
+      }
     }
 
     function renderPinnedBar(chId, force = false) {
@@ -4359,16 +4873,14 @@
       if (activeDmPeerHandle) return;
       const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
       if (!msg) return;
-      const payload = { key: msg.key, author: msg.author, text: msg.text || "صورة" };
+      const payload = { key: msg.key, author: msg.author, text: msg.text || "مرفق" };
       pinnedByChannel[activeChannelId] = payload;
       renderPinnedBar(activeChannelId, true);
       renderMessages(true);
       playTone(680, 0.07);
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/pins/${activeChannelId}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
         });
       } catch (e) {}
     }
@@ -4389,7 +4901,7 @@
       const nextText = prompt("تعديل الرسالة:", msg.text || "");
       if (nextText === null) return;
       const trimmed = nextText.trim();
-      if (!trimmed && !msg.imageUrl) return;
+      if (!trimmed && !msg.imageUrl && !msg.audioData) return;
       msg.text = trimmed;
       msg.edited = true;
       renderMessages(true);
@@ -4397,11 +4909,7 @@
         ? `${DB_URL}/dm_messages/${encodeURIComponent(getDmThreadId(uniqueHandle, activeDmPeerHandle))}/${msgKey}.json`
         : `${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}/${msgKey}.json`;
       try {
-        await fetch(endpoint, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: trimmed, edited: true })
-        });
+        await fetch(endpoint, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: trimmed, edited: true }) });
       } catch (e) {}
     }
 
@@ -4445,7 +4953,7 @@
       const msgsSig = `${isDm ? "dm_" + activeDmPeerHandle : ch.id}::${query}::${pinnedKey}::` + msgs.map(m => {
         const rx = JSON.stringify(m.reactions || {});
         const seenCnt = Object.keys(m.seenBy || {}).length;
-        return `${m.key}|${m.author}|${m.avatar ? 1 : 0}|${m.role || ""}|${m.text}|${m.imageUrl ? 1 : 0}|${m.time}|${m.edited ? 1 : 0}|${seenCnt}|${rx}`;
+        return `${m.key}|${m.author}|${m.avatar ? 1 : 0}|${m.role || ""}|${m.text}|${m.imageUrl ? 1 : 0}|${m.audioData ? 1 : 0}|${m.time}|${m.edited ? 1 : 0}|${seenCnt}|${rx}`;
       }).join("||");
 
       if (!force && msgsSig === lastMessagesSignature) return;
@@ -4460,14 +4968,20 @@
 
       msgs.forEach((msg, idx) => {
         const prev = idx > 0 ? msgs[idx - 1] : null;
-        const isGrouped = !query && prev && prev.senderId === msg.senderId && !msg.replyTo && !prev.imageUrl && !msg.imageUrl && Math.abs((msg.createdAt || 0) - (prev.createdAt || 0)) < 120000;
+        const isGrouped = !query && prev && prev.senderId === msg.senderId && !msg.replyTo && !prev.imageUrl && !msg.imageUrl && !prev.audioData && !msg.audioData && Math.abs((msg.createdAt || 0) - (prev.createdAt || 0)) < 120000;
+        const isMentioned = msg.senderId !== clientId && doesMessageMentionMe(msg.text || "");
         const row = document.createElement("div");
-        row.className = "msg-row" + (isGrouped ? " grouped" : "") + (msg.key === pinnedKey ? " pinned-highlight" : "");
+        row.className = "msg-row" + (isGrouped ? " grouped" : "") + (msg.key === pinnedKey ? " pinned-highlight" : "") + (isMentioned ? " mentioned-me" : "");
         const isMine = msg.senderId === clientId;
         const seenCount = Object.keys(msg.seenBy || {}).length;
         const eyeHtml = (isMine && seenCount > 0) ? `<span class="seen-eye-icon" title="تمت المشاهدة">👁</span>` : "";
         const replyHtml = msg.replyTo ? `<div class="reply-quote">↩️ <strong>${escapeHtml(msg.replyTo.author)}:</strong> ${escapeHtml(msg.replyTo.text)}</div>` : "";
-        const imgHtml = msg.imageUrl ? `<img class="msg-image" src="${escapeHtml(msg.imageUrl)}" alt="مرفق" loading="lazy" />` : "";
+        const imgHtml = msg.imageUrl
+          ? `<img class="msg-image" id="img_${escapeHtml(msg.key)}" src="${escapeHtml(msg.imageUrl)}" alt="مرفق" loading="lazy" />`
+          : "";
+        const audioHtml = msg.audioData
+          ? `<audio class="msg-audio-player" controls src="${escapeHtml(msg.audioData)}"></audio>`
+          : "";
         const reactions = msg.reactions || {};
         const reactionsHtml = ["👍", "❤️", "🔥", "😂"].map(emoji => {
           const count = reactions[emoji] || 0;
@@ -4492,8 +5006,9 @@
           <div class="msg-content">
             ${replyHtml}
             ${headerHtml}
-            ${msg.text ? `<div class="msg-text">${escapeHtml(msg.text)}${msg.edited ? `<span class="edited-tag">(معدّلة)</span>` : ""}</div>` : ""}
+            ${msg.text ? `<div class="msg-text">${formatMessageTextWithMentions(msg.text)}${msg.edited ? `<span class="edited-tag">(معدّلة)</span>` : ""}</div>` : ""}
             ${imgHtml}
+            ${audioHtml}
             <div class="msg-actions-bar">
               ${reactionsHtml}
               <button class="action-mini-btn" onclick="startReply('${msg.key}')">رد</button>
@@ -4503,12 +5018,25 @@
             </div>
           </div>
         `;
+
+        if (msg.imageUrl) {
+          const imgNode = row.querySelector(`#img_${CSS.escape(msg.key)}`);
+          if (imgNode) {
+            imgNode.onclick = () => openStoryFullscreenViewer({
+              author: msg.author || "مرفق", handle: msg.senderHandle || "", avatar: msg.avatar || "",
+              img: msg.imageUrl, subLabel: msg.time || "صورة كاملة بدون قص", isPhotoOnly: true
+            });
+          }
+        }
+
         box.appendChild(row);
       });
 
       if (allMsgs.length > lastKnownCount && lastKnownCount > 0) {
         const newest = allMsgs[allMsgs.length - 1];
-        if (newest && newest.senderId !== clientId) playIncomingMessageAlert();
+        if (newest && newest.senderId !== clientId) {
+          playIncomingMessageAlert(doesMessageMentionMe(newest.text || ""));
+        }
         box.scrollTop = box.scrollHeight;
       } else if (force || wasNearBottom) {
         box.scrollTop = box.scrollHeight;
@@ -4527,11 +5055,7 @@
         ? `${DB_URL}/dm_messages/${encodeURIComponent(getDmThreadId(uniqueHandle, activeDmPeerHandle))}/${msgKey}/reactions/${encodeURIComponent(emoji)}.json`
         : `${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}/${msgKey}/reactions/${encodeURIComponent(emoji)}.json`;
       try {
-        await fetch(endpoint, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(nextCount)
-        });
+        await fetch(endpoint, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextCount) });
       } catch (e) {}
     }
 
@@ -4539,7 +5063,7 @@
       const list = activeDmPeerHandle ? dmMessagesList : (messagesByChannel[activeChannelId] || []);
       const msg = list.find(m => m.key === msgKey);
       if (!msg) return;
-      replyingTo = { author: msg.author, text: (msg.text || "صورة").slice(0, 45) };
+      replyingTo = { author: msg.author, text: (msg.text || "مرفق").slice(0, 45) };
       document.getElementById("replyTargetText").textContent = `الرد على ${msg.author}: "${replyingTo.text}"`;
       document.getElementById("replyBanner").classList.add("show");
       document.getElementById("msgInput").focus();
@@ -4557,16 +5081,21 @@
     }
 
     async function pushCurrentChatMessage(obj) {
+      if (!activeDmPeerHandle && isCurrentUserMutedInGroup()) {
+        alert("أنت مكتوم في هذه المجموعة حالياً من قِبل المشرف.");
+        return;
+      }
+
       if (activeDmPeerHandle) {
         const threadId = getDmThreadId(uniqueHandle, activeDmPeerHandle);
         try {
           const res = await fetch(`${DB_URL}/dm_messages/${encodeURIComponent(threadId)}.json`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(obj)
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj)
           });
           const data = await res.json();
           if (data && data.name) {
+            if (!seenMsgKeysByContext[`dm_${activeDmPeerHandle}`]) seenMsgKeysByContext[`dm_${activeDmPeerHandle}`] = new Set();
+            seenMsgKeysByContext[`dm_${activeDmPeerHandle}`].add(data.name);
             dmMessagesList = [...dmMessagesList, { key: data.name, ...obj }];
             renderMessages(true);
           }
@@ -4576,12 +5105,12 @@
 
       try {
         const res = await fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(obj)
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj)
         });
         const data = await res.json();
         if (data && data.name) {
+          if (!seenMsgKeysByContext[activeChannelId]) seenMsgKeysByContext[activeChannelId] = new Set();
+          seenMsgKeysByContext[activeChannelId].add(data.name);
           messagesByChannel[activeChannelId] = [...(messagesByChannel[activeChannelId] || []), { key: data.name, ...obj }];
           renderMessages(true);
         }
@@ -4592,11 +5121,7 @@
       if (activeDmPeerHandle) return false;
       if (text === "/help") {
         await pushCurrentChatMessage({
-          senderId: "system",
-          author: "نظام المجلس",
-          role: "BOT",
-          color: "#8c583a",
-          time: nowTime(),
+          senderId: "system", author: "نظام المجلس", role: "BOT", color: "#8c583a", time: nowTime(),
           text: "الأوامر المتاحة:\n• /mood [نشاطك] — لتحديث حالتك للجميع\n• /clear — لمسح رسائل الخانة الحالية\n• /help — لعرض الأوامر"
         });
         return true;
@@ -4606,8 +5131,10 @@
         delete pinnedByChannel[activeChannelId];
         renderMessages(true);
         try {
-          await fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}.json`, { method: "DELETE" });
-          await fetch(`${DB_URL}/${getRoomBasePath()}/pins/${activeChannelId}.json`, { method: "DELETE" });
+          await Promise.all([
+            fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}.json`, { method: "DELETE" }),
+            fetch(`${DB_URL}/${getRoomBasePath()}/pins/${activeChannelId}.json`, { method: "DELETE" })
+          ]);
         } catch (e) {}
         return true;
       }
@@ -4620,12 +5147,7 @@
           await saveAccountToCloud();
           await publishPresence();
           await pushCurrentChatMessage({
-            senderId: clientId,
-            author: username,
-            avatar: avatarData || "",
-            role,
-            color: "#1f8a4c",
-            time: nowTime(),
+            senderId: clientId, author: username, avatar: avatarData || "", role, color: "#1f8a4c", time: nowTime(),
             text: `حدث حالته إلى: "${moodText}"`
           });
         }
@@ -4637,6 +5159,7 @@
     async function sendMessage(e) {
       e.preventDefault();
       if (!username || !uniqueHandle) { openLoginModal(); return; }
+      document.getElementById("mentionPickerPopup").classList.remove("show");
       const input = document.getElementById("msgInput");
       const text = input.value.trim();
       if (!text) return;
@@ -4644,18 +5167,9 @@
       playTone(540, 0.06);
       if (await handleCommand(text)) return;
       const msgObj = {
-        senderId: clientId,
-        senderHandle: uniqueHandle,
-        author: username,
-        avatar: avatarData || "",
-        role,
-        color: "#8c583a",
-        time: nowTime(),
-        createdAt: Date.now(),
-        text,
-        replyTo: replyingTo,
-        reactions: {},
-        seenBy: {}
+        senderId: clientId, senderHandle: uniqueHandle, author: username, avatar: avatarData || "",
+        role, color: "#8c583a", time: nowTime(), createdAt: Date.now(), text,
+        replyTo: replyingTo, reactions: {}, seenBy: {}
       };
       cancelReply();
       await pushCurrentChatMessage(msgObj);
@@ -4697,7 +5211,17 @@
           renderFriendsSidebar();
         }
 
-        groupMeta = metaRaw || { name: "", bgImage: "", adminKey: "", adminName: "" };
+        groupMeta = metaRaw || { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {} };
+
+        /* تحقق إذا تم طرد المستخدم الحالي من المجموعة */
+        const actor = getCurrentActorId();
+        const kickedNow = Boolean(groupMeta.kickedUsers && (groupMeta.kickedUsers[actor] || (uniqueHandle && groupMeta.kickedUsers[`usr_${uniqueHandle}`])));
+        if (kickedNow && joinedGroups.includes(activeGroupCode)) {
+          await leaveCurrentGroupCleanly();
+          alert("تم استبعادك من المجموعة من قِبل المشرف.");
+          return;
+        }
+
         if (Array.isArray(chRaw) && chRaw.length) {
           channels = chRaw;
           renderChannels();
@@ -4708,6 +5232,7 @@
 
         const list = msgsRaw ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val })) : [];
         list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        trackIncomingNotifications(activeChannelId, list, !activeDmPeerHandle, `#${activeChannelId}`, true, activeGroupCode);
         messagesByChannel[activeChannelId] = list;
         if (!activeDmPeerHandle) {
           markVisibleMessagesSeen(list, `${DB_URL}/${base}/messages/${activeChannelId}`);
