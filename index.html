@@ -691,6 +691,58 @@
       position: relative;
     }
 
+    .incoming-call-banner {
+      display: none;
+      background: var(--bg-card);
+      border-bottom: 2px solid var(--brand);
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .incoming-call-banner.show {
+      display: flex;
+    }
+
+    .incoming-call-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .incoming-call-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .call-accept-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .call-reject-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .mention-alert-banner {
       display: none;
       background: rgba(217, 119, 6, 0.14);
@@ -2339,6 +2391,20 @@
   </aside>
 
   <main class="chat-area">
+    <div class="incoming-call-banner" id="incomingCallBanner">
+      <div class="incoming-call-info">
+        <div class="mini-avatar" id="incomingCallAvatar">📞</div>
+        <div style="min-width:0;">
+          <div style="font-weight:800; font-size:0.86rem;" id="incomingCallTitle">مكالمة صوتية واردة</div>
+          <div style="font-size:0.73rem; color:var(--text-muted);" id="incomingCallSub">يحاول الاتصال بك الآن...</div>
+        </div>
+      </div>
+      <div class="incoming-call-actions">
+        <button type="button" class="call-accept-btn" onclick="acceptIncomingCall()">📞 رد</button>
+        <button type="button" class="call-reject-btn" onclick="rejectIncomingCall()">✕ رفض</button>
+      </div>
+    </div>
+
     <div class="mention-alert-banner" id="mentionAlertBanner">
       <span id="mentionAlertText">🔔 أحدهم قام بعمل منشن لك @</span>
       <button type="button" class="tiny-action-btn" onclick="dismissMentionAlert()">إخفاء</button>
@@ -2563,6 +2629,11 @@
     let peerCallStartedAt = {};
     let processedSignalKeys = new Set();
 
+    let currentIncomingCall = null;
+    const RING_TTL_MS = 35000;
+    const CALL_RESPONSE_TTL_MS = 20000;
+    const seenCallResponseIds = new Set();
+
     const rtcConfig = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
@@ -2619,6 +2690,182 @@
       btn.title = inCallWithPeer ? "إنهاء المكالمة الخاصة" : `اتصال صوتي مع @${activeDmPeerHandle}`;
     }
 
+    async function sendIncomingCallAlert(targetHandle) {
+      const cleanTarget = normalizeUniqueHandle(targetHandle);
+      if (!cleanTarget || !uniqueHandle || cleanTarget === uniqueHandle) return;
+      const dmRoomId = getDmVoiceRoomId(cleanTarget);
+      const now = Date.now();
+      try {
+        await fetch(`${DB_URL}/call_responses/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(cleanTarget)}.json`, {
+          method: "DELETE"
+        }).catch(() => {});
+
+        await fetch(`${DB_URL}/incoming_calls/${encodeURIComponent(cleanTarget)}/${encodeURIComponent(uniqueHandle)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fromHandle: uniqueHandle,
+            fromName: username || uniqueHandle,
+            fromAvatar: avatarData || "",
+            roomId: dmRoomId,
+            status: "ringing",
+            createdAt: now
+          })
+        });
+      } catch (e) {}
+    }
+
+    function renderIncomingCallBanner() {
+      const banner = document.getElementById("incomingCallBanner");
+      if (!banner) return;
+      if (!currentIncomingCall || !currentIncomingCall.fromHandle) {
+        banner.classList.remove("show");
+        return;
+      }
+      const callerName = currentIncomingCall.fromName || `@${currentIncomingCall.fromHandle}`;
+      const callerHandle = currentIncomingCall.fromHandle;
+      document.getElementById("incomingCallAvatar").innerHTML = renderAvatarMarkup(callerName, currentIncomingCall.fromAvatar || "");
+      document.getElementById("incomingCallTitle").textContent = `${callerName} (@${callerHandle})`;
+      document.getElementById("incomingCallSub").textContent = "يحاول الاتصال بك صوتياً — اختر رد أو رفض";
+      banner.classList.add("show");
+    }
+
+    async function syncIncomingCallsForMe() {
+      if (!uniqueHandle) return;
+      try {
+        const res = await fetch(`${DB_URL}/incoming_calls/${encodeURIComponent(uniqueHandle)}.json`);
+        const raw = await res.json();
+        const now = Date.now();
+        let found = null;
+
+        if (raw && typeof raw === "object") {
+          for (const [callerKey, callObj] of Object.entries(raw)) {
+            if (!callObj) continue;
+            const age = now - Number(callObj.createdAt || 0);
+            if (age > RING_TTL_MS || callObj.status !== "ringing") {
+              fetch(`${DB_URL}/incoming_calls/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(callerKey)}.json`, { method: "DELETE" }).catch(() => {});
+              continue;
+            }
+            const cleanCaller = normalizeUniqueHandle(callObj.fromHandle || callerKey);
+            const expectedRoom = getDmVoiceRoomId(cleanCaller);
+            if (activeVoiceRoomId && activeVoiceRoomId === expectedRoom) {
+              fetch(`${DB_URL}/incoming_calls/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(callerKey)}.json`, { method: "DELETE" }).catch(() => {});
+              continue;
+            }
+            found = { ...callObj, fromHandle: cleanCaller, roomId: expectedRoom };
+            break;
+          }
+        }
+
+        const prevKey = currentIncomingCall ? `${currentIncomingCall.fromHandle}_${currentIncomingCall.createdAt}` : "";
+        const nextKey = found ? `${found.fromHandle}_${found.createdAt}` : "";
+        currentIncomingCall = found;
+        renderIncomingCallBanner();
+
+        if (found && nextKey !== prevKey) {
+          playIncomingMessageAlert(true);
+        }
+      } catch (e) {}
+
+      await syncCallResponsesForMe();
+    }
+
+    async function syncCallResponsesForMe() {
+      if (!uniqueHandle) return;
+      try {
+        const res = await fetch(`${DB_URL}/call_responses/${encodeURIComponent(uniqueHandle)}.json`);
+        const raw = await res.json();
+        if (!raw || typeof raw !== "object") return;
+        const now = Date.now();
+
+        for (const [responderKey, respObj] of Object.entries(raw)) {
+          if (!respObj) continue;
+          const age = now - Number(respObj.createdAt || 0);
+          if (age > CALL_RESPONSE_TTL_MS) {
+            fetch(`${DB_URL}/call_responses/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(responderKey)}.json`, { method: "DELETE" }).catch(() => {});
+            continue;
+          }
+
+          const cleanResponder = normalizeUniqueHandle(respObj.byHandle || responderKey);
+          const eventId = `${cleanResponder}_${respObj.status}_${respObj.createdAt}`;
+
+          if (!seenCallResponseIds.has(eventId)) {
+            seenCallResponseIds.add(eventId);
+            const responderLabel = respObj.byName ? `${respObj.byName} (@${cleanResponder})` : `@${cleanResponder}`;
+
+            if (respObj.status === "rejected") {
+              const expectedRoom = getDmVoiceRoomId(cleanResponder);
+              if (activeVoiceRoomId === expectedRoom) {
+                const participantsInRoom = Object.values(voiceRoomsData[expectedRoom] || {}).filter(
+                  p => p && p.name && p.name !== username
+                );
+                if (participantsInRoom.length <= 1) {
+                  await leaveVoiceRoom(true);
+                  updateDmCallHeaderButton();
+                }
+              }
+              playIncomingMessageAlert(false);
+              alert(`رفض ${responderLabel} المكالمة الصوتية`);
+            }
+          }
+
+          fetch(`${DB_URL}/call_responses/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(responderKey)}.json`, { method: "DELETE" }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    async function acceptIncomingCall() {
+      if (!currentIncomingCall || !currentIncomingCall.fromHandle) return;
+      const callData = { ...currentIncomingCall };
+      currentIncomingCall = null;
+      renderIncomingCallBanner();
+
+      try {
+        await fetch(`${DB_URL}/incoming_calls/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(callData.fromHandle)}.json`, {
+          method: "DELETE"
+        });
+        await fetch(`${DB_URL}/call_responses/${encodeURIComponent(callData.fromHandle)}/${encodeURIComponent(uniqueHandle)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            byHandle: uniqueHandle,
+            byName: username || uniqueHandle,
+            status: "accepted",
+            createdAt: Date.now()
+          })
+        });
+      } catch (e) {}
+
+      if (friendsMap && friendsMap[callData.fromHandle]) {
+        await openDirectMessageWithFriend(callData.fromHandle, callData.fromName || callData.fromHandle);
+      }
+      await joinVoiceRoom(callData.roomId || getDmVoiceRoomId(callData.fromHandle), `مكالمة خاصة • ${callData.fromName || `@${callData.fromHandle}`}`);
+      updateDmCallHeaderButton();
+    }
+
+    async function rejectIncomingCall() {
+      if (!currentIncomingCall || !currentIncomingCall.fromHandle) return;
+      const callerHandle = currentIncomingCall.fromHandle;
+      currentIncomingCall = null;
+      renderIncomingCallBanner();
+
+      try {
+        await fetch(`${DB_URL}/incoming_calls/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(callerHandle)}.json`, {
+          method: "DELETE"
+        });
+        await fetch(`${DB_URL}/call_responses/${encodeURIComponent(callerHandle)}/${encodeURIComponent(uniqueHandle)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            byHandle: uniqueHandle,
+            byName: username || uniqueHandle,
+            status: "rejected",
+            createdAt: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
     async function startOrToggleDmVoiceCall() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
       if (!activeDmPeerHandle) return;
@@ -2635,6 +2882,7 @@
       const peerLabel = peerObj.name || `@${activeDmPeerHandle}`;
       await joinVoiceRoom(dmRoomId, `مكالمة خاصة • ${peerLabel}`);
       updateDmCallHeaderButton();
+      await sendIncomingCallAlert(activeDmPeerHandle);
     }
 
     async function saveVoiceChannelsToFirebase() {
@@ -5667,6 +5915,8 @@
           lastBackgroundGroupsSyncAt = now;
           syncBackgroundOtherGroups();
         }
+
+        await syncIncomingCallsForMe();
 
         const statusEl = document.getElementById("liveStatus");
         if (statusEl.textContent !== "● مباشر") {
