@@ -6445,15 +6445,7 @@
     setInterval(() => {
       syncAllFromFirebase(false);
     }, 1800);
-    if (typeof firebase !== "undefined" && firebase.auth) {
-  firebase.auth().onAuthStateChanged((user) => {
-    if (!user) {
-      firebase.auth().signInAnonymously().catch((error) => {
-        console.error("تعذر إتمام الدخول المجهول:", error);
-      });
-    }
-  });
-
+    
   </script>
 </body>
 </html>
