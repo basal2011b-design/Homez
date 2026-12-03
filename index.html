@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مجلس - منصة دردشة حية</title>
+  <title>مجلس - منصة دردشة حية (V1 مستقرة)</title>
   <style>
     :root {
       --bg-servers: #ebe2d5;
@@ -765,6 +765,12 @@
       color: var(--green);
       border: 1px solid rgba(31, 138, 76, 0.22);
       flex-shrink: 0;
+    }
+
+    .live-pill.offline-state {
+      background: rgba(200, 134, 20, 0.14);
+      color: var(--yellow);
+      border-color: rgba(200, 134, 20, 0.28);
     }
 
     .channel-meta-head {
@@ -1986,7 +1992,7 @@
     <form class="modal-card" onsubmit="submitLoginAccount(event)">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <h3>تسجيل الدخول وحجز اليوزر</h3>
-        <span class="server-sub-pill">يوزر فريد</span>
+        <span class="server-sub-pill">نسخة مستقرة</span>
       </div>
       <p class="modal-hint">لكل شخص يوزر خاص فيه ولا يتكرر مع شخص ثاني. إذا كان لك حساب اكتب يوزرك ورمزك، وإذا جديد احجز يوزرك الآن.</p>
       <div class="modal-error" id="loginErrorBox"></div>
@@ -2383,6 +2389,7 @@
   <script>
     const DB_URL = "https://homez-6443a-default-rtdb.firebaseio.com";
     const STORY_TTL_MS = 24 * 60 * 60 * 1000;
+    const MAX_AUDIO_NOTE_BYTES = 950000;
     const clientId = localStorage.getItem("majlis_client_id") || ("u_" + Math.random().toString(36).slice(2, 10));
     localStorage.setItem("majlis_client_id", clientId);
 
@@ -2436,7 +2443,6 @@
     let joinRequestsData = {};
     let activeStoryViewerData = null;
 
-    /* عدادات غير المقروءة والمنشن */
     let unreadByChannel = {};
     let mentionByChannel = {};
     let unreadByDm = {};
@@ -2445,15 +2451,15 @@
     let mentionByGroup = {};
     let seenMsgKeysByContext = {};
 
-    /* مؤشرات المزامنة الذكية */
     let lastPulseGroupMsgAt = 0;
     let lastSlowIndexSyncAt = 0;
     let lastBackgroundGroupsSyncAt = 0;
+    let isSyncInFlight = false;
 
-    /* تسجيل مقطع صوتي قصير */
     let mediaRecorder = null;
     let recordedAudioChunks = [];
     let isRecordingVoiceNote = false;
+    let voiceNoteMaxTimer = null;
 
     let username = localStorage.getItem("majlis_username") || "";
     let avatarData = localStorage.getItem("majlis_avatar") || "";
@@ -2657,7 +2663,16 @@
       }
     }
 
-    /* تسجيل وإرسال مقطع صوتي قصير */
+    function stopVoiceNoteTimersAndStream(stream) {
+      if (voiceNoteMaxTimer) {
+        clearTimeout(voiceNoteMaxTimer);
+        voiceNoteMaxTimer = null;
+      }
+      if (stream) {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      }
+    }
+
     async function toggleVoiceNoteRecording() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
       const btn = document.getElementById("voiceNoteBtn");
@@ -2675,9 +2690,13 @@
             if (ev.data && ev.data.size > 0) recordedAudioChunks.push(ev.data);
           };
           mediaRecorder.onstop = () => {
-            stream.getTracks().forEach(t => t.stop());
+            stopVoiceNoteTimersAndStream(stream);
             const blob = new Blob(recordedAudioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
             if (blob.size < 400) return;
+            if (blob.size > MAX_AUDIO_NOTE_BYTES) {
+              alert("المقطع الصوتي طويل جداً، خلّه أقصر من 25 ثانية.");
+              return;
+            }
             const reader = new FileReader();
             reader.onload = async () => {
               await pushCurrentChatMessage({
@@ -2703,6 +2722,14 @@
           isRecordingVoiceNote = true;
           btn.classList.add("recording");
           btn.textContent = "⏹️";
+          voiceNoteMaxTimer = setTimeout(() => {
+            if (isRecordingVoiceNote && mediaRecorder && mediaRecorder.state === "recording") {
+              isRecordingVoiceNote = false;
+              btn.classList.remove("recording");
+              btn.textContent = "🎙️";
+              mediaRecorder.stop();
+            }
+          }, 25000);
         } catch (err) {
           alert("تعذر تشغيل المايكروفون لتسجيل المقطع الصوتي.");
         }
@@ -2710,13 +2737,16 @@
         isRecordingVoiceNote = false;
         btn.classList.remove("recording");
         btn.textContent = "🎙️";
+        if (voiceNoteMaxTimer) {
+          clearTimeout(voiceNoteMaxTimer);
+          voiceNoteMaxTimer = null;
+        }
         if (mediaRecorder && mediaRecorder.state !== "inactive") {
           mediaRecorder.stop();
         }
       }
     }
 
-    /* قائمة منشن سريعة */
     function onChatInputChange() {
       notifyTyping();
       const val = document.getElementById("msgInput").value;
@@ -2797,6 +2827,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
+        img.onerror = () => alert("تعذر قراءة الصورة المختارة، جرّب صورة أخرى.");
         img.onload = () => {
           let w = img.width;
           let h = img.height;
@@ -2814,7 +2845,11 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL("image/jpeg", quality));
+          let out = canvas.toDataURL("image/jpeg", quality);
+          if (out.length > 750000) {
+            out = canvas.toDataURL("image/jpeg", 0.55);
+          }
+          callback(out);
         };
         img.src = reader.result;
       };
@@ -2926,7 +2961,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const cap = prompt("تعليق قصير على الستوري (اختياري):", "") || "";
-      compressGalleryFile(file, 1280, 0.82, async dataUrl => {
+      compressGalleryFile(file, 1080, 0.78, async dataUrl => {
         storyImg = dataUrl;
         storyCaption = cap.trim().slice(0, 100);
         storyExpiresAt = Date.now() + STORY_TTL_MS;
@@ -2949,7 +2984,7 @@
     async function handleChatGalleryPick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      compressGalleryFile(file, 1280, 0.82, async dataUrl => {
+      compressGalleryFile(file, 1080, 0.78, async dataUrl => {
         await pushCurrentChatMessage({
           senderId: clientId,
           senderHandle: uniqueHandle,
@@ -2977,7 +3012,7 @@
     function handleGroupBgGalleryPick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      compressGalleryFile(file, 800, 0.75, dataUrl => {
+      compressGalleryFile(file, 720, 0.72, dataUrl => {
         draftGroupBgData = dataUrl;
         document.getElementById("groupBgPreviewBox").innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="غلاف" />`;
       });
@@ -5362,11 +5397,12 @@
     }
 
     async function syncAllFromFirebase(forceFull = false) {
+      if (isSyncInFlight && !forceFull) return;
+      isSyncInFlight = true;
       try {
         const now = Date.now();
         const base = getRoomBasePath();
 
-        /* نبضة خفيفة لمراقبة التحديثات الحية والصوت والكتابة وفهرس الستوري */
         const [presRaw, typRaw, voiceRaw, pulseMsgAt, usrIdxQuick] = await Promise.all([
           fetch(`${DB_URL}/${base}/presence.json`).then(r => r.json()).catch(() => null),
           fetch(`${DB_URL}/${base}/typing/${activeChannelId}.json`).then(r => r.json()).catch(() => null),
@@ -5391,7 +5427,6 @@
           renderMessages(false);
         }
 
-        /* مزامنة الفهارس والمجموعات والأصدقاء كل 6 ثوانٍ */
         if (forceFull || (now - lastSlowIndexSyncAt > 6000)) {
           lastSlowIndexSyncAt = now;
           const [idxRaw, frRaw, frReqRaw, accGroupsRaw] = await Promise.all([
@@ -5418,14 +5453,16 @@
           }
         }
 
-        /* فحص القروبات الأخرى في الخلفية كل 12 ثانية لتحديث العدادات والمنشن */
         if (forceFull || (now - lastBackgroundGroupsSyncAt > 12000)) {
           lastBackgroundGroupsSyncAt = now;
           syncBackgroundOtherGroups();
         }
 
         const statusEl = document.getElementById("liveStatus");
-        if (statusEl.textContent !== "● مباشر") statusEl.textContent = "● مباشر";
+        if (statusEl.textContent !== "● مباشر") {
+          statusEl.textContent = "● مباشر";
+          statusEl.classList.remove("offline-state");
+        }
 
         renderMembers(false);
         renderTypingIndicator();
@@ -5434,7 +5471,12 @@
         syncVoiceMesh();
       } catch (e) {
         const statusEl = document.getElementById("liveStatus");
-        if (statusEl.textContent !== "○ اتصال...") statusEl.textContent = "○ اتصال...";
+        if (statusEl.textContent !== "○ اتصال...") {
+          statusEl.textContent = "○ اتصال...";
+          statusEl.classList.add("offline-state");
+        }
+      } finally {
+        isSyncInFlight = false;
       }
     }
 
