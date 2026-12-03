@@ -1181,6 +1181,18 @@
       line-height: 1.5;
     }
 
+    .empty-groups-cta-btn {
+      margin-top: 10px;
+      background: var(--brand);
+      color: #fffdf9;
+      border: none;
+      border-radius: 11px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .msg-row {
       display: flex;
       gap: 11px;
@@ -2168,7 +2180,7 @@
         <h3>تسجيل الدخول وحجز اليوزر</h3>
         <span class="server-sub-pill">نسخة مستقرة</span>
       </div>
-      <p class="modal-hint">لكل شخص يوزر خاص فيه ولا يتكرر مع شخص ثاني. إذا كان لك حساب اكتب يوزرك ورمزك، وإذا جديد احجز يوزرك الآن.</p>
+      <p class="modal-hint">لكل شخص يوزر خاص فيه ولا يتكرر مع شخص ثاني. الحساب الجديد يبدأ بدون أي مجموعة حتى تضيف أو تنشئ مجموعتك بنفسك.</p>
       <div class="modal-error" id="loginErrorBox"></div>
       <label>
         يوزر الحساب (فريد وغير مكرر)
@@ -2227,7 +2239,7 @@
       <h3>البحث عن شخص أو مجموعة</h3>
       <div class="search-mode-tabs">
         <button type="button" class="search-mode-tab active" id="tabSearchPerson" onclick="setSearchMode('person')">👤 بحث عن شخص</button>
-        <button type="button" class="search-mode-tab" id="tabSearchGroup" onclick="setSearchMode('group')">👥 بحث عن مجموعة</button>
+        <button type="button" class="search-mode-tab" id="tabSearchGroup" onclick="setSearchMode('group')">👥 بحث / إنشاء مجموعة</button>
       </div>
       <div class="modal-error" id="roomErrorBox"></div>
       <div class="snap-search-box">
@@ -2382,15 +2394,15 @@
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
           <span id="sidebarAppTitle">مجلس الأصدقاء</span>
-          <button type="button" class="server-sub-pill" style="cursor:pointer;" onclick="openGroupSettingsModal()">⚙️ إدارة</button>
+          <button type="button" class="server-sub-pill" id="sidebarManageGroupBtn" style="cursor:pointer;" onclick="openGroupSettingsModal()">⚙️ إدارة</button>
         </div>
 
         <div class="room-code-banner" id="roomCodeBanner">
           <div class="room-code-meta">
-            <strong id="sidebarRoomCode">MAJ01</strong>
-            <span id="sidebarRoomSub">مجموعاتك المحفوظة</span>
+            <strong id="sidebarRoomCode">بدون مجموعة</strong>
+            <span id="sidebarRoomSub">أضف أو أنشئ مجموعة بنفسك</span>
           </div>
-          <button type="button" class="switch-room-btn" onclick="openRoomGateModal()">🔍 بحث</button>
+          <button type="button" class="switch-room-btn" onclick="openRoomGateModal('group')">🔍 مجموعة</button>
         </div>
 
         <div class="groups-switcher-strip" id="groupsSwitcherStrip"></div>
@@ -2409,17 +2421,19 @@
           </div>
           <div id="dmFriendsList"></div>
 
-          <div class="category-title" style="margin-top:10px;">
-            <span>الخانات النصية (علّق للتخصيص)</span>
-            <button type="button" class="tiny-action-btn" onclick="addNewChannel()">+ خانة</button>
-          </div>
-          <div id="channelsList"></div>
+          <div id="groupChannelsSection">
+            <div class="category-title" style="margin-top:10px;">
+              <span>الخانات النصية (علّق للتخصيص)</span>
+              <button type="button" class="tiny-action-btn" onclick="addNewChannel()">+ خانة</button>
+            </div>
+            <div id="channelsList"></div>
 
-          <div class="category-title" style="margin-top:12px;">
-            <span>القنوات الصوتية</span>
-            <button type="button" class="tiny-action-btn" onclick="addNewVoiceChannel()">+ قناة</button>
+            <div class="category-title" style="margin-top:12px;">
+              <span>القنوات الصوتية</span>
+              <button type="button" class="tiny-action-btn" onclick="addNewVoiceChannel()">+ قناة</button>
+            </div>
+            <div id="voiceChannelsList"></div>
           </div>
-          <div id="voiceChannelsList"></div>
         </div>
       </div>
 
@@ -2482,27 +2496,27 @@
         <button class="menu-btn" onclick="toggleSidebar()" title="القنوات">☰</button>
         <div class="channel-meta-head">
           <div class="channel-title">
-            <span class="hash" id="activeChatPrefix">#</span>
-            <span class="channel-title-text" id="activeChannelName">عام</span>
+            <span class="hash" id="activeChatPrefix">💬</span>
+            <span class="channel-title-text" id="activeChannelName">المجلس</span>
             <span class="live-pill" id="liveStatus">● مباشر</span>
           </div>
-          <div class="channel-topic" id="activeChannelTopic">دردشة حية بين الأعضاء — جرب /mood أو /help</div>
+          <div class="channel-topic" id="activeChannelTopic">بدون مجموعة مضافة — يمكنك البحث عن شخص أو مجموعة</div>
         </div>
       </div>
       <div class="header-actions">
         <button type="button" class="top-action-btn" id="dmCallBtn" style="display:none;" onclick="startOrToggleDmVoiceCall()" title="اتصال صوتي خاص">📞</button>
-        <button class="top-action-btn desktop-only-action" onclick="openRoomGateModal()" title="بحث عن شخص أو مجموعة">🔍</button>
-        <button class="top-action-btn desktop-only-action" onclick="openFriendRequestsModal()" title="طلبات الإضافة">
+        <button type="button" class="top-action-btn desktop-only-action" onclick="openRoomGateModal()" title="بحث عن شخص أو مجموعة">🔍</button>
+        <button type="button" class="top-action-btn desktop-only-action" onclick="openFriendRequestsModal()" title="طلبات الإضافة">
           🤝
           <span class="req-badge-dot" id="friendReqTopBadge">0</span>
         </button>
-        <button class="top-action-btn desktop-only-action" onclick="openGroupSettingsModal()" title="إعدادات المجموعة">
+        <button type="button" class="top-action-btn desktop-only-action" id="headerGroupSettingsBtn" onclick="openGroupSettingsModal()" title="إعدادات المجموعة">
           ⚙️
           <span class="req-badge-dot" id="reqBadgeDot">0</span>
         </button>
-        <button class="top-action-btn desktop-only-action" onclick="openProfileModal()" title="الملف الشخصي">👤</button>
-        <button class="top-action-btn" id="searchToggleBtn" onclick="toggleSearchBar()" title="بحث في الرسائل">💬</button>
-        <button class="top-action-btn desktop-only-action" onclick="openThemeModal()" title="الثيمات">🎨</button>
+        <button type="button" class="top-action-btn desktop-only-action" onclick="openProfileModal()" title="الملف الشخصي">👤</button>
+        <button type="button" class="top-action-btn" id="searchToggleBtn" onclick="toggleSearchBar()" title="بحث في الرسائل">💬</button>
+        <button type="button" class="top-action-btn desktop-only-action" onclick="openThemeModal()" title="الثيمات">🎨</button>
         <button class="members-btn" onclick="toggleMembers()" title="الأعضاء">👥</button>
       </div>
     </header>
@@ -2610,11 +2624,11 @@
     }
 
     let joinedGroups = normalizeGroupsArray(JSON.parse(localStorage.getItem("majlis_joined_groups") || "[]"));
-    if (!joinedGroups.length) joinedGroups = ["MAJ01"];
-
-    let activeGroupCode = normalizeGroupCode(localStorage.getItem("majlis_active_group") || joinedGroups[0] || "MAJ01");
-    if (!activeGroupCode) activeGroupCode = "MAJ01";
-    if (!joinedGroups.includes(activeGroupCode)) joinedGroups.unshift(activeGroupCode);
+    let activeGroupCode = normalizeGroupCode(localStorage.getItem("majlis_active_group") || "");
+    if (activeGroupCode && !joinedGroups.includes(activeGroupCode)) {
+      activeGroupCode = joinedGroups[0] || "";
+    }
+    if (!joinedGroups.length) activeGroupCode = "";
     localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
     localStorage.setItem("majlis_active_group", activeGroupCode);
 
@@ -2718,6 +2732,10 @@
       ],
       iceCandidatePoolSize: 8
     };
+
+    function hasActiveGroup() {
+      return Boolean(activeGroupCode && joinedGroups.includes(activeGroupCode));
+    }
 
     function requestBrowserNotificationPermission() {
       if ("Notification" in window && Notification.permission === "default") {
@@ -2993,6 +3011,7 @@
     }
 
     async function saveVoiceChannelsToFirebase() {
+      if (!hasActiveGroup()) return;
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/voice_channels.json`, {
           method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(voiceChannels)
@@ -3002,6 +3021,7 @@
 
     async function addNewVoiceChannel() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
+      if (!hasActiveGroup()) { openRoomGateModal("group"); return; }
       const vName = prompt("اسم القناة الصوتية الجديدة:");
       if (!vName || !vName.trim()) return;
       const cleanName = vName.trim().slice(0, 24);
@@ -3047,9 +3067,14 @@
 
     function persistJoinedGroupsLocal() {
       joinedGroups = normalizeGroupsArray(joinedGroups);
-      if (!joinedGroups.length) joinedGroups = ["MAJ01"];
-      activeGroupCode = normalizeGroupCode(activeGroupCode) || joinedGroups[0];
-      if (!joinedGroups.includes(activeGroupCode)) joinedGroups.unshift(activeGroupCode);
+      if (!joinedGroups.length) {
+        activeGroupCode = "";
+      } else {
+        activeGroupCode = normalizeGroupCode(activeGroupCode);
+        if (!activeGroupCode || !joinedGroups.includes(activeGroupCode)) {
+          activeGroupCode = joinedGroups[0];
+        }
+      }
       localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
       localStorage.setItem("majlis_active_group", activeGroupCode);
     }
@@ -3067,7 +3092,7 @@
           fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}/activeGroupCode.json`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(activeGroupCode)
+            body: JSON.stringify(activeGroupCode || "")
           })
         ]);
       } catch (e) {}
@@ -3198,6 +3223,7 @@
 
     async function toggleVoiceNoteRecording() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
+      if (!activeDmPeerHandle && !hasActiveGroup()) { openRoomGateModal("group"); return; }
       const btn = document.getElementById("voiceNoteBtn");
 
       if (!isRecordingVoiceNote) {
@@ -3735,6 +3761,7 @@
 
     function triggerChatGallery() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
+      if (!activeDmPeerHandle && !hasActiveGroup()) { openRoomGateModal("group"); return; }
       document.getElementById("chatGalleryInput").value = "";
       document.getElementById("chatGalleryInput").click();
     }
@@ -3950,7 +3977,7 @@
 
       const q = normalizeGroupCode(rawInput);
       if (!q) {
-        container.innerHTML = `<div class="modal-hint">اكتب يوزر المجموعة للبحث وإرسال طلب دخول للمشرف.</div>`;
+        container.innerHTML = `<div class="modal-hint">اكتب يوزر المجموعة للبحث وإرسال طلب دخول، أو اكتب اسم/رمز جديد لإنشاء مجموعتك الخاصة.</div>`;
         return;
       }
 
@@ -4220,6 +4247,7 @@
     }
 
     async function switchToGroupChannelView(chId) {
+      if (!hasActiveGroup()) { openRoomGateModal("group"); return; }
       activeDmPeerHandle = null;
       activeChannelId = chId;
       delete unreadByChannel[chId];
@@ -4342,15 +4370,17 @@
     }
 
     async function leaveCurrentGroupCleanly() {
+      const prevBase = hasActiveGroup() ? getRoomBasePath() : "";
       if (activeVoiceRoomId) await leaveVoiceRoom(true);
-      try {
-        await fetch(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, { method: "DELETE" });
-      } catch (e) {}
+      if (prevBase) {
+        try {
+          await fetch(`${DB_URL}/${prevBase}/presence/${clientId}.json`, { method: "DELETE" });
+        } catch (e) {}
+      }
 
       const leavingCode = activeGroupCode;
       joinedGroups = joinedGroups.filter(c => c !== leavingCode);
-      if (!joinedGroups.length) joinedGroups = ["MAJ01"];
-      activeGroupCode = joinedGroups[0];
+      activeGroupCode = joinedGroups[0] || "";
       activeDmPeerHandle = null;
       persistJoinedGroupsLocal();
 
@@ -4358,6 +4388,10 @@
       messagesByChannel = {};
       pinnedByChannel = {};
       onlineUsers = {};
+      typingUsers = {};
+      voiceRoomsData = {};
+      joinRequestsData = {};
+      groupMeta = { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {}, lastMsgAt: 0 };
       lastKnownCount = 0;
       lastMessagesSignature = "";
       lastMembersSignature = "";
@@ -4369,12 +4403,13 @@
       renderFriendsSidebar();
       renderMessages(true);
       renderMembers(true);
+      renderVoiceRoomsList(true);
       await Promise.all([syncUserGroupsToCloud(), publishPresence()]);
       await syncAllFromFirebase(true);
     }
 
     async function deleteCurrentGroupCompletely() {
-      if (!isCurrentUserGroupAdmin()) return;
+      if (!isCurrentUserGroupAdmin() || !hasActiveGroup()) return;
       if (!confirm(`هل أنت متأكد من حذف مجموعة (${activeGroupCode}) وجميع رسائلها بالكامل؟`)) return;
       const codeToDelete = activeGroupCode;
       if (activeVoiceRoomId) await leaveVoiceRoom(true);
@@ -4388,17 +4423,28 @@
 
       delete allGroupsIndex[codeToDelete];
       joinedGroups = joinedGroups.filter(c => c !== codeToDelete);
-      if (!joinedGroups.length) joinedGroups = ["MAJ01"];
-      activeGroupCode = joinedGroups[0];
+      activeGroupCode = joinedGroups[0] || "";
       persistJoinedGroupsLocal();
       await syncUserGroupsToCloud();
 
       closeGroupSettingsModal();
-      await switchToGroupCode(activeGroupCode, true);
+      if (hasActiveGroup()) {
+        await switchToGroupCode(activeGroupCode, true);
+      } else {
+        messagesByChannel = {};
+        pinnedByChannel = {};
+        onlineUsers = {};
+        groupMeta = { name: "", bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {}, lastMsgAt: 0 };
+        updateRoomBanner();
+        renderServers();
+        renderChannels();
+        renderMessages(true);
+        renderMembers(true);
+      }
     }
 
     async function kickMemberFromGroup(targetActorKey) {
-      if (!isCurrentUserGroupAdmin() || !targetActorKey) return;
+      if (!isCurrentUserGroupAdmin() || !targetActorKey || !hasActiveGroup()) return;
       const nextKicked = { ...(groupMeta.kickedUsers || {}), [targetActorKey]: true };
       groupMeta.kickedUsers = nextKicked;
       try {
@@ -4410,7 +4456,7 @@
     }
 
     async function toggleMuteMemberInGroup(targetActorKey) {
-      if (!isCurrentUserGroupAdmin() || !targetActorKey) return;
+      if (!isCurrentUserGroupAdmin() || !targetActorKey || !hasActiveGroup()) return;
       const nextMuted = { ...(groupMeta.mutedUsers || {}) };
       if (nextMuted[targetActorKey]) delete nextMuted[targetActorKey];
       else nextMuted[targetActorKey] = true;
@@ -4424,7 +4470,7 @@
     }
 
     async function transferGroupAdminTo(targetActorKey, targetName) {
-      if (!isCurrentUserGroupAdmin() || !targetActorKey) return;
+      if (!isCurrentUserGroupAdmin() || !targetActorKey || !hasActiveGroup()) return;
       if (!confirm(`نقل إشراف المجموعة إلى (${targetName})؟`)) return;
       const updatedMeta = { ...groupMeta, adminKey: targetActorKey, adminName: targetName };
       groupMeta = updatedMeta;
@@ -4442,7 +4488,7 @@
     function renderAdminMembersManagement() {
       const sec = document.getElementById("adminMembersManagementSection");
       const listBox = document.getElementById("adminMembersManageList");
-      if (!isCurrentUserGroupAdmin()) {
+      if (!isCurrentUserGroupAdmin() || !hasActiveGroup()) {
         sec.style.display = "none";
         return;
       }
@@ -4506,16 +4552,33 @@
 
     function updateRoomBanner() {
       const banner = document.getElementById("roomCodeBanner");
-      const displayGroupName = (groupMeta && groupMeta.name) ? groupMeta.name : activeGroupCode;
-      document.getElementById("sidebarRoomCode").textContent = displayGroupName;
-      document.getElementById("sidebarRoomSub").textContent = `@${activeGroupCode} • ${joinedGroups.length} مجموعة`;
+      const groupSec = document.getElementById("groupChannelsSection");
+      const manageBtn = document.getElementById("sidebarManageGroupBtn");
+      const headerManageBtn = document.getElementById("headerGroupSettingsBtn");
 
-      if (groupMeta && groupMeta.bgImage) {
-        banner.classList.add("has-bg");
-        banner.style.setProperty("--room-bg-url", `url("${groupMeta.bgImage.replace(/"/g, "")}")`);
-      } else {
+      if (!hasActiveGroup()) {
+        document.getElementById("sidebarRoomCode").textContent = "بدون مجموعة";
+        document.getElementById("sidebarRoomSub").textContent = "أضف أو أنشئ مجموعة بنفسك";
         banner.classList.remove("has-bg");
         banner.style.removeProperty("--room-bg-url");
+        if (groupSec) groupSec.style.display = "none";
+        if (manageBtn) manageBtn.style.display = "none";
+        if (headerManageBtn) headerManageBtn.style.display = "none";
+      } else {
+        const displayGroupName = (groupMeta && groupMeta.name) ? groupMeta.name : activeGroupCode;
+        document.getElementById("sidebarRoomCode").textContent = displayGroupName;
+        document.getElementById("sidebarRoomSub").textContent = `@${activeGroupCode} • ${joinedGroups.length} مجموعة`;
+        if (groupSec) groupSec.style.display = "block";
+        if (manageBtn) manageBtn.style.display = "inline-block";
+        if (headerManageBtn) headerManageBtn.style.display = "flex";
+
+        if (groupMeta && groupMeta.bgImage) {
+          banner.classList.add("has-bg");
+          banner.style.setProperty("--room-bg-url", `url("${groupMeta.bgImage.replace(/"/g, "")}")`);
+        } else {
+          banner.classList.remove("has-bg");
+          banner.style.removeProperty("--room-bg-url");
+        }
       }
 
       const strip = document.getElementById("groupsSwitcherStrip");
@@ -4525,13 +4588,13 @@
         const gMn = mentionByGroup[code] || 0;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "group-chip-btn" + (code === activeGroupCode ? " active" : "");
+        btn.className = "group-chip-btn" + (!activeDmPeerHandle && code === activeGroupCode ? " active" : "");
         btn.innerHTML = `<span>${escapeHtml(code)}</span>${gMn > 0 ? `<span class="mention-pill">@${gMn}</span>` : ""}${gUn > 0 ? `<span class="unread-pill" style="position:static; min-width:15px; height:15px; font-size:0.62rem;">${gUn}</span>` : ""}`;
         btn.onclick = () => switchToGroupCode(code);
         strip.appendChild(btn);
       });
 
-      const pendingCount = isCurrentUserGroupAdmin()
+      const pendingCount = (hasActiveGroup() && isCurrentUserGroupAdmin())
         ? Object.values(joinRequestsData || {}).filter(r => r && r.status === "pending").length
         : 0;
       const badge = document.getElementById("reqBadgeDot");
@@ -4540,6 +4603,10 @@
     }
 
     async function openGroupSettingsModal() {
+      if (!hasActiveGroup()) {
+        openRoomGateModal("group");
+        return;
+      }
       const errBox = document.getElementById("groupSettingsError");
       errBox.textContent = "";
       errBox.classList.remove("show");
@@ -4583,6 +4650,7 @@
 
     async function saveGroupSettings() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
+      if (!hasActiveGroup()) return;
       if (!isCurrentUserGroupAdmin() && groupMeta.adminKey) return;
 
       const actor = getCurrentActorId();
@@ -4662,7 +4730,7 @@
     }
 
     async function decideJoinRequest(reqKey, decision) {
-      if (!isCurrentUserGroupAdmin()) return;
+      if (!isCurrentUserGroupAdmin() || !hasActiveGroup()) return;
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/join_requests/${encodeURIComponent(reqKey)}/status.json`, {
           method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(decision)
@@ -4674,6 +4742,7 @@
     }
 
     async function saveChannelsToFirebase() {
+      if (!hasActiveGroup()) return;
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/channels.json`, {
           method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(channels)
@@ -4683,6 +4752,7 @@
 
     async function addNewChannel() {
       if (!username || !uniqueHandle) { openLoginModal(); return; }
+      if (!hasActiveGroup()) { openRoomGateModal("group"); return; }
       const chName = prompt("اسم الخانة الجديدة:");
       if (!chName || !chName.trim()) return;
       const cleanName = chName.trim().slice(0, 24);
@@ -4788,8 +4858,8 @@
       unreadByGroup = {};
       mentionByGroup = {};
       seenMsgKeysByContext = {};
-      joinedGroups = ["MAJ01"];
-      activeGroupCode = "MAJ01";
+      joinedGroups = [];
+      activeGroupCode = "";
       persistJoinedGroupsLocal();
       ["majlis_unique_handle", "majlis_account_key", "majlis_username", "majlis_avatar", "majlis_role", "majlis_presence_state", "majlis_activity", "majlis_bio", "majlis_story_img", "majlis_story_caption", "majlis_story_expires"].forEach(k => localStorage.removeItem(k));
     }
@@ -4849,14 +4919,9 @@
         pruneExpiredOwnStory();
 
         const cloudGroups = normalizeGroupsArray(existingAcc?.joinedGroups);
-        if (cloudGroups.length) {
-          joinedGroups = cloudGroups;
-          const cloudActive = normalizeGroupCode(existingAcc?.activeGroupCode);
-          activeGroupCode = (cloudActive && joinedGroups.includes(cloudActive)) ? cloudActive : joinedGroups[0];
-        } else {
-          joinedGroups = ["MAJ01"];
-          activeGroupCode = "MAJ01";
-        }
+        joinedGroups = cloudGroups;
+        const cloudActive = normalizeGroupCode(existingAcc?.activeGroupCode);
+        activeGroupCode = (cloudActive && joinedGroups.includes(cloudActive)) ? cloudActive : (joinedGroups[0] || "");
         persistJoinedGroupsLocal();
         await saveAccountToCloud(storedPass || passcode);
       } else {
@@ -4864,8 +4929,8 @@
         uniqueHandle = cleanHandle;
         accountKey = accId;
         username = cleanHandle;
-        joinedGroups = ["MAJ01"];
-        activeGroupCode = "MAJ01";
+        joinedGroups = [];
+        activeGroupCode = "";
         persistJoinedGroupsLocal();
         await saveAccountToCloud(passcode);
       }
@@ -4900,7 +4965,7 @@
         accountKey, handle: uniqueHandle, deviceId: clientId, name: username, avatar: avatarData || "",
         role, presenceState, activity, bio: bioText || "", storyImg: storyImg || "",
         storyCaption: storyCaption || "", storyExpiresAt: storyExpiresAt || 0,
-        joinedGroups, activeGroupCode, passcode: resolvedPass, updatedAt: Date.now()
+        joinedGroups, activeGroupCode: activeGroupCode || "", passcode: resolvedPass, updatedAt: Date.now()
       };
 
       const indexPayload = {
@@ -4934,9 +4999,11 @@
 
     async function logoutAccount() {
       if (activeVoiceRoomId) await leaveVoiceRoom(true);
-      try {
-        await fetch(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, { method: "DELETE" });
-      } catch (e) {}
+      if (hasActiveGroup()) {
+        try {
+          await fetch(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, { method: "DELETE" });
+        } catch (e) {}
+      }
       resetLocalAccountSessionFields();
       document.getElementById("profileModal").classList.remove("show");
       updateRoomBanner();
@@ -5431,6 +5498,11 @@
     }
 
     function renderVoiceRoomsList(force = false) {
+      if (!hasActiveGroup()) {
+        document.getElementById("voiceChannelsList").innerHTML = "";
+        lastVoiceSignature = "";
+        return;
+      }
       const now = Date.now();
       const buildRoomList = roomId => {
         const raw = voiceRoomsData[roomId] || {};
@@ -5538,14 +5610,16 @@
         bar.appendChild(btn);
       });
 
-      const divider = document.createElement("div");
-      divider.className = "server-divider";
-      bar.appendChild(divider);
+      if (joinedGroups.length) {
+        const divider = document.createElement("div");
+        divider.className = "server-divider";
+        bar.appendChild(divider);
+      }
 
       const addBtn = document.createElement("div");
       addBtn.className = "server-icon";
       addBtn.style.fontSize = "1.1rem";
-      addBtn.title = "بحث عن شخص أو مجموعة";
+      addBtn.title = "بحث / إنشاء مجموعة";
       addBtn.innerHTML = `<div class="server-icon-clip">+</div>`;
       addBtn.onclick = () => openRoomGateModal("group");
       bar.appendChild(addBtn);
@@ -5554,6 +5628,7 @@
     function renderChannels() {
       const list = document.getElementById("channelsList");
       list.innerHTML = "";
+      if (!hasActiveGroup()) return;
       if (!channels.some(c => c.id === activeChannelId) && channels.length) {
         activeChannelId = channels[0].id;
       }
@@ -5618,7 +5693,7 @@
     }
 
     async function publishPresence() {
-      if (!username || !uniqueHandle) return;
+      if (!username || !uniqueHandle || !hasActiveGroup()) return;
       pruneExpiredOwnStory();
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, {
@@ -5633,7 +5708,7 @@
     }
 
     async function notifyTyping() {
-      if (!username || activeDmPeerHandle) return;
+      if (!username || activeDmPeerHandle || !hasActiveGroup()) return;
       const now = Date.now();
       if (now - lastTypingSent < 2400) return;
       lastTypingSent = now;
@@ -5646,7 +5721,7 @@
 
     function renderTypingIndicator() {
       const now = Date.now();
-      const activeTypers = activeDmPeerHandle
+      const activeTypers = (activeDmPeerHandle || !hasActiveGroup())
         ? []
         : Object.entries(typingUsers)
             .filter(([id, t]) => id !== clientId && t && t.name && (now - (t.updatedAt || 0) < 4200))
@@ -5662,41 +5737,43 @@
       const onlineMapByHandle = new Map();
       const onlineList = [];
 
-      Object.entries(onlineUsers || {}).forEach(([id, u]) => {
-        if (!u || !u.name || (now - (u.updatedAt || 0) > 90000)) return;
-        const isMe = id === clientId;
-        const actorId = isMe ? getCurrentActorId() : (u.accountKey || id);
-        const isGroupAdmin = Boolean(groupMeta.adminKey && groupMeta.adminKey === actorId);
-        const isMutedInGrp = Boolean(groupMeta.mutedUsers && groupMeta.mutedUsers[actorId]);
-        const cleanH = isMe ? uniqueHandle : normalizeUniqueHandle(u.handle || "");
-        const resolved = cleanH ? resolveStoryForHandle(cleanH, u) : {
-          activeStory: getActiveStory(u.storyImg, u.storyExpiresAt, u.storyCaption),
-          name: u.name, avatar: u.avatar || "", role: u.role || "عضو", activity: u.activity || "متصل الآن", bio: u.bio || ""
-        };
-        const item = {
-          id, handle: cleanH, name: isMe ? (username || u.name) : resolved.name,
-          avatar: isMe ? avatarData : resolved.avatar,
-          role: isGroupAdmin ? "مشرف المجموعة" : (isMutedInGrp ? "مكتوم" : (isMe ? role : (u.role || "عضو"))),
-          presenceState: isMe ? presenceState : (u.presenceState || "online"),
-          activity: isMe ? activity : resolved.activity,
-          bio: isMe ? bioText : resolved.bio,
-          storyImg: isMe ? storyImg : (resolved.activeStory ? resolved.activeStory.img : ""),
-          storyCaption: isMe ? storyCaption : (resolved.activeStory ? resolved.activeStory.caption : ""),
-          storyExpiresAt: isMe ? storyExpiresAt : (resolved.activeStory ? resolved.activeStory.expiresAt : 0),
-          isOnline: true
-        };
-        if (cleanH) onlineMapByHandle.set(cleanH, item);
-        onlineList.push(item);
-      });
+      if (hasActiveGroup()) {
+        Object.entries(onlineUsers || {}).forEach(([id, u]) => {
+          if (!u || !u.name || (now - (u.updatedAt || 0) > 90000)) return;
+          const isMe = id === clientId;
+          const actorId = isMe ? getCurrentActorId() : (u.accountKey || id);
+          const isGroupAdmin = Boolean(groupMeta.adminKey && groupMeta.adminKey === actorId);
+          const isMutedInGrp = Boolean(groupMeta.mutedUsers && groupMeta.mutedUsers[actorId]);
+          const cleanH = isMe ? uniqueHandle : normalizeUniqueHandle(u.handle || "");
+          const resolved = cleanH ? resolveStoryForHandle(cleanH, u) : {
+            activeStory: getActiveStory(u.storyImg, u.storyExpiresAt, u.storyCaption),
+            name: u.name, avatar: u.avatar || "", role: u.role || "عضو", activity: u.activity || "متصل الآن", bio: u.bio || ""
+          };
+          const item = {
+            id, handle: cleanH, name: isMe ? (username || u.name) : resolved.name,
+            avatar: isMe ? avatarData : resolved.avatar,
+            role: isGroupAdmin ? "مشرف المجموعة" : (isMutedInGrp ? "مكتوم" : (isMe ? role : (u.role || "عضو"))),
+            presenceState: isMe ? presenceState : (u.presenceState || "online"),
+            activity: isMe ? activity : resolved.activity,
+            bio: isMe ? bioText : resolved.bio,
+            storyImg: isMe ? storyImg : (resolved.activeStory ? resolved.activeStory.img : ""),
+            storyCaption: isMe ? storyCaption : (resolved.activeStory ? resolved.activeStory.caption : ""),
+            storyExpiresAt: isMe ? storyExpiresAt : (resolved.activeStory ? resolved.activeStory.expiresAt : 0),
+            isOnline: true
+          };
+          if (cleanH) onlineMapByHandle.set(cleanH, item);
+          onlineList.push(item);
+        });
 
-      if (username && !onlineList.some(u => u.id === clientId)) {
-        const meItem = {
-          id: clientId, handle: uniqueHandle, name: username, avatar: avatarData,
-          role: isCurrentUserGroupAdmin() ? "مشرف المجموعة" : (isCurrentUserMutedInGroup() ? "مكتوم" : role),
-          presenceState, activity, bio: bioText, storyImg, storyCaption, storyExpiresAt, isOnline: true
-        };
-        if (uniqueHandle) onlineMapByHandle.set(uniqueHandle, meItem);
-        onlineList.unshift(meItem);
+        if (username && !onlineList.some(u => u.id === clientId)) {
+          const meItem = {
+            id: clientId, handle: uniqueHandle, name: username, avatar: avatarData,
+            role: isCurrentUserGroupAdmin() ? "مشرف المجموعة" : (isCurrentUserMutedInGroup() ? "مكتوم" : role),
+            presenceState, activity, bio: bioText, storyImg, storyCaption, storyExpiresAt, isOnline: true
+          };
+          if (uniqueHandle) onlineMapByHandle.set(uniqueHandle, meItem);
+          onlineList.unshift(meItem);
+        }
       }
 
       const offlineMapByHandle = new Map();
@@ -5764,13 +5841,13 @@
 
       const offHeading = document.createElement("div");
       offHeading.className = "member-group-title";
-      offHeading.textContent = `الأعضاء غير المتصلون — ${offlineList.length}`;
+      offHeading.textContent = `الأصدقاء غير المتصلين — ${offlineList.length}`;
       container.appendChild(offHeading);
       if (!offlineList.length) {
         const emptyOff = document.createElement("div");
         emptyOff.className = "modal-hint";
         emptyOff.style.padding = "2px 8px";
-        emptyOff.textContent = "لا يوجد أعضاء غير متصلين حالياً.";
+        emptyOff.textContent = "لا يوجد أصدقاء غير متصلين حالياً.";
         container.appendChild(emptyOff);
       } else {
         offlineList.forEach(u => container.appendChild(renderMemberRow(u)));
@@ -5778,7 +5855,7 @@
     }
 
     function renderPinnedBar(chId, force = false) {
-      if (activeDmPeerHandle) {
+      if (activeDmPeerHandle || !hasActiveGroup()) {
         document.getElementById("pinnedBar").classList.remove("show");
         return;
       }
@@ -5795,7 +5872,7 @@
     }
 
     async function pinMessage(msgKey) {
-      if (activeDmPeerHandle) return;
+      if (activeDmPeerHandle || !hasActiveGroup()) return;
       const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
       if (!msg) return;
       const payload = { key: msg.key, author: msg.author, text: msg.text || "مرفق" };
@@ -5811,6 +5888,7 @@
     }
 
     async function unpinMessage() {
+      if (!hasActiveGroup()) return;
       delete pinnedByChannel[activeChannelId];
       renderPinnedBar(activeChannelId, true);
       renderMessages(true);
@@ -5847,6 +5925,7 @@
         } catch (e) {}
         return;
       }
+      if (!hasActiveGroup()) return;
       messagesByChannel[activeChannelId] = (messagesByChannel[activeChannelId] || []).filter(m => m.key !== msgKey);
       if (pinnedByChannel[activeChannelId]?.key === msgKey) await unpinMessage();
       renderMessages(true);
@@ -5857,8 +5936,32 @@
 
     function renderMessages(force = false) {
       updateDmCallHeaderButton();
-      const ch = channels.find(c => c.id === activeChannelId) || channels[0] || defaultChannels[0];
       const isDm = Boolean(activeDmPeerHandle);
+      const hasGrp = hasActiveGroup();
+
+      if (!isDm && !hasGrp) {
+        document.getElementById("activeChatPrefix").textContent = "💬";
+        document.getElementById("activeChannelName").textContent = "بدون مجموعة";
+        document.getElementById("activeChannelTopic").textContent = "لم تقم بإضافة أو إنشاء أي مجموعة بعد";
+        document.getElementById("msgInput").placeholder = "اختر محادثة خاصة أو أضف مجموعة للكتابة...";
+        renderPinnedBar("general", true);
+
+        const sig = `empty_no_group::${uniqueHandle}`;
+        if (!force && sig === lastMessagesSignature) return;
+        lastMessagesSignature = sig;
+
+        document.getElementById("messagesBox").innerHTML = `
+          <div class="welcome-banner">
+            <h3>أهلاً بك ${escapeHtml(username || "صديقي")} 👋</h3>
+            <p>حسابك حالياً بدون أي مجموعة مضافة تلقائياً. يمكنك البحث عن شخص لمراسلته خاص، أو البحث عن مجموعة موجودة أو إنشاء مجموعتك الجديدة بنفسك.</p>
+            <button type="button" class="empty-groups-cta-btn" onclick="openRoomGateModal('group')">+ بحث أو إنشاء مجموعة</button>
+          </div>
+        `;
+        lastKnownCount = 0;
+        return;
+      }
+
+      const ch = channels.find(c => c.id === activeChannelId) || channels[0] || defaultChannels[0];
       const peerObj = isDm ? (friendsMap[activeDmPeerHandle] || allUsersIndex[activeDmPeerHandle] || {}) : null;
 
       document.getElementById("activeChatPrefix").textContent = isDm ? "💬" : "#";
@@ -6006,8 +6109,8 @@
       const list = activeDmPeerHandle ? dmMessagesList : (messagesByChannel[activeChannelId] || []);
       const msg = list.find(m => m.key === msgKey);
       if (!msg) return;
-      replyingTo = { author: msg.author, text: (msg.text || "مرفق").slice(0, 45) };
-      document.getElementById("replyTargetText").textContent = `الرد على ${msg.author}: "${replyingTo.text}"`;
+      replyingTo = { author: msg.author, text: (msg.text || "مرفق").slice(0, 70) };
+      document.getElementById("replyTargetText").textContent = `↩️ الرد على ${msg.author}: ${replyingTo.text}`;
       document.getElementById("replyBanner").classList.add("show");
       document.getElementById("msgInput").focus();
     }
@@ -6017,320 +6120,268 @@
       document.getElementById("replyBanner").classList.remove("show");
     }
 
-    function insertQuick(text) {
+    function insertQuick(val) {
       const input = document.getElementById("msgInput");
-      input.value = text;
-      input.focus();
+      if (val.startsWith("/")) { input.value = val; sendMessage(new Event("submit")); }
+      else { input.value = val; input.focus(); }
     }
 
-    async function touchGroupLastMsgTimestamp(ts) {
-      try {
-        await Promise.all([
-          fetch(`${DB_URL}/${getRoomBasePath()}/meta/lastMsgAt.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ts) }),
-          fetch(`${DB_URL}/groups_index/${encodeURIComponent(activeGroupCode)}/lastMsgAt.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ts) })
-        ]);
-      } catch (e) {}
-    }
-
-    async function pushCurrentChatMessage(obj) {
-      if (!activeDmPeerHandle && isCurrentUserMutedInGroup()) {
-        alert("أنت مكتوم في هذه المجموعة حالياً من قِبل المشرف.");
-        return;
+    async function handleSlashCommand(text) {
+      const [cmd, ...rest] = text.trim().split(/\s+/);
+      const arg = rest.join(" ").trim();
+      if (cmd === "/mood") {
+        if (!arg) { alert("اكتب حالتك بعد الأمر، مثال: /mood أجهز كود"); return; }
+        activity = arg.slice(0, 60);
+        persistProfileLocal();
+        renderUser();
+        renderMembers(true);
+        await saveAccountToCloud();
+        publishPresence();
+        return true;
       }
-
-      const createdTs = obj.createdAt || Date.now();
-      if (activeDmPeerHandle) {
-        const threadId = getDmThreadId(uniqueHandle, activeDmPeerHandle);
-        try {
-          const res = await fetch(`${DB_URL}/dm_messages/${encodeURIComponent(threadId)}.json`, {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj)
-          });
-          const data = await res.json();
-          if (data && data.name) {
-            if (!seenMsgKeysByContext[`dm_${activeDmPeerHandle}`]) seenMsgKeysByContext[`dm_${activeDmPeerHandle}`] = new Set();
-            seenMsgKeysByContext[`dm_${activeDmPeerHandle}`].add(data.name);
-            dmMessagesList = [...dmMessagesList, { key: data.name, ...obj }];
-            renderMessages(true);
-          }
-        } catch (e) {}
-        return;
-      }
-
-      try {
-        const res = await fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}.json`, {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj)
-        });
-        const data = await res.json();
-        if (data && data.name) {
-          if (!seenMsgKeysByContext[activeChannelId]) seenMsgKeysByContext[activeChannelId] = new Set();
-          seenMsgKeysByContext[activeChannelId].add(data.name);
-          messagesByChannel[activeChannelId] = [...(messagesByChannel[activeChannelId] || []), { key: data.name, ...obj }];
-          lastPulseGroupMsgAt = createdTs;
+      if (cmd === "/clear") {
+        if (activeDmPeerHandle) {
+          dmMessagesList = [];
           renderMessages(true);
-          await touchGroupLastMsgTimestamp(createdTs);
+          try { await fetch(`${DB_URL}/dm_messages/${encodeURIComponent(getDmThreadId(uniqueHandle, activeDmPeerHandle))}.json`, { method: "DELETE" }); } catch (e) {}
+          return true;
         }
-      } catch (e) {}
-    }
-
-    async function handleCommand(text) {
-      if (activeDmPeerHandle) return false;
-      if (text === "/help") {
-        await pushCurrentChatMessage({
-          senderId: "system", author: "نظام المجلس", role: "BOT", color: "#8c583a", time: nowTime(),
-          text: "الأوامر المتاحة:\n• /mood [نشاطك] — لتحديث حالتك للجميع\n• /clear — لمسح رسائل الخانة الحالية\n• /help — لعرض الأوامر"
-        });
-        return true;
-      }
-      if (text === "/clear") {
+        if (!hasActiveGroup()) return true;
         messagesByChannel[activeChannelId] = [];
-        delete pinnedByChannel[activeChannelId];
         renderMessages(true);
-        try {
-          await Promise.all([
-            fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}.json`, { method: "DELETE" }),
-            fetch(`${DB_URL}/${getRoomBasePath()}/pins/${activeChannelId}.json`, { method: "DELETE" })
-          ]);
-        } catch (e) {}
+        try { await fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}.json`, { method: "DELETE" }); } catch (e) {}
         return true;
       }
-      if (text.startsWith("/mood")) {
-        const moodText = text.replace("/mood", "").trim();
-        if (moodText) {
-          activity = moodText;
-          persistProfileLocal();
-          renderUser();
-          await saveAccountToCloud();
-          await publishPresence();
-          await pushCurrentChatMessage({
-            senderId: clientId, author: username, avatar: avatarData || "", role, color: "#1f8a4c", time: nowTime(),
-            text: `غيّر حالته إلى: ${moodText}`
-          });
-        }
+      if (cmd === "/help") {
+        alert("الأوامر:\n/mood [حالة]\n/clear\n/help");
         return true;
       }
       return false;
     }
 
+    async function pushCurrentChatMessage(payload) {
+      const isDm = Boolean(activeDmPeerHandle);
+      if (!isDm && !hasActiveGroup()) { openRoomGateModal("group"); return; }
+      if (!isDm && isCurrentUserMutedInGroup()) { alert("أنت مكتوم في هذه المجموعة حالياً."); return; }
+
+      const url = isDm
+        ? `${DB_URL}/dm_messages/${encodeURIComponent(getDmThreadId(uniqueHandle, activeDmPeerHandle))}.json`
+        : `${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}.json`;
+
+      const res = await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const created = await res.json();
+      const newKey = created && created.name ? created.name : ("local_" + Date.now());
+      const entry = { key: newKey, ...payload };
+
+      if (isDm) {
+        if (!seenMsgKeysByContext[`dm_${activeDmPeerHandle}`]) seenMsgKeysByContext[`dm_${activeDmPeerHandle}`] = new Set();
+        seenMsgKeysByContext[`dm_${activeDmPeerHandle}`].add(newKey);
+        if (!dmMessagesList.some(m => m.key === newKey)) dmMessagesList.push(entry);
+      } else {
+        const ctxKey = `${activeGroupCode}__${activeChannelId}`;
+        if (!seenMsgKeysByContext[ctxKey]) seenMsgKeysByContext[ctxKey] = new Set();
+        seenMsgKeysByContext[ctxKey].add(newKey);
+        if (!messagesByChannel[activeChannelId]) messagesByChannel[activeChannelId] = [];
+        if (!messagesByChannel[activeChannelId].some(m => m.key === newKey)) messagesByChannel[activeChannelId].push(entry);
+        const nowTs = Date.now();
+        groupMeta.lastMsgAt = nowTs;
+        lastPulseGroupMsgAt = nowTs;
+        fetch(`${DB_URL}/groups_index/${encodeURIComponent(activeGroupCode)}/lastMsgAt.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nowTs)
+        }).catch(() => {});
+      }
+
+      lastMessagesSignature = "";
+      renderMessages(true);
+    }
+
     async function sendMessage(e) {
       e.preventDefault();
       if (!username || !uniqueHandle) { openLoginModal(); return; }
+      if (!activeDmPeerHandle && !hasActiveGroup()) { openRoomGateModal("group"); return; }
+      document.getElementById("mentionPickerPopup").classList.remove("show");
       const input = document.getElementById("msgInput");
       const text = input.value.trim();
       if (!text) return;
       input.value = "";
-      document.getElementById("mentionPickerPopup").classList.remove("show");
-      playTone(760, 0.06);
-      if (await handleCommand(text)) return;
+      if (text.startsWith("/") && await handleSlashCommand(text)) return;
 
-      const msgObj = {
+      await pushCurrentChatMessage({
         senderId: clientId, senderHandle: uniqueHandle, author: username, avatar: avatarData || "",
-        role, color: "#8c583a", time: nowTime(), createdAt: Date.now(), text, replyTo: replyingTo,
-        reactions: {}, seenBy: {}
-      };
+        role, color: "#8c583a", time: nowTime(), createdAt: Date.now(), text,
+        replyTo: replyingTo, reactions: {}, seenBy: {}
+      });
       cancelReply();
-      await pushCurrentChatMessage(msgObj);
     }
 
-    async function syncRoomMessagesAndMeta() {
-      const base = getRoomBasePath();
-      const [metaRes, chRes, vcRes, msgsRes, pinsRes, reqsRes] = await Promise.all([
-        fetch(`${DB_URL}/${base}/meta.json`),
-        fetch(`${DB_URL}/${base}/channels.json`),
-        fetch(`${DB_URL}/${base}/voice_channels.json`),
-        fetch(`${DB_URL}/${base}/messages.json`),
-        fetch(`${DB_URL}/${base}/pins.json`),
-        fetch(`${DB_URL}/${base}/join_requests.json`)
-      ]);
-
-      const [metaData, chData, vcData, msgsData, pinsData, reqsData] = await Promise.all([
-        metaRes.json(), chRes.json(), vcRes.json(), msgsRes.json(), pinsRes.json(), reqsRes.json()
-      ]);
-
-      const actor = getCurrentActorId();
-      if (metaData && metaData.kickedUsers && (metaData.kickedUsers[actor] || (uniqueHandle && metaData.kickedUsers[`usr_${uniqueHandle}`]))) {
-        await leaveCurrentGroupCleanly();
-        alert("تم استبعادك من هذه المجموعة من قِبل المشرف.");
-        return;
-      }
-
-      const prevAdminKey = groupMeta.adminKey;
-      groupMeta = metaData || { name: `مجموعة ${activeGroupCode}`, bgImage: "", adminKey: "", adminName: "", kickedUsers: {}, mutedUsers: {}, lastMsgAt: 0 };
-      if (!groupMeta.adminKey && !prevAdminKey && username) {
-        const autoAdminMeta = { ...groupMeta, name: groupMeta.name || `مجموعة ${activeGroupCode}`, adminKey: actor, adminName: username };
-        groupMeta = autoAdminMeta;
-        fetch(`${DB_URL}/${base}/meta.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(autoAdminMeta) }).catch(() => {});
-        fetch(`${DB_URL}/groups_index/${encodeURIComponent(activeGroupCode)}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(autoAdminMeta) }).catch(() => {});
-      }
-
-      if (Array.isArray(chData) && chData.length) channels = chData;
-      else channels = [...defaultChannels];
-
-      if (Array.isArray(vcData) && vcData.length) voiceChannels = vcData;
-      else voiceChannels = [...defaultVoiceChannels];
-
-      joinRequestsData = reqsData || {};
-      updateRoomBanner();
-      renderServers();
-      renderChannels();
-
-      const nextMessagesByChannel = {};
-      if (msgsData) {
-        for (const [chId, chMsgs] of Object.entries(msgsData)) {
-          const list = Object.entries(chMsgs || {}).map(([key, val]) => ({ key, ...val }));
-          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-          nextMessagesByChannel[chId] = list;
-          const isCurrentCh = !activeDmPeerHandle && chId === activeChannelId;
-          const chObj = channels.find(c => c.id === chId);
-          trackIncomingNotifications(chId, list, isCurrentCh, `#${chObj ? chObj.name : chId}`, true, activeGroupCode);
-          if (isCurrentCh) {
-            markVisibleMessagesSeen(list, `${DB_URL}/${base}/messages/${chId}`);
-          }
-        }
-      }
-      messagesByChannel = nextMessagesByChannel;
-      pinnedByChannel = pinsData || {};
-      renderMessages();
+    function setLivePill(online) {
+      const el = document.getElementById("liveStatus");
+      el.textContent = online ? "● مباشر" : "○ إعادة اتصال";
+      el.classList.toggle("offline-state", !online);
     }
 
-    async function pollBackgroundJoinedGroups(forceNow = false) {
-      const now = Date.now();
-      if (!forceNow && (now - lastBackgroundGroupsSyncAt < 3500)) return;
-      lastBackgroundGroupsSyncAt = now;
-
-      const otherCodes = joinedGroups.filter(c => c && c !== activeGroupCode);
-      for (const code of otherCodes) {
-        try {
-          const res = await fetch(`${DB_URL}/${getRoomBasePath(code)}/messages.json`);
-          const msgsData = await res.json();
-          if (!msgsData || typeof msgsData !== "object") continue;
-          for (const [chId, chMsgs] of Object.entries(msgsData)) {
-            const list = Object.entries(chMsgs || {}).map(([key, val]) => ({ key, ...val }));
-            list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            trackIncomingNotifications(`${code}__${chId}`, list, false, `مجموعة ${code}`, true, code);
-          }
-        } catch (e) {}
-      }
-      updateRoomBanner();
-      renderServers();
-      renderChannels();
-    }
-
-    async function syncAllFromFirebase(force = false) {
-      if (isSyncInFlight && !force) return;
+    async function syncAllFromFirebase(forceRender = false) {
+      if (isSyncInFlight && !forceRender) return;
       isSyncInFlight = true;
-      const statusEl = document.getElementById("liveStatus");
-      const now = Date.now();
-      const base = getRoomBasePath();
-
       try {
-        await syncIncomingCallsForMe();
-        await pollMyStoryInteractionsBackground();
+        const now = Date.now();
+        const tasks = [];
 
         if (uniqueHandle) {
-          const [frRes, reqRes] = await Promise.all([
-            fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}.json`),
-            fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}.json`)
-          ]);
-          const [frData, reqData] = await Promise.all([frRes.json(), reqRes.json()]);
-          friendsMap = frData || {};
-          friendRequestsMap = reqData || {};
-          updateFriendBadges();
-          renderFriendsSidebar();
-          if (activeDmPeerHandle) await syncDmMessages();
+          tasks.push(
+            fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}.json`).then(r => r.json()).then(d => {
+              friendsMap = (d && typeof d === "object") ? d : {};
+              renderFriendsSidebar();
+              updateDmCallHeaderButton();
+            }),
+            fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}.json`).then(r => r.json()).then(d => {
+              friendRequestsMap = (d && typeof d === "object") ? d : {};
+              updateFriendBadges();
+              if (document.getElementById("friendRequestsModal").classList.contains("show")) renderFriendRequestsList();
+            })
+          );
         }
 
-        const shouldRefreshSlowIndexes = force || (now - lastSlowIndexSyncAt > 12000);
-        if (shouldRefreshSlowIndexes) {
-          lastSlowIndexSyncAt = now;
-          const [gIdxRes, uIdxRes] = await Promise.all([
-            fetch(`${DB_URL}/groups_index.json`),
-            fetch(`${DB_URL}/usernames_registry.json`)
-          ]);
-          const [gIdxData, uIdxData] = await Promise.all([gIdxRes.json(), uIdxRes.json()]);
-          allGroupsIndex = gIdxData || {};
-          allUsersIndex = uIdxData || {};
-          renderFriendsSidebar();
+        if (activeDmPeerHandle && uniqueHandle) {
+          tasks.push(syncDmMessages().then(() => { if (forceRender) lastMessagesSignature = ""; renderMessages(forceRender); }));
         }
 
-        let needRoomRefresh = force || (now - lastSlowIndexSyncAt < 3000) || (Object.keys(messagesByChannel).length === 0);
-        if (!needRoomRefresh) {
-          try {
-            const pulseRes = await fetch(`${DB_URL}/${base}/meta/lastMsgAt.json`);
-            const pulseTs = Number((await pulseRes.json()) || 0);
-            if (pulseTs !== lastPulseGroupMsgAt) {
-              lastPulseGroupMsgAt = pulseTs;
-              needRoomRefresh = true;
-            }
-          } catch (e) {
-            needRoomRefresh = true;
-          }
+        if (hasActiveGroup()) {
+          tasks.push(
+            fetch(`${DB_URL}/${getRoomBasePath()}/meta.json`).then(r => r.json()).then(async d => {
+              if (d && typeof d === "object") {
+                const actor = getCurrentActorId();
+                const isKicked = Boolean(d.kickedUsers && (d.kickedUsers[actor] || (uniqueHandle && d.kickedUsers[`usr_${uniqueHandle}`])));
+                if (isKicked) {
+                  alert("تم استبعادك من هذه المجموعة.");
+                  await leaveCurrentGroupCleanly();
+                  return;
+                }
+                groupMeta = { ...groupMeta, ...d };
+                updateRoomBanner();
+                renderServers();
+              }
+            }),
+            fetch(`${DB_URL}/${getRoomBasePath()}/channels.json`).then(r => r.json()).then(d => {
+              if (Array.isArray(d) && d.length) { channels = d; renderChannels(); }
+            }),
+            fetch(`${DB_URL}/${getRoomBasePath()}/voice_channels.json`).then(r => r.json()).then(d => {
+              if (Array.isArray(d) && d.length) { voiceChannels = d; lastVoiceSignature = ""; renderVoiceRoomsList(forceRender); }
+            }),
+            fetch(`${DB_URL}/${getRoomBasePath()}/messages.json`).then(r => r.json()).then(d => {
+              const nextMap = {};
+              if (d) {
+                Object.entries(d).forEach(([chId, chMsgs]) => {
+                  const arr = chMsgs ? Object.entries(chMsgs).map(([key, val]) => ({ key, ...val })) : [];
+                  arr.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                  nextMap[chId] = arr;
+                  const isViewingThisCh = !activeDmPeerHandle && chId === activeChannelId;
+                  trackIncomingNotifications(`${activeGroupCode}__${chId}`, arr, isViewingThisCh, `${groupMeta.name || activeGroupCode} #${chId}`, true, activeGroupCode);
+                  if (isViewingThisCh) {
+                    markVisibleMessagesSeen(arr, `${DB_URL}/${getRoomBasePath()}/messages/${chId}`);
+                  }
+                });
+              }
+              messagesByChannel = nextMap;
+              if (!activeDmPeerHandle) {
+                if (forceRender) lastMessagesSignature = "";
+                renderMessages(forceRender);
+              }
+            }),
+            fetch(`${DB_URL}/${getRoomBasePath()}/pins.json`).then(r => r.json()).then(d => {
+              pinnedByChannel = d || {};
+              if (!activeDmPeerHandle) renderPinnedBar(activeChannelId, forceRender);
+            }),
+            fetch(`${DB_URL}/${getRoomBasePath()}/presence.json`).then(r => r.json()).then(d => {
+              onlineUsers = d || {};
+              renderMembers(forceRender);
+            }),
+            fetch(`${DB_URL}/${getRoomBasePath()}/typing/${activeChannelId}.json`).then(r => r.json()).then(d => {
+              typingUsers = d || {};
+              renderTypingIndicator();
+            }),
+            fetch(`${DB_URL}/${getRoomBasePath()}/voice_rooms.json`).then(r => r.json()).then(d => {
+              voiceRoomsData = d || {};
+              renderVoiceRoomsList(forceRender);
+              renderTeamsStage(forceRender);
+            }),
+            fetch(`${DB_URL}/${getRoomBasePath()}/join_requests.json`).then(r => r.json()).then(d => {
+              joinRequestsData = d || {};
+              updateRoomBanner();
+              if (document.getElementById("groupSettingsModal").classList.contains("show")) renderJoinRequestsList();
+            })
+          );
         }
-
-        if (needRoomRefresh) {
-          await syncRoomMessagesAndMeta();
-        }
-
-        const [presRes, typRes, voiceRes] = await Promise.all([
-          fetch(`${DB_URL}/${base}/presence.json`),
-          fetch(`${DB_URL}/${base}/typing/${activeChannelId}.json`),
-          fetch(`${DB_URL}/${base}/voice_rooms.json`)
-        ]);
-
-        const [presData, typData, voiceData] = await Promise.all([presRes.json(), typRes.json(), voiceRes.json()]);
-
-        onlineUsers = presData || {};
-        typingUsers = typData || {};
-        voiceRoomsData = { ...(voiceData || {}) };
 
         if (activeVoiceRoomId && activeVoiceRoomId.startsWith("dm_")) {
-          try {
-            const dmPartRes = await fetch(`${DB_URL}/voice_calls/${encodeURIComponent(activeVoiceRoomId)}/participants.json`);
-            const dmPartData = await dmPartRes.json();
-            voiceRoomsData[activeVoiceRoomId] = dmPartData || {};
-          } catch (e) {}
+          tasks.push(
+            fetch(`${DB_URL}/voice_calls/${encodeURIComponent(activeVoiceRoomId)}/participants.json`).then(r => r.json()).then(d => {
+              voiceRoomsData[activeVoiceRoomId] = d || {};
+              renderTeamsStage(forceRender);
+            })
+          );
         }
 
-        statusEl.textContent = "● مباشر";
-        statusEl.classList.remove("offline-state");
+        if (now - lastSlowIndexSyncAt > 12000) {
+          lastSlowIndexSyncAt = now;
+          tasks.push(
+            fetch(`${DB_URL}/groups_index.json`).then(r => r.json()).then(d => {
+              allGroupsIndex = (d && typeof d === "object") ? d : {};
+              renderServers();
+            }),
+            fetch(`${DB_URL}/usernames_registry.json`).then(r => r.json()).then(d => {
+              allUsersIndex = (d && typeof d === "object") ? d : {};
+              renderFriendsSidebar();
+              renderMembers(forceRender);
+            })
+          );
+        }
 
-        renderMembers();
-        renderTypingIndicator();
-        renderVoiceRoomsList();
-        renderTeamsStage();
+        if (now - lastBackgroundGroupsSyncAt > 4500 && joinedGroups.length > 0) {
+          lastBackgroundGroupsSyncAt = now;
+          joinedGroups.forEach(code => {
+            if (code === activeGroupCode) return;
+            tasks.push(
+              fetch(`${DB_URL}/${getRoomBasePath(code)}/messages.json`).then(r => r.json()).then(d => {
+                if (!d) return;
+                Object.entries(d).forEach(([chId, chMsgs]) => {
+                  const arr = chMsgs ? Object.entries(chMsgs).map(([key, val]) => ({ key, ...val })) : [];
+                  arr.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                  const gMeta = allGroupsIndex[code] || {};
+                  trackIncomingNotifications(`${code}__${chId}`, arr, false, `${gMeta.name || code} #${chId}`, true, code);
+                });
+                updateRoomBanner();
+                renderServers();
+              }).catch(() => {})
+            );
+          });
+        }
+
+        await Promise.all(tasks);
+        setLivePill(true);
         syncVoiceMesh();
-        await pollBackgroundJoinedGroups(force);
-      } catch (err) {
-        statusEl.textContent = "● إعادة اتصال";
-        statusEl.classList.add("offline-state");
+        await syncIncomingCallsForMe();
+        await pollMyStoryInteractionsBackground();
+      } catch (e) {
+        setLivePill(false);
       } finally {
         isSyncInFlight = false;
       }
     }
 
-    function nowTime() {
-      return new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
     function toggleSidebar() {
-      const s = document.getElementById("sidebarWrapper");
-      const m = document.getElementById("membersPanel");
-      const o = document.getElementById("overlay");
-      m.classList.remove("open");
-      const isOpen = s.classList.toggle("open");
-      o.classList.toggle("show", isOpen);
+      document.getElementById("sidebarWrapper").classList.toggle("open");
+      document.getElementById("membersPanel").classList.remove("open");
+      document.getElementById("overlay").classList.add("show");
     }
 
     function toggleMembers() {
-      const s = document.getElementById("sidebarWrapper");
-      const m = document.getElementById("membersPanel");
-      const o = document.getElementById("overlay");
-      s.classList.remove("open");
-      const isOpen = m.classList.toggle("open");
-      o.classList.toggle("show", isOpen);
+      renderMembers(true);
+      document.getElementById("membersPanel").classList.toggle("open");
+      document.getElementById("sidebarWrapper").classList.remove("open");
+      document.getElementById("overlay").classList.add("show");
     }
 
     function closeDrawers() {
@@ -6339,17 +6390,30 @@
       document.getElementById("overlay").classList.remove("show");
     }
 
-    document.addEventListener("click", ev => {
-      if (!ev.target.closest(".input-wrap")) {
-        document.getElementById("mentionPickerPopup").classList.remove("show");
+    function nowTime() {
+      return new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    window.addEventListener("beforeunload", () => {
+      if (hasActiveGroup()) {
+        navigator.sendBeacon?.(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, JSON.stringify(null));
+      }
+      if (activeVoiceRoomId) {
+        navigator.sendBeacon?.(getActiveVoicePresenceUrl(activeVoiceRoomId), JSON.stringify(null));
       }
     });
 
-    window.addEventListener("beforeunload", () => {
-      try {
-        navigator.sendBeacon && navigator.sendBeacon(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, JSON.stringify(null));
-      } catch (e) {}
-    });
+    document.addEventListener("click", unlockRemoteAudios, { passive: true });
+    document.addEventListener("touchstart", unlockRemoteAudios, { passive: true });
 
     pruneExpiredOwnStory();
     applyThemeClasses();
@@ -6357,19 +6421,30 @@
     renderServers();
     renderChannels();
     renderFriendsSidebar();
+    updateFriendBadges();
+    updateDmCallHeaderButton();
     renderUser();
-    renderMessages(true);
     renderMembers(true);
     renderVoiceRoomsList(true);
-    updateFriendBadges();
-
-    if (!username || !uniqueHandle) openLoginModal();
-    else { publishPresence(); saveAccountToCloud(); }
-
+    renderTeamsStage(true);
+    renderMessages(true);
     syncAllFromFirebase(true);
-    setInterval(() => syncAllFromFirebase(false), 1800);
-    setInterval(() => { if (username && uniqueHandle) publishPresence(); }, 25000);
-    setInterval(() => { if (activeVoiceRoomId) publishVoicePresence(); }, 6000);
+
+    if (!username || !uniqueHandle) {
+      openLoginModal();
+    } else {
+      publishPresence();
+      saveAccountToCloud();
+    }
+
+    setInterval(() => {
+      if (username && uniqueHandle && hasActiveGroup()) publishPresence();
+      if (activeVoiceRoomId) publishVoicePresence();
+    }, 8000);
+
+    setInterval(() => {
+      syncAllFromFirebase(false);
+    }, 1800);
   </script>
 </body>
 </html>
