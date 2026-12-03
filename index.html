@@ -212,7 +212,7 @@
       background-image: var(--room-bg-url);
       background-size: cover;
       background-position: center;
-      opacity: 0.24;
+      opacity: 0.25;
       pointer-events: none;
     }
 
@@ -309,13 +309,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-radius: 11px;
       color: var(--text-muted);
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       margin-bottom: 4px;
       gap: 6px;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .channel-item:hover {
@@ -344,26 +346,24 @@
       text-overflow: ellipsis;
     }
 
-    .channel-controls {
+    .dm-friend-row {
       display: flex;
       align-items: center;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-
-    .ch-mini-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 5px;
       cursor: pointer;
-      font-size: 0.72rem;
-      padding: 2px 4px;
-      border-radius: 5px;
+      font-size: 0.86rem;
     }
 
-    .ch-mini-btn:hover {
-      background: var(--bg-input);
-      color: var(--text-main);
+    .dm-friend-row.active {
+      border-color: var(--brand);
+      background: var(--brand-glow);
+      font-weight: 700;
     }
 
     .voice-users-box {
@@ -386,12 +386,12 @@
     }
 
     .mini-avatar {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--brand);
       color: #fffdf9;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -501,11 +501,19 @@
       font-size: 0.88rem;
       cursor: pointer;
       flex-shrink: 0;
+      position: relative;
+    }
+
+    .avatar-wrap-story {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
     }
 
     .avatar {
-      width: 38px;
-      height: 38px;
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       background: var(--brand);
       display: flex;
@@ -514,11 +522,30 @@
       font-weight: 800;
       color: #fffdf9;
       position: relative;
-      flex-shrink: 0;
     }
 
     .avatar.has-story {
       box-shadow: 0 0 0 2.5px var(--green);
+    }
+
+    .story-plus-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #fff;
+      border: 2px solid var(--bg-card);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+      line-height: 1;
     }
 
     .avatar-inner {
@@ -1406,6 +1433,29 @@
       resize: vertical;
     }
 
+    .search-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .search-mode-tab {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .search-mode-tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fffdf9;
+    }
+
     .snap-search-box {
       display: flex;
       gap: 8px;
@@ -1512,13 +1562,13 @@
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .story-box-card img {
       width: 100%;
-      max-height: 170px;
-      border-radius: 10px;
+      max-height: 220px;
+      border-radius: 12px;
       object-fit: cover;
     }
 
@@ -1541,6 +1591,17 @@
       cursor: pointer;
     }
 
+    .danger-btn {
+      background: rgba(201, 56, 59, 0.14);
+      border: 1px solid var(--red);
+      color: var(--red);
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .req-row {
       background: var(--bg-input);
       border: 1px solid var(--border);
@@ -1550,6 +1611,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      margin-bottom: 6px;
     }
 
     @media (max-width: 768px) {
@@ -1618,39 +1680,85 @@
   <div id="overlay" class="overlay" onclick="closeDrawers()"></div>
   <div id="remoteAudioContainer"></div>
 
-  <!-- تسجيل الدخول -->
+  <input type="file" id="storyGalleryInput" accept="image/*" style="display:none;" onchange="handleQuickStoryGalleryPick(event)" />
+  <input type="file" id="chatGalleryInput" accept="image/*" style="display:none;" onchange="handleChatGalleryPick(event)" />
+  <input type="file" id="groupBgGalleryInput" accept="image/*" style="display:none;" onchange="handleGroupBgGalleryPick(event)" />
+
+  <!-- تسجيل الدخول وحجز يوزر فريد -->
   <div id="loginModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="submitLoginAccount(event)">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <h3>تسجيل الدخول إلى حسابك</h3>
-        <span class="server-sub-pill">حساب محفوظ</span>
+        <h3>تسجيل الدخول وحجز اليوزر</h3>
+        <span class="server-sub-pill">يوزر فريد</span>
       </div>
-      <p class="modal-hint">اكتب اسم حسابك لتسجيل الدخول واسترجاع صورتك وسيرتك وستوريك وبياناتك من أي جهاز.</p>
+      <p class="modal-hint">لكل شخص يوزر خاص فيه ولا يتكرر مع شخص ثاني. إذا كان لك حساب اكتب يوزرك ورمزك، وإذا جديد احجز يوزرك الآن.</p>
       <div class="modal-error" id="loginErrorBox"></div>
       <label>
-        اسم الحساب (معرّف الدخول)
-        <input type="text" id="loginUsernameInput" placeholder="مثال: باسل أو user123" maxlength="28" required />
+        يوزر الحساب (فريد وغير مكرر)
+        <input type="text" id="loginUsernameInput" placeholder="مثال: basil_11 أو باسل" maxlength="24" required />
       </label>
       <label>
-        رمز سري للحساب (اختياري)
-        <input type="password" id="loginPasscodeInput" placeholder="اتركه فارغاً إذا ما تبي رمز" maxlength="24" />
+        رمز سري للحساب
+        <input type="password" id="loginPasscodeInput" placeholder="اكتب رمز سري لحماية يوزرك" maxlength="24" />
       </label>
       <div class="modal-actions">
-        <span class="modal-hint" id="loginStatusHint">جاهز للدخول</span>
-        <button type="submit" class="send-btn" id="loginSubmitBtn">دخول / إنشاء حساب</button>
+        <span class="modal-hint" id="loginStatusHint">جاهز</span>
+        <button type="submit" class="send-btn" id="loginSubmitBtn">دخول / حجز اليوزر</button>
       </div>
     </form>
   </div>
 
-  <!-- البحث عن المجموعات مثل السناب + طلب دخول -->
+  <!-- طلبات الصداقة الواردة -->
+  <div id="friendRequestsModal" class="modal-backdrop" onclick="if(event.target.id==='friendRequestsModal') closeFriendRequestsModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3>طلبات الإضافة والصداقة</h3>
+      <p class="modal-hint">عند قبول الطلب تُفتح دردشة خاصة بينكم مثل الواتساب.</p>
+      <div id="friendRequestsList"></div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="closeFriendRequestsModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- تخصيص الخانة عند التعليق عليها -->
+  <div id="channelCustomizeModal" class="modal-backdrop" onclick="if(event.target.id==='channelCustomizeModal') closeChannelCustomizeModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3>تخصيص الخانة</h3>
+      <p class="modal-hint">عدّل اسم الخانة أو وصفها أو ترتيبها أو احذفها.</p>
+      <label>
+        اسم الخانة
+        <input type="text" id="customChNameInput" maxlength="24" />
+      </label>
+      <label>
+        وصف الخانة
+        <input type="text" id="customChTopicInput" maxlength="80" />
+      </label>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="cancel-btn" style="flex:1;" onclick="moveCustomChannel(-1)">▲ تحريك لأعلى</button>
+        <button type="button" class="cancel-btn" style="flex:1;" onclick="moveCustomChannel(1)">▼ تحريك لأسفل</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="danger-btn" onclick="deleteCustomChannel()">حذف الخانة</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="cancel-btn" onclick="closeChannelCustomizeModal()">إلغاء</button>
+          <button type="button" class="send-btn" onclick="saveCustomChannel()">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- البحث عن شخص أو مجموعة -->
   <div id="roomGateModal" class="modal-backdrop">
     <div class="modal-card">
-      <h3>البحث عن المجموعات وطلب الدخول</h3>
-      <p class="modal-hint">ابحث بيوزر أو رمز المجموعة (مثال: MAJ01 أو أي رمز تكتبه). إذا ضغطت طلب دخول يرسل تنبيه للمشرف للموافقة.</p>
+      <h3>البحث عن شخص أو مجموعة</h3>
+      <div class="search-mode-tabs">
+        <button type="button" class="search-mode-tab active" id="tabSearchPerson" onclick="setSearchMode('person')">👤 بحث عن شخص</button>
+        <button type="button" class="search-mode-tab" id="tabSearchGroup" onclick="setSearchMode('group')">👥 بحث عن مجموعة</button>
+      </div>
       <div class="modal-error" id="roomErrorBox"></div>
       <div class="snap-search-box">
-        <input type="text" id="snapGroupSearchInput" placeholder="اكتب يوزر / رمز المجموعة..." oninput="searchGroupSnapStyle()" />
-        <button type="button" class="send-btn" onclick="createOrOpenSearchedGroup()">+ إنشاء</button>
+        <input type="text" id="snapGroupSearchInput" placeholder="اكتب يوزر الشخص..." oninput="runUnifiedSearch()" />
+        <button type="button" class="send-btn" id="searchActionTopBtn" onclick="handleSearchTopAction()">بحث</button>
       </div>
       <div id="snapSearchResults"></div>
       <div class="modal-actions">
@@ -1659,7 +1767,7 @@
     </div>
   </div>
 
-  <!-- إعدادات المجموعة وطلبات الدخول (للمشرف فقط) -->
+  <!-- إعدادات المجموعة وطلبات الدخول -->
   <div id="groupSettingsModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>إعدادات المجموعة وإدارتها</h3>
@@ -1671,14 +1779,13 @@
         <input type="text" id="groupNameInput" maxlength="32" />
       </label>
 
-      <label>
-        صورة خلفية مصغرة للمجموعة (رابط أو ملف)
-        <input type="url" id="groupBgUrlInput" placeholder="https://..." />
-      </label>
-      <label>
-        أو اختر صورة خلفية من جهازك
-        <input type="file" id="groupBgFileInput" accept="image/*" onchange="handleGroupBgFile(event)" />
-      </label>
+      <div class="avatar-upload-row">
+        <div class="avatar-preview-box" id="groupBgPreviewBox">غلاف</div>
+        <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+          <button type="button" class="cancel-btn" onclick="triggerGroupBgGallery()">🖼️ اختيار خلفية من المعرض</button>
+          <button type="button" class="cancel-btn" onclick="clearGroupBg()">إزالة الخلفية</button>
+        </div>
+      </div>
 
       <div style="margin-top:4px;">
         <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">طلبات الدخول المعلقة</div>
@@ -1708,7 +1815,7 @@
     </div>
   </div>
 
-  <!-- الملف الشخصي + إضافة ستوري -->
+  <!-- الملف الشخصي + الستوري -->
   <div id="profileModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="saveProfileFromModal(event)">
       <h3>الملف الشخصي والستوري</h3>
@@ -1716,19 +1823,18 @@
         <div class="avatar-preview-box" id="avatarPreviewBox">؟</div>
         <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
           <label style="margin:0;">
-            صورة الحساب من الجهاز
+            صورة الحساب من المعرض
             <input type="file" id="modalAvatarFileInput" accept="image/*" onchange="handleAvatarFileChange(event)" />
           </label>
           <button type="button" class="cancel-btn" onclick="clearAvatarPhoto()">إزالة الصورة</button>
         </div>
       </div>
-      <label>
-        رابط صورة شخصية (اختياري)
-        <input type="url" id="modalAvatarUrlInput" placeholder="https://..." oninput="handleAvatarUrlInput(event)" />
-      </label>
+
+      <div class="modal-hint" id="profileUniqueHandleLabel">اليوزر الفريد: —</div>
+
       <label>
         الاسم الظاهر
-        <input type="text" id="modalNameInput" placeholder="اكتب اسمك..." maxlength="28" required />
+        <input type="text" id="modalNameInput" placeholder="اكتب اسمك الظاهر..." maxlength="28" required />
       </label>
       <label>
         الرتبة
@@ -1757,12 +1863,16 @@
       </label>
 
       <div class="story-box-card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:0.84rem;">✨ ستوري اليوم</strong>
-          <button type="button" class="tiny-action-btn" onclick="clearMyStory()">حذف الستوري</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <strong style="font-size:0.84rem;">✨ ستوري 24 ساعة (صورة من المعرض)</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="tiny-action-btn" onclick="triggerStoryGallery()">+ من المعرض</button>
+            <button type="button" class="tiny-action-btn" onclick="clearMyStory()">حذف</button>
+          </div>
         </div>
-        <input type="text" id="modalStoryTextInput" placeholder="اكتب نص الستوري..." maxlength="120" />
-        <input type="url" id="modalStoryImgInput" placeholder="رابط صورة ستوري (اختياري)" />
+        <div id="modalStoryTimerHint" class="modal-hint">بدون ستوري نشط حالياً</div>
+        <img id="modalStoryPreviewImg" src="" alt="معاينة الستوري" style="display:none;" />
+        <input type="text" id="modalStoryCaptionInput" placeholder="تعليق قصير على الستوري (اختياري)..." maxlength="100" />
       </div>
 
       <div class="modal-actions">
@@ -1772,7 +1882,7 @@
     </form>
   </div>
 
-  <!-- بطاقة عضو وعرض الستوري -->
+  <!-- بطاقة عضو وعرض الستوري أو إضافة صديق -->
   <div id="memberCardModal" class="modal-backdrop" onclick="closeMemberCardModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; align-items:center; gap:12px;">
@@ -1788,34 +1898,18 @@
         <div id="memberCardBio" style="font-size:0.86rem; line-height:1.5; color:var(--text-main);">لا توجد سيرة ذاتية مكتوبة.</div>
       </div>
       <div class="story-box-card" id="memberCardStoryBox" style="display:none;">
-        <div style="font-size:0.72rem; color:var(--brand); font-weight:700;">✨ الستوري</div>
-        <div id="memberCardStoryText" style="font-size:0.88rem; line-height:1.45;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.72rem; color:var(--brand); font-weight:700;">✨ ستوري (24 ساعة)</span>
+          <span id="memberCardStoryRemaining" style="font-size:0.7rem; color:var(--text-muted);"></span>
+        </div>
         <img id="memberCardStoryImg" src="" alt="ستوري" style="display:none;" />
+        <div id="memberCardStoryCaption" style="font-size:0.86rem; line-height:1.45;"></div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="send-btn" onclick="mentionSelectedMember()">منشن في الشات</button>
+        <button type="button" class="send-btn" id="memberCardFriendBtn" onclick="handleMemberCardFriendAction()">إضافة</button>
         <button type="button" class="cancel-btn" onclick="hideMemberCardModal()">إغلاق</button>
       </div>
     </div>
-  </div>
-
-  <!-- إرسال صورة -->
-  <div id="imageModal" class="modal-backdrop">
-    <form class="modal-card" onsubmit="sendImageFromModal(event)">
-      <h3>إرسال صورة عبر رابط</h3>
-      <label>
-        رابط الصورة (PNG / JPG / GIF)
-        <input type="url" id="modalImageInput" placeholder="https://..." required />
-      </label>
-      <label>
-        تعليق اختياري
-        <input type="text" id="modalImageCaption" placeholder="اكتب تعليقاً..." maxlength="140" />
-      </label>
-      <div class="modal-actions">
-        <button type="button" class="cancel-btn" onclick="closeImageModal()">إلغاء</button>
-        <button type="submit" class="send-btn">إرسال الصورة</button>
-      </div>
-    </form>
   </div>
 
   <aside id="sidebarWrapper" class="sidebar-wrapper">
@@ -1839,15 +1933,21 @@
         <div class="groups-switcher-strip" id="groupsSwitcherStrip"></div>
 
         <div class="mobile-drawer-tools">
-          <button type="button" class="mobile-tool-btn" onclick="openRoomGateModal(); closeDrawers();">🔍 بحث مجموعة</button>
+          <button type="button" class="mobile-tool-btn" onclick="openRoomGateModal(); closeDrawers();">🔍 بحث شخص/مجموعة</button>
+          <button type="button" class="mobile-tool-btn" onclick="openFriendRequestsModal(); closeDrawers();">🤝 طلبات الإضافة</button>
           <button type="button" class="mobile-tool-btn" onclick="openGroupSettingsModal(); closeDrawers();">⚙️ إعدادات</button>
-          <button type="button" class="mobile-tool-btn" onclick="openProfileModal(); closeDrawers();">👤 ملفي وستوري</button>
           <button type="button" class="mobile-tool-btn" onclick="openThemeModal(); closeDrawers();">🎨 الثيمات</button>
         </div>
 
         <div class="channels-list">
           <div class="category-title">
-            <span>الخانات النصية</span>
+            <span>الرسائل الخاصة (واتساب)</span>
+            <button type="button" class="tiny-action-btn" onclick="openRoomGateModal('person')">+ إضافة</button>
+          </div>
+          <div id="dmFriendsList"></div>
+
+          <div class="category-title" style="margin-top:10px;">
+            <span>الخانات النصية (علّق للتخصيص)</span>
             <button type="button" class="tiny-action-btn" onclick="addNewChannel()">+ خانة</button>
           </div>
           <div id="channelsList"></div>
@@ -1880,17 +1980,23 @@
 
       <div class="user-panel">
         <div class="user-info" onclick="openProfileModal()" title="الملف الشخصي والستوري">
-          <div class="avatar" id="myAvatar">
-            <div class="avatar-inner" id="myAvatarInner">؟</div>
-            <span class="status-dot" id="myStatusDot"></span>
+          <div class="avatar-wrap-story">
+            <div class="avatar" id="myAvatar">
+              <div class="avatar-inner" id="myAvatarInner">؟</div>
+              <span class="status-dot" id="myStatusDot"></span>
+            </div>
+            <button type="button" class="story-plus-badge" title="إضافة ستوري من المعرض (24 ساعة)" onclick="event.stopPropagation(); triggerStoryGallery();">+</button>
           </div>
           <div class="user-name-box">
             <strong id="myName">تسجيل الدخول</strong>
             <span id="myActivity">اضغط للدخول أو التعديل</span>
           </div>
         </div>
+        <button class="panel-icon-btn" onclick="openFriendRequestsModal()" title="طلبات الإضافة">
+          🤝
+          <span class="req-badge-dot" id="friendReqBadgeDot">0</span>
+        </button>
         <button class="panel-icon-btn" onclick="openLoginModal()" title="تسجيل الدخول / تبديل الحساب">🔑</button>
-        <button class="panel-icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="الصوت">🔊</button>
       </div>
     </div>
   </aside>
@@ -1901,7 +2007,7 @@
         <button class="menu-btn" onclick="toggleSidebar()" title="القنوات">☰</button>
         <div class="channel-meta-head">
           <div class="channel-title">
-            <span class="hash">#</span>
+            <span class="hash" id="activeChatPrefix">#</span>
             <span class="channel-title-text" id="activeChannelName">عام</span>
             <span class="live-pill" id="liveStatus">● مباشر</span>
           </div>
@@ -1909,8 +2015,12 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="top-action-btn desktop-only-action" onclick="openRoomGateModal()" title="بحث عن مجموعة وطلب دخول">🔍</button>
-        <button class="top-action-btn desktop-only-action" onclick="openGroupSettingsModal()" title="إعدادات المجموعة وطلبات الدخول">
+        <button class="top-action-btn desktop-only-action" onclick="openRoomGateModal()" title="بحث عن شخص أو مجموعة">🔍</button>
+        <button class="top-action-btn desktop-only-action" onclick="openFriendRequestsModal()" title="طلبات الإضافة">
+          🤝
+          <span class="req-badge-dot" id="friendReqTopBadge">0</span>
+        </button>
+        <button class="top-action-btn desktop-only-action" onclick="openGroupSettingsModal()" title="إعدادات المجموعة">
           ⚙️
           <span class="req-badge-dot" id="reqBadgeDot">0</span>
         </button>
@@ -1944,7 +2054,7 @@
     </section>
 
     <div class="search-bar-wrap" id="searchBarWrap">
-      <input type="text" id="searchInput" placeholder="ابحث في رسائل الخانة الحالية..." oninput="renderMessages(true)" />
+      <input type="text" id="searchInput" placeholder="ابحث في الرسائل الحالية..." oninput="renderMessages(true)" />
       <button type="button" class="cancel-btn" onclick="clearSearch()">إغلاق</button>
     </div>
 
@@ -1972,7 +2082,7 @@
       </div>
 
       <form class="input-bar" onsubmit="sendMessage(event)">
-        <button type="button" class="attach-btn" onclick="openImageModal()" title="إرسال صورة">🖼️</button>
+        <button type="button" class="attach-btn" onclick="triggerChatGallery()" title="اختيار صورة من المعرض">🖼️</button>
         <input type="text" id="msgInput" placeholder="اكتب رسالتك..." autocomplete="off" oninput="notifyTyping()" />
         <button type="submit" class="send-btn">إرسال</button>
       </form>
@@ -1985,6 +2095,7 @@
 
   <script>
     const DB_URL = "https://homez-6443a-default-rtdb.firebaseio.com";
+    const STORY_TTL_MS = 24 * 60 * 60 * 1000;
     const clientId = localStorage.getItem("majlis_client_id") || ("u_" + Math.random().toString(36).slice(2, 10));
     localStorage.setItem("majlis_client_id", clientId);
 
@@ -1999,6 +2110,10 @@
       return String(raw || "").trim().replace(/\s+/g, "").toUpperCase().slice(0, 14);
     }
 
+    function normalizeUniqueHandle(raw) {
+      return String(raw || "").trim().toLowerCase().replace(/^@+/, "").replace(/\s+/g, "_").replace(/[^a-z0-9_\u0600-\u06FF-]/g, "").slice(0, 20);
+    }
+
     let joinedGroups = JSON.parse(localStorage.getItem("majlis_joined_groups") || "[]").map(normalizeGroupCode).filter(Boolean);
     if (!joinedGroups.length) joinedGroups = ["MAJ01"];
 
@@ -2008,23 +2123,33 @@
     localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
     localStorage.setItem("majlis_active_group", activeGroupCode);
 
-    let accountKey = localStorage.getItem("majlis_account_key") || "";
+    let uniqueHandle = normalizeUniqueHandle(localStorage.getItem("majlis_unique_handle") || "");
+    let accountKey = localStorage.getItem("majlis_account_key") || (uniqueHandle ? `usr_${uniqueHandle}` : "");
     let activeChannelId = "general";
+    let activeDmPeerHandle = null;
+    let searchMode = "person";
+    let customizingChannelId = null;
     let channels = [...defaultChannels];
     let groupMeta = { name: "", bgImage: "", adminKey: "", adminName: "" };
     let allGroupsIndex = {};
+    let allUsersIndex = {};
+    let friendsMap = {};
+    let friendRequestsMap = {};
+    let dmMessagesList = [];
     let joinRequestsData = {};
 
     let username = localStorage.getItem("majlis_username") || "";
     let avatarData = localStorage.getItem("majlis_avatar") || "";
     let draftAvatarData = "";
     let draftGroupBgData = "";
+
     let role = localStorage.getItem("majlis_role") || "عضو";
     let presenceState = localStorage.getItem("majlis_presence_state") || "online";
     let activity = localStorage.getItem("majlis_activity") || "متصل الآن 🚀";
     let bioText = localStorage.getItem("majlis_bio") || "";
-    let storyText = localStorage.getItem("majlis_story_text") || "";
     let storyImg = localStorage.getItem("majlis_story_img") || "";
+    let storyCaption = localStorage.getItem("majlis_story_caption") || "";
+    let storyExpiresAt = Number(localStorage.getItem("majlis_story_expires") || "0");
     let theme = localStorage.getItem("majlis_theme") || "dark";
     let soundEnabled = localStorage.getItem("majlis_sound") !== "false";
 
@@ -2069,8 +2194,134 @@
       iceCandidatePoolSize: 6
     };
 
+    function getDmThreadId(h1, h2) {
+      const a = normalizeUniqueHandle(h1);
+      const b = normalizeUniqueHandle(h2);
+      return [a, b].sort().join("__");
+    }
+
+    function compressGalleryFile(file, maxSide, quality, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getActiveStory(imgSrc, expiresAt, caption = "") {
+      if (!imgSrc || !expiresAt || Date.now() > Number(expiresAt)) return null;
+      return { img: imgSrc, expiresAt: Number(expiresAt), caption: caption || "" };
+    }
+
+    function formatRemainingStoryTime(expiresAt) {
+      const diffMs = Math.max(0, Number(expiresAt) - Date.now());
+      const totalMins = Math.ceil(diffMs / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hrs > 0) return `متبقي ${hrs}س ${mins}د`;
+      return `متبقي ${mins}د`;
+    }
+
+    function pruneExpiredOwnStory() {
+      if (storyImg && (!storyExpiresAt || Date.now() > storyExpiresAt)) {
+        storyImg = "";
+        storyCaption = "";
+        storyExpiresAt = 0;
+        persistProfileLocal();
+      }
+    }
+
+    function triggerStoryGallery() {
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      document.getElementById("storyGalleryInput").value = "";
+      document.getElementById("storyGalleryInput").click();
+    }
+
+    async function handleQuickStoryGalleryPick(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressGalleryFile(file, 720, 0.72, async dataUrl => {
+        storyImg = dataUrl;
+        storyExpiresAt = Date.now() + STORY_TTL_MS;
+        persistProfileLocal();
+        renderUser();
+        renderMembers(true);
+        await saveAccountToCloud();
+        publishPresence();
+        playTone(720, 0.08);
+      });
+    }
+
+    function triggerChatGallery() {
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      document.getElementById("chatGalleryInput").value = "";
+      document.getElementById("chatGalleryInput").click();
+    }
+
+    async function handleChatGalleryPick(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressGalleryFile(file, 800, 0.72, async dataUrl => {
+        await pushCurrentChatMessage({
+          senderId: clientId,
+          senderHandle: uniqueHandle,
+          author: username,
+          avatar: avatarData || "",
+          role,
+          color: "#8c583a",
+          time: nowTime(),
+          createdAt: Date.now(),
+          text: "",
+          imageUrl: dataUrl,
+          replyTo: replyingTo,
+          reactions: {}
+        });
+        cancelReply();
+      });
+    }
+
+    function triggerGroupBgGallery() {
+      document.getElementById("groupBgGalleryInput").value = "";
+      document.getElementById("groupBgGalleryInput").click();
+    }
+
+    function handleGroupBgGalleryPick(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressGalleryFile(file, 640, 0.72, dataUrl => {
+        draftGroupBgData = dataUrl;
+        document.getElementById("groupBgPreviewBox").innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="غلاف" />`;
+      });
+    }
+
+    function clearGroupBg() {
+      draftGroupBgData = "";
+      document.getElementById("groupBgPreviewBox").textContent = "غلاف";
+    }
+
     function getCurrentActorId() {
-      return accountKey || clientId;
+      return accountKey || (uniqueHandle ? `usr_${uniqueHandle}` : clientId);
     }
 
     function isCurrentUserGroupAdmin() {
@@ -2113,13 +2364,29 @@
       document.getElementById("themeBtnLight").classList.toggle("active", theme === "theme-light");
     }
 
-    function openRoomGateModal(prefillCode = "") {
+    function setSearchMode(mode) {
+      searchMode = mode;
+      document.getElementById("tabSearchPerson").classList.toggle("active", mode === "person");
+      document.getElementById("tabSearchGroup").classList.toggle("active", mode === "group");
+      const input = document.getElementById("snapGroupSearchInput");
+      const topBtn = document.getElementById("searchActionTopBtn");
+      if (mode === "person") {
+        input.placeholder = "اكتب يوزر الشخص الفريد...";
+        topBtn.textContent = "بحث";
+      } else {
+        input.placeholder = "اكتب يوزر / رمز المجموعة...";
+        topBtn.textContent = "+ إنشاء";
+      }
+      runUnifiedSearch();
+    }
+
+    function openRoomGateModal(prefillMode = "person", prefillQuery = "") {
       const errBox = document.getElementById("roomErrorBox");
       errBox.textContent = "";
       errBox.classList.remove("show");
-      document.getElementById("snapGroupSearchInput").value = prefillCode;
+      document.getElementById("snapGroupSearchInput").value = prefillQuery;
       document.getElementById("roomGateModal").classList.add("show");
-      searchGroupSnapStyle();
+      setSearchMode(prefillMode);
       setTimeout(() => document.getElementById("snapGroupSearchInput").focus(), 50);
     }
 
@@ -2127,11 +2394,94 @@
       document.getElementById("roomGateModal").classList.remove("show");
     }
 
-    async function searchGroupSnapStyle() {
-      const q = normalizeGroupCode(document.getElementById("snapGroupSearchInput").value);
+    async function handleSearchTopAction() {
+      if (searchMode === "group") {
+        const q = normalizeGroupCode(document.getElementById("snapGroupSearchInput").value);
+        if (!q) return;
+        if (allGroupsIndex[q]) runUnifiedSearch();
+        else await createNewGroupAsAdmin(q);
+      } else {
+        runUnifiedSearch();
+      }
+    }
+
+    async function runUnifiedSearch() {
+      const rawInput = document.getElementById("snapGroupSearchInput").value;
       const container = document.getElementById("snapSearchResults");
       container.innerHTML = "";
 
+      if (searchMode === "person") {
+        const targetHandle = normalizeUniqueHandle(rawInput);
+        if (!targetHandle) {
+          container.innerHTML = `<div class="modal-hint">اكتب يوزر الشخص للبحث عنه وإرسال طلب إضافة.</div>`;
+          return;
+        }
+        if (targetHandle === uniqueHandle) {
+          container.innerHTML = `<div class="modal-hint">هذا يوزرك أنت (@${escapeHtml(targetHandle)}).</div>`;
+          return;
+        }
+
+        let personObj = allUsersIndex[targetHandle] || null;
+        if (!personObj) {
+          try {
+            const res = await fetch(`${DB_URL}/usernames_registry/${encodeURIComponent(targetHandle)}.json`);
+            personObj = await res.json();
+          } catch (e) {}
+        }
+
+        if (!personObj) {
+          container.innerHTML = `<div class="modal-hint">لا يوجد مستخدم بهذا اليوزر (@${escapeHtml(targetHandle)}).</div>`;
+          return;
+        }
+
+        const isFriend = Boolean(friendsMap && friendsMap[targetHandle]);
+        let outgoingStatus = null;
+        try {
+          const outRes = await fetch(`${DB_URL}/friend_requests/${encodeURIComponent(targetHandle)}/${encodeURIComponent(uniqueHandle)}.json`);
+          const outData = await outRes.json();
+          if (outData) outgoingStatus = outData.status || "pending";
+        } catch (e) {}
+
+        const card = document.createElement("div");
+        card.className = "snap-result-card";
+        card.innerHTML = `
+          <div class="snap-result-info">
+            <div class="snap-result-thumb">
+              ${personObj.avatar ? `<img src="${escapeHtml(personObj.avatar)}" alt="${escapeHtml(personObj.name)}" />` : escapeHtml((personObj.name || targetHandle).charAt(0))}
+            </div>
+            <div style="min-width:0;">
+              <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(personObj.name || targetHandle)}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">@${escapeHtml(targetHandle)}</div>
+            </div>
+          </div>
+          <div id="personSearchActionWrap"></div>
+        `;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "send-btn";
+
+        if (isFriend) {
+          btn.textContent = "مراسلة";
+          btn.onclick = () => {
+            closeRoomGateModal();
+            openDirectMessageWithFriend(targetHandle, personObj.name || targetHandle);
+          };
+        } else if (outgoingStatus === "pending") {
+          btn.className = "cancel-btn";
+          btn.textContent = "بانتظار القبول";
+          btn.disabled = true;
+        } else {
+          btn.textContent = "إضافة";
+          btn.onclick = () => sendFriendRequest(targetHandle, btn);
+        }
+
+        card.querySelector("#personSearchActionWrap").appendChild(btn);
+        container.appendChild(card);
+        return;
+      }
+
+      const q = normalizeGroupCode(rawInput);
       if (!q) {
         container.innerHTML = `<div class="modal-hint">اكتب يوزر المجموعة للبحث مثل السناب وإرسال طلب دخول للمشرف.</div>`;
         return;
@@ -2173,7 +2523,6 @@
         <div id="snapActionBtnWrap"></div>
       `;
 
-      const btnWrap = card.querySelector("#snapActionBtnWrap");
       const actionBtn = document.createElement("button");
       actionBtn.type = "button";
       actionBtn.className = "send-btn";
@@ -2196,12 +2545,224 @@
         actionBtn.onclick = () => sendJoinRequestToAdmin(q, actionBtn);
       }
 
-      btnWrap.appendChild(actionBtn);
+      card.querySelector("#snapActionBtnWrap").appendChild(actionBtn);
       container.appendChild(card);
     }
 
+    async function sendFriendRequest(targetHandle, btnEl) {
+      if (!username || !uniqueHandle) {
+        closeRoomGateModal();
+        openLoginModal();
+        return;
+      }
+      const cleanTarget = normalizeUniqueHandle(targetHandle);
+      if (!cleanTarget || cleanTarget === uniqueHandle) return;
+      try {
+        await fetch(`${DB_URL}/friend_requests/${encodeURIComponent(cleanTarget)}/${encodeURIComponent(uniqueHandle)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fromHandle: uniqueHandle,
+            fromName: username,
+            fromAvatar: avatarData || "",
+            status: "pending",
+            sentAt: Date.now()
+          })
+        });
+        btnEl.className = "cancel-btn";
+        btnEl.textContent = "بانتظار القبول";
+        btnEl.disabled = true;
+      } catch (e) {}
+    }
+
+    function openFriendRequestsModal() {
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      renderFriendRequestsList();
+      document.getElementById("friendRequestsModal").classList.add("show");
+    }
+
+    function closeFriendRequestsModal() {
+      document.getElementById("friendRequestsModal").classList.remove("show");
+    }
+
+    function renderFriendRequestsList() {
+      const box = document.getElementById("friendRequestsList");
+      box.innerHTML = "";
+      const incoming = Object.entries(friendRequestsMap || {}).filter(([, r]) => r && r.status === "pending");
+
+      if (!incoming.length) {
+        box.innerHTML = `<div class="modal-hint">لا توجد طلبات إضافة جديدة حالياً.</div>`;
+        return;
+      }
+
+      incoming.forEach(([fromH, reqObj]) => {
+        const cleanFrom = normalizeUniqueHandle(fromH);
+        const row = document.createElement("div");
+        row.className = "req-row";
+        row.innerHTML = `
+          <div>
+            <strong style="font-size:0.88rem;">${escapeHtml(reqObj.fromName || cleanFrom)}</strong>
+            <div style="font-size:0.73rem; color:var(--text-muted);">@${escapeHtml(cleanFrom)} يرسل طلب إضافة</div>
+          </div>
+          <div style="display:flex; gap:6px;"></div>
+        `;
+        const wrap = row.lastElementChild;
+
+        const acceptBtn = document.createElement("button");
+        acceptBtn.type = "button";
+        acceptBtn.className = "send-btn";
+        acceptBtn.style.padding = "5px 10px";
+        acceptBtn.style.fontSize = "0.76rem";
+        acceptBtn.textContent = "قبول";
+        acceptBtn.onclick = () => acceptFriendRequest(cleanFrom, reqObj.fromName || cleanFrom);
+
+        const declineBtn = document.createElement("button");
+        declineBtn.type = "button";
+        declineBtn.className = "cancel-btn";
+        declineBtn.style.padding = "5px 10px";
+        declineBtn.style.fontSize = "0.76rem";
+        declineBtn.textContent = "رفض";
+        declineBtn.onclick = () => declineFriendRequest(cleanFrom);
+
+        wrap.appendChild(acceptBtn);
+        wrap.appendChild(declineBtn);
+        box.appendChild(row);
+      });
+    }
+
+    async function acceptFriendRequest(fromHandle, fromName) {
+      if (!uniqueHandle || !fromHandle) return;
+      const peerInfo = allUsersIndex[fromHandle] || {};
+      const myFriendEntry = {
+        handle: fromHandle,
+        name: peerInfo.name || fromName || fromHandle,
+        avatar: peerInfo.avatar || "",
+        addedAt: Date.now()
+      };
+      const theirFriendEntry = {
+        handle: uniqueHandle,
+        name: username,
+        avatar: avatarData || "",
+        addedAt: Date.now()
+      };
+
+      friendsMap[fromHandle] = myFriendEntry;
+      delete friendRequestsMap[fromHandle];
+      updateFriendBadges();
+      renderFriendsSidebar();
+      renderFriendRequestsList();
+
+      try {
+        await Promise.all([
+          fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(fromHandle)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(myFriendEntry)
+          }),
+          fetch(`${DB_URL}/friends/${encodeURIComponent(fromHandle)}/${encodeURIComponent(uniqueHandle)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(theirFriendEntry)
+          }),
+          fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(fromHandle)}.json`, {
+            method: "DELETE"
+          })
+        ]);
+      } catch (e) {}
+    }
+
+    async function declineFriendRequest(fromHandle) {
+      if (!uniqueHandle || !fromHandle) return;
+      delete friendRequestsMap[fromHandle];
+      updateFriendBadges();
+      renderFriendRequestsList();
+      try {
+        await fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}/${encodeURIComponent(fromHandle)}.json`, {
+          method: "DELETE"
+        });
+      } catch (e) {}
+    }
+
+    function updateFriendBadges() {
+      const pendingCount = Object.values(friendRequestsMap || {}).filter(r => r && r.status === "pending").length;
+      ["friendReqBadgeDot", "friendReqTopBadge"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(pendingCount);
+        el.classList.toggle("show", pendingCount > 0);
+      });
+    }
+
+    function renderFriendsSidebar() {
+      const box = document.getElementById("dmFriendsList");
+      box.innerHTML = "";
+      const list = Object.entries(friendsMap || {}).filter(([, f]) => f && f.handle);
+      if (!list.length) {
+        box.innerHTML = `<div class="modal-hint" style="padding:2px 6px;">أضف أصدقاء بيوزرهم للدردشة الخاصة.</div>`;
+        return;
+      }
+      list.forEach(([h, f]) => {
+        const cleanH = normalizeUniqueHandle(h);
+        const liveUser = allUsersIndex[cleanH] || f;
+        const displayName = liveUser.name || f.name || cleanH;
+        const row = document.createElement("div");
+        row.className = "dm-friend-row" + (activeDmPeerHandle === cleanH ? " active" : "");
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <div class="mini-avatar">${renderAvatarMarkup(displayName, liveUser.avatar || f.avatar)}</div>
+            <div style="min-width:0;">
+              <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(displayName)}</div>
+              <div style="font-size:0.68rem; color:var(--text-muted);">@${escapeHtml(cleanH)}</div>
+            </div>
+          </div>
+          <span style="font-size:0.75rem; color:var(--brand);">💬</span>
+        `;
+        row.onclick = () => openDirectMessageWithFriend(cleanH, displayName);
+        box.appendChild(row);
+      });
+    }
+
+    async function openDirectMessageWithFriend(peerHandle, peerName = "") {
+      const cleanPeer = normalizeUniqueHandle(peerHandle);
+      if (!cleanPeer || !friendsMap[cleanPeer]) return;
+      activeDmPeerHandle = cleanPeer;
+      lastKnownCount = 0;
+      lastMessagesSignature = "";
+      lastPinSignature = "";
+      renderFriendsSidebar();
+      renderChannels();
+      await syncDmMessages();
+      renderMessages(true);
+      closeDrawers();
+    }
+
+    async function switchToGroupChannelView(chId) {
+      activeDmPeerHandle = null;
+      activeChannelId = chId;
+      lastKnownCount = 0;
+      lastMessagesSignature = "";
+      lastPinSignature = "";
+      renderFriendsSidebar();
+      renderChannels();
+      renderMessages(true);
+      await syncAllFromFirebase();
+      closeDrawers();
+    }
+
+    async function syncDmMessages() {
+      if (!uniqueHandle || !activeDmPeerHandle) return;
+      const threadId = getDmThreadId(uniqueHandle, activeDmPeerHandle);
+      try {
+        const res = await fetch(`${DB_URL}/dm_messages/${encodeURIComponent(threadId)}.json`);
+        const raw = await res.json();
+        const list = raw ? Object.entries(raw).map(([key, val]) => ({ key, ...val })) : [];
+        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        dmMessagesList = list;
+      } catch (e) {}
+    }
+
     async function createNewGroupAsAdmin(code) {
-      if (!username) {
+      if (!username || !uniqueHandle) {
         closeRoomGateModal();
         openLoginModal();
         return;
@@ -2241,18 +2802,8 @@
       await switchToGroupCode(clean, true);
     }
 
-    async function createOrOpenSearchedGroup() {
-      const q = normalizeGroupCode(document.getElementById("snapGroupSearchInput").value);
-      if (!q) return;
-      if (allGroupsIndex[q]) {
-        searchGroupSnapStyle();
-      } else {
-        await createNewGroupAsAdmin(q);
-      }
-    }
-
     async function sendJoinRequestToAdmin(groupCode, btnEl) {
-      if (!username) {
+      if (!username || !uniqueHandle) {
         closeRoomGateModal();
         openLoginModal();
         return;
@@ -2278,16 +2829,13 @@
     async function switchToGroupCode(code, forceReload = false) {
       const clean = normalizeGroupCode(code);
       if (!clean) return;
-      if (!forceReload && clean === activeGroupCode) return;
+      if (!forceReload && clean === activeGroupCode && !activeDmPeerHandle) return;
 
-      if (activeVoiceRoomId) {
-        await leaveVoiceRoom(true);
-      }
+      if (activeVoiceRoomId) await leaveVoiceRoom(true);
 
+      activeDmPeerHandle = null;
       activeGroupCode = clean;
-      if (!joinedGroups.includes(clean)) {
-        joinedGroups.unshift(clean);
-      }
+      if (!joinedGroups.includes(clean)) joinedGroups.unshift(clean);
       localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
       localStorage.setItem("majlis_active_group", activeGroupCode);
 
@@ -2306,6 +2854,7 @@
 
       updateRoomBanner();
       renderServers();
+      renderFriendsSidebar();
       renderMessages(true);
       renderMembers(true);
       renderVoiceRoomsList(true);
@@ -2351,30 +2900,27 @@
       errBox.textContent = "";
       errBox.classList.remove("show");
 
-      const canManage = isCurrentUserGroupAdmin() || (!groupMeta.adminKey && username);
       const hintEl = document.getElementById("groupAdminStatusHint");
       const nameInput = document.getElementById("groupNameInput");
-      const bgUrlInput = document.getElementById("groupBgUrlInput");
       const saveBtn = document.getElementById("saveGroupSettingsBtn");
 
       nameInput.value = groupMeta.name || `مجموعة ${activeGroupCode}`;
-      bgUrlInput.value = groupMeta.bgImage || "";
       draftGroupBgData = groupMeta.bgImage || "";
+      document.getElementById("groupBgPreviewBox").innerHTML = draftGroupBgData
+        ? `<img src="${escapeHtml(draftGroupBgData)}" alt="غلاف" />`
+        : "غلاف";
 
       if (isCurrentUserGroupAdmin()) {
         hintEl.textContent = "أنت المشرف الوحيد لهذه المجموعة ويمكنك تعديل الاسم والخلفية وإدارة طلبات الدخول.";
         nameInput.disabled = false;
-        bgUrlInput.disabled = false;
         saveBtn.disabled = false;
       } else if (!groupMeta.adminKey && username) {
         hintEl.textContent = "هذه المجموعة لا تملك مشرفاً بعد؛ بحفظ الإعدادات تصبح أنت المشرف الوحيد لها.";
         nameInput.disabled = false;
-        bgUrlInput.disabled = false;
         saveBtn.disabled = false;
       } else {
         hintEl.textContent = `الصلاحية للمشرف فقط (${groupMeta.adminName || "المشرف"}). لا يمكنك تعديل الإعدادات.`;
         nameInput.disabled = true;
-        bgUrlInput.disabled = true;
         saveBtn.disabled = true;
       }
 
@@ -2386,30 +2932,13 @@
       document.getElementById("groupSettingsModal").classList.remove("show");
     }
 
-    function handleGroupBgFile(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        draftGroupBgData = reader.result;
-        document.getElementById("groupBgUrlInput").value = "";
-      };
-      reader.readAsDataURL(file);
-    }
-
     async function saveGroupSettings() {
-      if (!username) {
-        openLoginModal();
-        return;
-      }
-      if (!isCurrentUserGroupAdmin() && groupMeta.adminKey) {
-        return;
-      }
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      if (!isCurrentUserGroupAdmin() && groupMeta.adminKey) return;
 
       const actor = getCurrentActorId();
       const nextName = document.getElementById("groupNameInput").value.trim() || `مجموعة ${activeGroupCode}`;
-      const typedBg = document.getElementById("groupBgUrlInput").value.trim();
-      const nextBg = typedBg || draftGroupBgData || "";
+      const nextBg = draftGroupBgData || "";
 
       const updatedMeta = {
         name: nextName,
@@ -2515,40 +3044,49 @@
     }
 
     async function addNewChannel() {
-      if (!username) {
-        openLoginModal();
-        return;
-      }
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
       const chName = prompt("اسم الخانة الجديدة:");
       if (!chName || !chName.trim()) return;
       const cleanName = chName.trim().slice(0, 24);
       const id = "ch_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
-      channels.push({
-        id,
-        name: cleanName,
-        topic: `خانة ${cleanName} داخل المجموعة`
-      });
+      channels.push({ id, name: cleanName, topic: `خانة ${cleanName} داخل المجموعة` });
+      activeDmPeerHandle = null;
       activeChannelId = id;
       renderChannels();
       renderMessages(true);
       await saveChannelsToFirebase();
     }
 
-    async function renameChannel(chId, ev) {
-      ev.stopPropagation();
+    function openChannelCustomizeModal(chId) {
       const ch = channels.find(c => c.id === chId);
       if (!ch) return;
-      const nextName = prompt("تسمية الخانة:", ch.name);
-      if (!nextName || !nextName.trim()) return;
-      ch.name = nextName.trim().slice(0, 24);
+      customizingChannelId = chId;
+      document.getElementById("customChNameInput").value = ch.name;
+      document.getElementById("customChTopicInput").value = ch.topic || "";
+      document.getElementById("channelCustomizeModal").classList.add("show");
+      playTone(620, 0.06);
+    }
+
+    function closeChannelCustomizeModal() {
+      customizingChannelId = null;
+      document.getElementById("channelCustomizeModal").classList.remove("show");
+    }
+
+    async function saveCustomChannel() {
+      const ch = channels.find(c => c.id === customizingChannelId);
+      if (!ch) return;
+      const nextName = document.getElementById("customChNameInput").value.trim();
+      const nextTopic = document.getElementById("customChTopicInput").value.trim();
+      if (nextName) ch.name = nextName.slice(0, 24);
+      ch.topic = nextTopic || `خانة ${ch.name} داخل المجموعة`;
+      closeChannelCustomizeModal();
       renderChannels();
       renderMessages(true);
       await saveChannelsToFirebase();
     }
 
-    async function moveChannel(chId, dir, ev) {
-      ev.stopPropagation();
-      const idx = channels.findIndex(c => c.id === chId);
+    async function moveCustomChannel(dir) {
+      const idx = channels.findIndex(c => c.id === customizingChannelId);
       const targetIdx = idx + dir;
       if (idx < 0 || targetIdx < 0 || targetIdx >= channels.length) return;
       const temp = channels[idx];
@@ -2558,25 +3096,19 @@
       await saveChannelsToFirebase();
     }
 
-    async function deleteChannel(chId, ev) {
-      ev.stopPropagation();
+    async function deleteCustomChannel() {
+      if (!customizingChannelId) return;
       if (channels.length <= 1) {
         alert("يجب بقاء خانة واحدة على الأقل.");
         return;
       }
-      if (!confirm("هل تريد حذف هذه الخانة؟")) return;
-      channels = channels.filter(c => c.id !== chId);
-      if (activeChannelId === chId) {
-        activeChannelId = channels[0].id;
-      }
+      const idToDel = customizingChannelId;
+      channels = channels.filter(c => c.id !== idToDel);
+      if (activeChannelId === idToDel) activeChannelId = channels[0].id;
+      closeChannelCustomizeModal();
       renderChannels();
       renderMessages(true);
       await saveChannelsToFirebase();
-    }
-
-    function sanitizeAccountKey(rawName) {
-      const cleaned = String(rawName || "").trim().toLowerCase().replace(/[^a-z0-9_\u0600-\u06FF-]/g, "_");
-      return cleaned || ("acc_" + clientId);
     }
 
     function openLoginModal(errorMsg = "") {
@@ -2588,57 +3120,79 @@
         errBox.textContent = "";
         errBox.classList.remove("show");
       }
-      document.getElementById("loginUsernameInput").value = username || "";
+      document.getElementById("loginUsernameInput").value = uniqueHandle || "";
       document.getElementById("loginPasscodeInput").value = "";
-      document.getElementById("loginStatusHint").textContent = "جاهز للدخول";
+      document.getElementById("loginStatusHint").textContent = "جاهز";
       document.getElementById("loginModal").classList.add("show");
       setTimeout(() => document.getElementById("loginUsernameInput").focus(), 50);
     }
 
     async function submitLoginAccount(e) {
       e.preventDefault();
-      const rawName = document.getElementById("loginUsernameInput").value.trim();
+      const rawHandle = document.getElementById("loginUsernameInput").value.trim();
       const passcode = document.getElementById("loginPasscodeInput").value;
-      if (!rawName) return;
+      const cleanHandle = normalizeUniqueHandle(rawHandle);
+      if (!cleanHandle || cleanHandle.length < 2) {
+        openLoginModal("اكتب يوزر صحيح (حروف أو أرقام أو _ بدون مسافات).");
+        return;
+      }
 
-      const accId = sanitizeAccountKey(rawName);
+      const accId = `usr_${cleanHandle}`;
       const submitBtn = document.getElementById("loginSubmitBtn");
       const statusHint = document.getElementById("loginStatusHint");
       submitBtn.disabled = true;
-      statusHint.textContent = "جاري التحقق من الحساب...";
+      statusHint.textContent = "جاري التحقق من اليوزر...";
 
       let existingAcc = null;
+      let registryRecord = null;
       try {
-        const res = await fetch(`${DB_URL}/accounts/${encodeURIComponent(accId)}.json`);
-        existingAcc = await res.json();
+        const [accRes, regRes] = await Promise.all([
+          fetch(`${DB_URL}/accounts/${encodeURIComponent(accId)}.json`),
+          fetch(`${DB_URL}/usernames_registry/${encodeURIComponent(cleanHandle)}.json`)
+        ]);
+        existingAcc = await accRes.json();
+        registryRecord = await regRes.json();
       } catch (err) {}
 
-      if (existingAcc) {
-        if (existingAcc.passcode && existingAcc.passcode !== passcode) {
-          submitBtn.disabled = false;
-          statusHint.textContent = "تعذر الدخول";
-          openLoginModal("الرمز السري للحساب غير صحيح.");
-          return;
+      if (existingAcc || registryRecord) {
+        const ownerDevice = existingAcc?.deviceId || registryRecord?.deviceId || "";
+        const storedPass = existingAcc?.passcode || "";
+        const isSameDevice = ownerDevice && ownerDevice === clientId;
+
+        if (!isSameDevice) {
+          if (!storedPass || storedPass !== passcode) {
+            submitBtn.disabled = false;
+            statusHint.textContent = "اليوزر محجوز";
+            openLoginModal(`اليوزر (@${cleanHandle}) محجوز لشخص آخر، اختر يوزراً مختلفاً أو أدخل الرمز الصحيح.`);
+            return;
+          }
         }
+
+        uniqueHandle = cleanHandle;
         accountKey = accId;
-        username = existingAcc.name || rawName;
-        avatarData = existingAcc.avatar || "";
-        role = existingAcc.role || "عضو";
-        presenceState = existingAcc.presenceState || "online";
-        activity = existingAcc.activity || "متصل الآن 🚀";
-        bioText = existingAcc.bio || "";
-        storyText = existingAcc.storyText || "";
-        storyImg = existingAcc.storyImg || "";
+        username = existingAcc?.name || registryRecord?.name || cleanHandle;
+        avatarData = existingAcc?.avatar || registryRecord?.avatar || "";
+        role = existingAcc?.role || "عضو";
+        presenceState = existingAcc?.presenceState || "online";
+        activity = existingAcc?.activity || "متصل الآن 🚀";
+        bioText = existingAcc?.bio || "";
+        storyImg = existingAcc?.storyImg || "";
+        storyCaption = existingAcc?.storyCaption || "";
+        storyExpiresAt = Number(existingAcc?.storyExpiresAt || "0");
+        pruneExpiredOwnStory();
+        await saveAccountToCloud(storedPass || passcode);
       } else {
+        uniqueHandle = cleanHandle;
         accountKey = accId;
-        username = rawName;
+        username = cleanHandle;
         avatarData = "";
         role = "عضو";
         presenceState = "online";
         activity = "متصل الآن 🚀";
         bioText = "";
-        storyText = "";
         storyImg = "";
+        storyCaption = "";
+        storyExpiresAt = 0;
         await saveAccountToCloud(passcode);
       }
 
@@ -2649,41 +3203,63 @@
       renderMembers(true);
       renderTeamsStage(true);
       publishPresence();
+      syncAllFromFirebase();
       if (activeVoiceRoomId) publishVoicePresence();
     }
 
     async function saveAccountToCloud(newPasscode = undefined) {
-      if (!accountKey || !username) return;
+      if (!accountKey || !uniqueHandle || !username) return;
+      pruneExpiredOwnStory();
       let existingPasscode = "";
       try {
         const res = await fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}/passcode.json`);
         existingPasscode = (await res.json()) || "";
       } catch (e) {}
 
+      const resolvedPass = newPasscode !== undefined ? newPasscode : existingPasscode;
       const payload = {
         accountKey,
+        handle: uniqueHandle,
+        deviceId: clientId,
         name: username,
         avatar: avatarData || "",
         role,
         presenceState,
         activity,
         bio: bioText || "",
-        storyText: storyText || "",
         storyImg: storyImg || "",
-        passcode: newPasscode !== undefined ? newPasscode : existingPasscode,
+        storyCaption: storyCaption || "",
+        storyExpiresAt: storyExpiresAt || 0,
+        passcode: resolvedPass,
+        updatedAt: Date.now()
+      };
+
+      const indexPayload = {
+        handle: uniqueHandle,
+        deviceId: clientId,
+        name: username,
+        avatar: avatarData || "",
         updatedAt: Date.now()
       };
 
       try {
-        await fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        await Promise.all([
+          fetch(`${DB_URL}/accounts/${encodeURIComponent(accountKey)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }),
+          fetch(`${DB_URL}/usernames_registry/${encodeURIComponent(uniqueHandle)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(indexPayload)
+          })
+        ]);
       } catch (e) {}
     }
 
     function persistProfileLocal() {
+      localStorage.setItem("majlis_unique_handle", uniqueHandle);
       localStorage.setItem("majlis_account_key", accountKey);
       localStorage.setItem("majlis_username", username);
       localStorage.setItem("majlis_avatar", avatarData);
@@ -2691,26 +3267,31 @@
       localStorage.setItem("majlis_presence_state", presenceState);
       localStorage.setItem("majlis_activity", activity);
       localStorage.setItem("majlis_bio", bioText);
-      localStorage.setItem("majlis_story_text", storyText);
       localStorage.setItem("majlis_story_img", storyImg);
+      localStorage.setItem("majlis_story_caption", storyCaption);
+      localStorage.setItem("majlis_story_expires", String(storyExpiresAt || 0));
     }
 
     async function logoutAccount() {
-      if (activeVoiceRoomId) {
-        await leaveVoiceRoom(true);
-      }
+      if (activeVoiceRoomId) await leaveVoiceRoom(true);
+      uniqueHandle = "";
       accountKey = "";
+      activeDmPeerHandle = null;
       username = "";
       avatarData = "";
       role = "عضو";
       presenceState = "online";
       activity = "متصل الآن 🚀";
       bioText = "";
-      storyText = "";
       storyImg = "";
-      ["majlis_account_key", "majlis_username", "majlis_avatar", "majlis_role", "majlis_presence_state", "majlis_activity", "majlis_bio", "majlis_story_text", "majlis_story_img"].forEach(k => localStorage.removeItem(k));
+      storyCaption = "";
+      storyExpiresAt = 0;
+      friendsMap = {};
+      friendRequestsMap = {};
+      ["majlis_unique_handle", "majlis_account_key", "majlis_username", "majlis_avatar", "majlis_role", "majlis_presence_state", "majlis_activity", "majlis_bio", "majlis_story_img", "majlis_story_caption", "majlis_story_expires"].forEach(k => localStorage.removeItem(k));
       document.getElementById("profileModal").classList.remove("show");
       renderUser();
+      renderFriendsSidebar();
       openLoginModal();
     }
 
@@ -2724,66 +3305,62 @@
 
     function updateAvatarPreview() {
       const nameVal = document.getElementById("modalNameInput").value || username || "م";
-      const box = document.getElementById("avatarPreviewBox");
-      box.innerHTML = renderAvatarMarkup(nameVal, draftAvatarData);
+      document.getElementById("avatarPreviewBox").innerHTML = renderAvatarMarkup(nameVal, draftAvatarData);
+    }
+
+    function updateStoryModalPreview() {
+      const imgEl = document.getElementById("modalStoryPreviewImg");
+      const hintEl = document.getElementById("modalStoryTimerHint");
+      const active = getActiveStory(storyImg, storyExpiresAt);
+      if (active) {
+        imgEl.src = active.img;
+        imgEl.style.display = "block";
+        hintEl.textContent = `ستوري نشط • ${formatRemainingStoryTime(active.expiresAt)}`;
+      } else {
+        imgEl.src = "";
+        imgEl.style.display = "none";
+        hintEl.textContent = "اضغط على (+) عند صورتك لاختيار صورة من المعرض لمدة 24 ساعة";
+      }
     }
 
     function handleAvatarFileChange(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const size = 160;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          const minSide = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
-          draftAvatarData = canvas.toDataURL("image/jpeg", 0.78);
-          document.getElementById("modalAvatarUrlInput").value = "";
-          updateAvatarPreview();
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handleAvatarUrlInput(e) {
-      draftAvatarData = e.target.value.trim();
-      updateAvatarPreview();
+      compressGalleryFile(file, 180, 0.78, dataUrl => {
+        draftAvatarData = dataUrl;
+        updateAvatarPreview();
+      });
     }
 
     function clearAvatarPhoto() {
       draftAvatarData = "";
       document.getElementById("modalAvatarFileInput").value = "";
-      document.getElementById("modalAvatarUrlInput").value = "";
       updateAvatarPreview();
     }
 
     function clearMyStory() {
-      document.getElementById("modalStoryTextInput").value = "";
-      document.getElementById("modalStoryImgInput").value = "";
+      storyImg = "";
+      storyCaption = "";
+      storyExpiresAt = 0;
+      document.getElementById("modalStoryCaptionInput").value = "";
+      updateStoryModalPreview();
     }
 
     function openProfileModal() {
-      if (!username) {
-        openLoginModal();
-        return;
-      }
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
+      pruneExpiredOwnStory();
       draftAvatarData = avatarData || "";
+
+      document.getElementById("profileUniqueHandleLabel").textContent = `اليوزر الفريد: @${uniqueHandle}`;
       document.getElementById("modalNameInput").value = username;
       document.getElementById("modalAvatarFileInput").value = "";
-      document.getElementById("modalAvatarUrlInput").value = avatarData && avatarData.startsWith("http") ? avatarData : "";
       document.getElementById("modalRoleInput").value = role;
       document.getElementById("modalPresenceInput").value = presenceState;
       document.getElementById("modalActivityInput").value = activity;
       document.getElementById("modalBioInput").value = bioText;
-      document.getElementById("modalStoryTextInput").value = storyText;
-      document.getElementById("modalStoryImgInput").value = storyImg;
+      document.getElementById("modalStoryCaptionInput").value = storyCaption;
       updateAvatarPreview();
+      updateStoryModalPreview();
       document.getElementById("profileModal").classList.add("show");
       setTimeout(() => document.getElementById("modalNameInput").focus(), 50);
     }
@@ -2793,14 +3370,12 @@
       const val = document.getElementById("modalNameInput").value.trim();
       if (!val) return;
       username = val;
-      if (!accountKey) accountKey = sanitizeAccountKey(val);
       avatarData = draftAvatarData;
       role = document.getElementById("modalRoleInput").value;
       presenceState = document.getElementById("modalPresenceInput").value;
       activity = document.getElementById("modalActivityInput").value.trim() || "متصل الآن 🚀";
       bioText = document.getElementById("modalBioInput").value.trim();
-      storyText = document.getElementById("modalStoryTextInput").value.trim();
-      storyImg = document.getElementById("modalStoryImgInput").value.trim();
+      storyCaption = document.getElementById("modalStoryCaptionInput").value.trim();
 
       persistProfileLocal();
       document.getElementById("profileModal").classList.remove("show");
@@ -2815,29 +3390,51 @@
     function openMemberCardModal(memberObj) {
       selectedMemberForCard = memberObj;
       document.getElementById("memberCardAvatar").innerHTML = renderAvatarMarkup(memberObj.name, memberObj.avatar);
-      document.getElementById("memberCardName").textContent = memberObj.name;
+      document.getElementById("memberCardName").textContent = `${memberObj.name} ${memberObj.handle ? `(@${memberObj.handle})` : ""}`;
       document.getElementById("memberCardRole").textContent = memberObj.role || "عضو";
       document.getElementById("memberCardActivity").textContent = memberObj.activity || "متصل الآن";
       document.getElementById("memberCardBio").textContent = memberObj.bio || "لا توجد سيرة ذاتية مكتوبة.";
 
       const storyBox = document.getElementById("memberCardStoryBox");
-      const storyTextEl = document.getElementById("memberCardStoryText");
       const storyImgEl = document.getElementById("memberCardStoryImg");
+      const storyCapEl = document.getElementById("memberCardStoryCaption");
+      const storyRemEl = document.getElementById("memberCardStoryRemaining");
+      const activeStory = getActiveStory(memberObj.storyImg, memberObj.storyExpiresAt, memberObj.storyCaption);
 
-      if (memberObj.storyText || memberObj.storyImg) {
+      if (activeStory) {
         storyBox.style.display = "flex";
-        storyTextEl.textContent = memberObj.storyText || "";
-        if (memberObj.storyImg) {
-          storyImgEl.src = memberObj.storyImg;
-          storyImgEl.style.display = "block";
-        } else {
-          storyImgEl.style.display = "none";
-        }
+        storyImgEl.src = activeStory.img;
+        storyImgEl.style.display = "block";
+        storyCapEl.textContent = activeStory.caption || "";
+        storyCapEl.style.display = activeStory.caption ? "block" : "none";
+        storyRemEl.textContent = formatRemainingStoryTime(activeStory.expiresAt);
       } else {
         storyBox.style.display = "none";
       }
 
+      const friendBtn = document.getElementById("memberCardFriendBtn");
+      if (!memberObj.handle || memberObj.handle === uniqueHandle) {
+        friendBtn.style.display = "none";
+      } else if (friendsMap[memberObj.handle]) {
+        friendBtn.style.display = "inline-block";
+        friendBtn.textContent = "مراسلة خاصة";
+      } else {
+        friendBtn.style.display = "inline-block";
+        friendBtn.textContent = "إضافة";
+      }
+
       document.getElementById("memberCardModal").classList.add("show");
+    }
+
+    async function handleMemberCardFriendAction() {
+      if (!selectedMemberForCard || !selectedMemberForCard.handle) return;
+      const h = selectedMemberForCard.handle;
+      if (friendsMap[h]) {
+        hideMemberCardModal();
+        openDirectMessageWithFriend(h, selectedMemberForCard.name);
+        return;
+      }
+      await sendFriendRequest(h, document.getElementById("memberCardFriendBtn"));
     }
 
     function hideMemberCardModal() {
@@ -2846,15 +3443,6 @@
 
     function closeMemberCardModal(e) {
       if (e.target.id === "memberCardModal") hideMemberCardModal();
-    }
-
-    function mentionSelectedMember() {
-      if (!selectedMemberForCard) return;
-      const input = document.getElementById("msgInput");
-      input.value = (input.value ? input.value + " " : "") + `@${selectedMemberForCard.name} `;
-      hideMemberCardModal();
-      closeDrawers();
-      input.focus();
     }
 
     function getAggregateVoiceLinkState() {
@@ -3113,7 +3701,7 @@
     }
 
     async function joinVoiceRoom(roomId, roomLabel) {
-      if (!username) { openLoginModal(); return; }
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
       unlockRemoteAudios();
       if (activeVoiceRoomId === roomId) {
         teamsMinimized = false;
@@ -3185,7 +3773,7 @@
         await fetch(`${DB_URL}/${getRoomBasePath()}/voice_rooms/${activeVoiceRoomId}/${clientId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: username, avatar: avatarData || "", muted: voiceMuted, updatedAt: Date.now() })
+          body: JSON.stringify({ name: username, handle: uniqueHandle, avatar: avatarData || "", muted: voiceMuted, updatedAt: Date.now() })
         });
       } catch (e) {}
     }
@@ -3240,39 +3828,6 @@
       fillBox("voiceUsersGaming", gamingList);
     }
 
-    function openImageModal() {
-      if (!username) { openLoginModal(); return; }
-      document.getElementById("modalImageInput").value = "";
-      document.getElementById("modalImageCaption").value = "";
-      document.getElementById("imageModal").classList.add("show");
-    }
-
-    function closeImageModal() {
-      document.getElementById("imageModal").classList.remove("show");
-    }
-
-    async function sendImageFromModal(e) {
-      e.preventDefault();
-      const url = document.getElementById("modalImageInput").value.trim();
-      const caption = document.getElementById("modalImageCaption").value.trim();
-      if (!url) return;
-      closeImageModal();
-      await pushMessageObj(activeChannelId, {
-        senderId: clientId,
-        author: username,
-        avatar: avatarData || "",
-        role,
-        color: "#8c583a",
-        time: nowTime(),
-        createdAt: Date.now(),
-        text: caption,
-        imageUrl: url,
-        replyTo: replyingTo,
-        reactions: {}
-      });
-      cancelReply();
-    }
-
     function insertMention() {
       const names = Object.values(onlineUsers).filter(u => u && u.name && u.name !== username).map(u => u.name);
       const input = document.getElementById("msgInput");
@@ -3313,19 +3868,12 @@
       } catch (e) {}
     }
 
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      localStorage.setItem("majlis_sound", soundEnabled);
-      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
-      if (soundEnabled) playTone(660, 0.08);
-    }
-
     function renderServers() {
       const bar = document.getElementById("serversBar");
       bar.innerHTML = "";
       joinedGroups.forEach(code => {
         const btn = document.createElement("div");
-        btn.className = "server-icon" + (code === activeGroupCode ? " active" : "");
+        btn.className = "server-icon" + (!activeDmPeerHandle && code === activeGroupCode ? " active" : "");
         btn.title = `المجموعة: ${code}`;
         const meta = code === activeGroupCode ? groupMeta : allGroupsIndex[code];
         if (meta && meta.bgImage) {
@@ -3344,9 +3892,9 @@
       const addBtn = document.createElement("div");
       addBtn.className = "server-icon";
       addBtn.style.fontSize = "1.1rem";
-      addBtn.title = "بحث عن مجموعة أو إنشاء مجموعة";
+      addBtn.title = "بحث عن شخص أو مجموعة";
       addBtn.textContent = "+";
-      addBtn.onclick = () => openRoomGateModal();
+      addBtn.onclick = () => openRoomGateModal("group");
       bar.appendChild(addBtn);
     }
 
@@ -3356,64 +3904,78 @@
       if (!channels.some(c => c.id === activeChannelId) && channels.length) {
         activeChannelId = channels[0].id;
       }
-      channels.forEach((ch, idx) => {
+      channels.forEach(ch => {
         const div = document.createElement("div");
-        div.className = "channel-item" + (ch.id === activeChannelId ? " active" : "");
-        div.innerHTML = `
-          <div class="channel-item-left"><span>#</span> <span class="channel-name-span">${escapeHtml(ch.name)}</span></div>
-          <div class="channel-controls">
-            ${idx > 0 ? `<button type="button" class="ch-mini-btn" title="لأعلى" onclick="moveChannel('${ch.id}', -1, event)">▲</button>` : ""}
-            ${idx < channels.length - 1 ? `<button type="button" class="ch-mini-btn" title="لأسفل" onclick="moveChannel('${ch.id}', 1, event)">▼</button>` : ""}
-            <button type="button" class="ch-mini-btn" title="تسمية" onclick="renameChannel('${ch.id}', event)">✏️</button>
-            <button type="button" class="ch-mini-btn" title="حذف" onclick="deleteChannel('${ch.id}', event)">🗑️</button>
-          </div>
-        `;
-        div.onclick = () => {
-          activeChannelId = ch.id;
-          lastKnownCount = 0;
-          lastMessagesSignature = "";
-          lastPinSignature = "";
-          renderChannels();
-          renderMessages(true);
-          syncAllFromFirebase();
-          closeDrawers();
+        div.className = "channel-item" + (!activeDmPeerHandle && ch.id === activeChannelId ? " active" : "");
+        div.innerHTML = `<div class="channel-item-left"><span>#</span> <span class="channel-name-span">${escapeHtml(ch.name)}</span></div>`;
+
+        let pressTimer = null;
+        let longPressTriggered = false;
+
+        const startLongPress = () => {
+          longPressTriggered = false;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            longPressTriggered = true;
+            openChannelCustomizeModal(ch.id);
+          }, 550);
         };
+
+        const cancelLongPress = () => clearTimeout(pressTimer);
+
+        div.addEventListener("pointerdown", startLongPress);
+        div.addEventListener("pointerup", cancelLongPress);
+        div.addEventListener("pointerleave", cancelLongPress);
+        div.addEventListener("contextmenu", e => {
+          e.preventDefault();
+          openChannelCustomizeModal(ch.id);
+        });
+
+        div.onclick = () => {
+          if (longPressTriggered) {
+            longPressTriggered = false;
+            return;
+          }
+          switchToGroupChannelView(ch.id);
+        };
+
         list.appendChild(div);
       });
     }
 
     function renderUser() {
-      const display = username || "تسجيل الدخول";
+      pruneExpiredOwnStory();
+      const display = username ? `${username}${uniqueHandle ? ` (@${uniqueHandle})` : ""}` : "تسجيل الدخول";
       document.getElementById("myName").textContent = display;
+      const hasStory = Boolean(getActiveStory(storyImg, storyExpiresAt));
       document.getElementById("myActivity").textContent = username
-        ? (storyText ? `✨ ${storyText}` : (bioText ? `${role} • ${bioText}` : `${role} • ${activity}`))
-        : "اضغط للدخول أو إنشاء حساب";
-      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
+        ? (hasStory ? `✨ ستوري (${formatRemainingStoryTime(storyExpiresAt)})` : (bioText ? `${role} • ${bioText}` : `${role} • ${activity}`))
+        : "اضغط للدخول أو حجز اليوزر";
       applyThemeClasses();
-      const hasStory = Boolean(storyText || storyImg);
-      document.getElementById("myAvatar").innerHTML = `
-        <div class="avatar-inner">${renderAvatarMarkup(username || "؟", avatarData)}</div>
-        <span class="status-dot ${presenceState}"></span>
-      `;
+      document.getElementById("myAvatarInner").innerHTML = renderAvatarMarkup(username || "؟", avatarData);
+      document.getElementById("myStatusDot").className = `status-dot ${presenceState}`;
       document.getElementById("myAvatar").classList.toggle("has-story", hasStory);
     }
 
     async function publishPresence() {
-      if (!username) return;
+      if (!username || !uniqueHandle) return;
+      pruneExpiredOwnStory();
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             accountKey: getCurrentActorId(),
+            handle: uniqueHandle,
             name: username,
             avatar: avatarData || "",
             role,
             presenceState,
             activity,
             bio: bioText || "",
-            storyText: storyText || "",
             storyImg: storyImg || "",
+            storyCaption: storyCaption || "",
+            storyExpiresAt: storyExpiresAt || 0,
             updatedAt: Date.now()
           })
         });
@@ -3421,7 +3983,7 @@
     }
 
     async function notifyTyping() {
-      if (!username) return;
+      if (!username || activeDmPeerHandle) return;
       const now = Date.now();
       if (now - lastTypingSent < 2200) return;
       lastTypingSent = now;
@@ -3436,9 +3998,11 @@
 
     function renderTypingIndicator() {
       const now = Date.now();
-      const activeTypers = Object.entries(typingUsers)
-        .filter(([id, t]) => id !== clientId && t && t.name && (now - (t.updatedAt || 0) < 4000))
-        .map(([, t]) => t.name);
+      const activeTypers = activeDmPeerHandle
+        ? []
+        : Object.entries(typingUsers)
+            .filter(([id, t]) => id !== clientId && t && t.name && (now - (t.updatedAt || 0) < 4000))
+            .map(([, t]) => t.name);
       const text = activeTypers.length ? `${activeTypers.join("، ")} يكتب الآن...` : "";
       if (text === lastTypingText) return;
       lastTypingText = text;
@@ -3455,32 +4019,39 @@
           const isGroupAdmin = Boolean(groupMeta.adminKey && groupMeta.adminKey === actorId);
           return {
             id,
+            handle: isMe ? uniqueHandle : normalizeUniqueHandle(u.handle || ""),
             name: isMe ? (username || u.name) : u.name,
             avatar: isMe ? avatarData : (u.avatar || ""),
             role: isGroupAdmin ? "مشرف المجموعة" : (isMe ? role : (u.role || "عضو")),
             presenceState: isMe ? presenceState : (u.presenceState || "online"),
             activity: isMe ? activity : (u.activity || "متصل الآن"),
             bio: isMe ? bioText : (u.bio || ""),
-            storyText: isMe ? storyText : (u.storyText || ""),
-            storyImg: isMe ? storyImg : (u.storyImg || "")
+            storyImg: isMe ? storyImg : (u.storyImg || ""),
+            storyCaption: isMe ? storyCaption : (u.storyCaption || ""),
+            storyExpiresAt: isMe ? storyExpiresAt : Number(u.storyExpiresAt || "0")
           };
         });
 
       if (username && !activeList.some(u => u.id === clientId)) {
         activeList.unshift({
           id: clientId,
+          handle: uniqueHandle,
           name: username,
           avatar: avatarData,
           role: isCurrentUserGroupAdmin() ? "مشرف المجموعة" : role,
           presenceState,
           activity,
           bio: bioText,
-          storyText,
-          storyImg
+          storyImg,
+          storyCaption,
+          storyExpiresAt
         });
       }
 
-      const sig = activeList.map(u => `${u.id}|${u.name}|${u.avatar ? 1 : 0}|${u.role}|${u.presenceState}|${u.activity}|${u.bio}|${u.storyText}|${u.storyImg ? 1 : 0}`).join(";;");
+      const sig = activeList.map(u => {
+        const st = getActiveStory(u.storyImg, u.storyExpiresAt, u.storyCaption);
+        return `${u.id}|${u.handle}|${u.name}|${u.avatar ? 1 : 0}|${u.role}|${u.presenceState}|${u.activity}|${u.bio}|${st ? 1 : 0}|${st ? st.caption : ""}`;
+      }).join(";;");
       if (!force && sig === lastMembersSignature) return;
       lastMembersSignature = sig;
 
@@ -3498,19 +4069,19 @@
         container.appendChild(heading);
 
         list.forEach(u => {
-          const hasStory = Boolean(u.storyText || u.storyImg);
+          const activeStory = getActiveStory(u.storyImg, u.storyExpiresAt, u.storyCaption);
           const div = document.createElement("div");
           div.className = "member-item";
           div.onclick = () => openMemberCardModal(u);
           div.innerHTML = `
-            <div class="avatar ${hasStory ? "has-story" : ""}" style="background:#8c583a;">
+            <div class="avatar ${activeStory ? "has-story" : ""}" style="background:#8c583a;">
               <div class="avatar-inner">${renderAvatarMarkup(u.name, u.avatar)}</div>
               <span class="status-dot ${escapeHtml(u.presenceState)}"></span>
             </div>
             <div class="member-details">
               <strong>${escapeHtml(u.name)} <span class="role-badge">${escapeHtml(u.role)}</span></strong>
-              <small>${escapeHtml(u.activity)}</small>
-              ${hasStory ? `<div class="member-story-pill">✨ ستوري: ${escapeHtml(u.storyText || "صورة ستوري")}</div>` : ""}
+              <small>${escapeHtml(u.handle ? `@${u.handle}` : u.activity)}</small>
+              ${activeStory ? `<div class="member-story-pill">✨ ستوري • ${escapeHtml(activeStory.caption || "صورة")}</div>` : ""}
             </div>
           `;
           container.appendChild(div);
@@ -3522,6 +4093,10 @@
     }
 
     function renderPinnedBar(chId, force = false) {
+      if (activeDmPeerHandle) {
+        document.getElementById("pinnedBar").classList.remove("show");
+        return;
+      }
       const pinned = pinnedByChannel[chId];
       const pinSig = pinned ? `${chId}|${pinned.key}|${pinned.author}|${pinned.text}` : `${chId}|none`;
       if (!force && pinSig === lastPinSignature) return;
@@ -3535,6 +4110,7 @@
     }
 
     async function pinMessage(msgKey) {
+      if (activeDmPeerHandle) return;
       const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
       if (!msg) return;
       const payload = { key: msg.key, author: msg.author, text: msg.text || "صورة" };
@@ -3561,7 +4137,8 @@
     }
 
     async function editMessage(msgKey) {
-      const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
+      const sourceList = activeDmPeerHandle ? dmMessagesList : (messagesByChannel[activeChannelId] || []);
+      const msg = sourceList.find(m => m.key === msgKey);
       if (!msg || msg.senderId !== clientId) return;
       const nextText = prompt("تعديل الرسالة:", msg.text || "");
       if (nextText === null) return;
@@ -3570,8 +4147,11 @@
       msg.text = trimmed;
       msg.edited = true;
       renderMessages(true);
+      const endpoint = activeDmPeerHandle
+        ? `${DB_URL}/dm_messages/${encodeURIComponent(getDmThreadId(uniqueHandle, activeDmPeerHandle))}/${msgKey}.json`
+        : `${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}/${msgKey}.json`;
       try {
-        await fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}/${msgKey}.json`, {
+        await fetch(endpoint, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: trimmed, edited: true })
@@ -3580,6 +4160,14 @@
     }
 
     async function deleteMessage(msgKey) {
+      if (activeDmPeerHandle) {
+        dmMessagesList = dmMessagesList.filter(m => m.key !== msgKey);
+        renderMessages(true);
+        try {
+          await fetch(`${DB_URL}/dm_messages/${encodeURIComponent(getDmThreadId(uniqueHandle, activeDmPeerHandle))}/${msgKey}.json`, { method: "DELETE" });
+        } catch (e) {}
+        return;
+      }
       messagesByChannel[activeChannelId] = (messagesByChannel[activeChannelId] || []).filter(m => m.key !== msgKey);
       if (pinnedByChannel[activeChannelId]?.key === msgKey) await unpinMessage();
       renderMessages(true);
@@ -3590,21 +4178,27 @@
 
     function renderMessages(force = false) {
       const ch = channels.find(c => c.id === activeChannelId) || channels[0] || defaultChannels[0];
-      document.getElementById("activeChannelName").textContent = ch.name;
-      document.getElementById("activeChannelTopic").textContent = ch.topic;
-      document.getElementById("msgInput").placeholder = `اكتب رسالتك في #${ch.name}...`;
+      const isDm = Boolean(activeDmPeerHandle);
+      const peerObj = isDm ? (friendsMap[activeDmPeerHandle] || allUsersIndex[activeDmPeerHandle] || {}) : null;
+
+      document.getElementById("activeChatPrefix").textContent = isDm ? "💬" : "#";
+      document.getElementById("activeChannelName").textContent = isDm ? (peerObj.name || activeDmPeerHandle) : ch.name;
+      document.getElementById("activeChannelTopic").textContent = isDm ? `دردشة خاصة مع @${activeDmPeerHandle}` : ch.topic;
+      document.getElementById("msgInput").placeholder = isDm
+        ? `راسل ${peerObj.name || activeDmPeerHandle}...`
+        : `اكتب رسالتك في #${ch.name}...`;
       renderPinnedBar(ch.id, force);
 
       const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const pinnedKey = pinnedByChannel[ch.id]?.key || "";
-      const allMsgs = messagesByChannel[ch.id] || [];
+      const pinnedKey = isDm ? "" : (pinnedByChannel[ch.id]?.key || "");
+      const allMsgs = isDm ? dmMessagesList : (messagesByChannel[ch.id] || []);
       const msgs = query
         ? allMsgs.filter(m => (m.text || "").toLowerCase().includes(query) || (m.author || "").toLowerCase().includes(query))
         : allMsgs;
 
-      const msgsSig = `${ch.id}::${query}::${pinnedKey}::` + msgs.map(m => {
+      const msgsSig = `${isDm ? "dm_" + activeDmPeerHandle : ch.id}::${query}::${pinnedKey}::` + msgs.map(m => {
         const rx = JSON.stringify(m.reactions || {});
-        return `${m.key}|${m.author}|${m.avatar ? 1 : 0}|${m.role || ""}|${m.text}|${m.imageUrl || ""}|${m.time}|${m.edited ? 1 : 0}|${rx}`;
+        return `${m.key}|${m.author}|${m.avatar ? 1 : 0}|${m.role || ""}|${m.text}|${m.imageUrl ? 1 : 0}|${m.time}|${m.edited ? 1 : 0}|${rx}`;
       }).join("||");
 
       if (!force && msgsSig === lastMessagesSignature) return;
@@ -3613,12 +4207,9 @@
       const box = document.getElementById("messagesBox");
       const wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
 
-      box.innerHTML = `
-        <div class="welcome-banner">
-          <h3>أهلاً بك في #${escapeHtml(ch.name)} 👋</h3>
-          <p>${escapeHtml(ch.topic)} — الأوامر: <code>/mood</code> <code>/clear</code> <code>/help</code></p>
-        </div>
-      `;
+      box.innerHTML = isDm
+        ? `<div class="welcome-banner"><h3>دردشة خاصة مع ${escapeHtml(peerObj.name || activeDmPeerHandle)} 💬</h3><p>@${escapeHtml(activeDmPeerHandle)} — مراسلة مباشرة بينكما</p></div>`
+        : `<div class="welcome-banner"><h3>أهلاً بك في #${escapeHtml(ch.name)} 👋</h3><p>${escapeHtml(ch.topic)} — الأوامر: <code>/mood</code> <code>/clear</code> <code>/help</code></p></div>`;
 
       msgs.forEach((msg, idx) => {
         const prev = idx > 0 ? msgs[idx - 1] : null;
@@ -3642,7 +4233,7 @@
           ? ""
           : `<div class="msg-meta">
                <span class="msg-author">${escapeHtml(msg.author)}</span>
-               ${msg.role ? `<span class="role-badge">${escapeHtml(msg.role)}</span>` : ""}
+               ${!isDm && msg.role ? `<span class="role-badge">${escapeHtml(msg.role)}</span>` : ""}
                <span class="msg-time">${escapeHtml(msg.time || "")}</span>
              </div>`;
 
@@ -3656,7 +4247,7 @@
             <div class="msg-actions-bar">
               ${reactionsHtml}
               <button class="action-mini-btn" onclick="startReply('${msg.key}')">رد</button>
-              <button class="action-mini-btn" onclick="pinMessage('${msg.key}')">📌 تثبيت</button>
+              ${!isDm ? `<button class="action-mini-btn" onclick="pinMessage('${msg.key}')">📌 تثبيت</button>` : ""}
               ${isMine ? `<button class="action-mini-btn" onclick="editMessage('${msg.key}')">تعديل</button>` : ""}
               ${isMine ? `<button class="action-mini-btn del" onclick="deleteMessage('${msg.key}')">حذف</button>` : ""}
             </div>
@@ -3676,13 +4267,17 @@
     }
 
     async function toggleReaction(msgKey, emoji) {
-      const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
+      const list = activeDmPeerHandle ? dmMessagesList : (messagesByChannel[activeChannelId] || []);
+      const msg = list.find(m => m.key === msgKey);
       if (!msg) return;
       const nextCount = ((msg.reactions && msg.reactions[emoji]) || 0) + 1;
       msg.reactions = { ...(msg.reactions || {}), [emoji]: nextCount };
       renderMessages(true);
+      const endpoint = activeDmPeerHandle
+        ? `${DB_URL}/dm_messages/${encodeURIComponent(getDmThreadId(uniqueHandle, activeDmPeerHandle))}/${msgKey}/reactions/${encodeURIComponent(emoji)}.json`
+        : `${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}/${msgKey}/reactions/${encodeURIComponent(emoji)}.json`;
       try {
-        await fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}/${msgKey}/reactions/${encodeURIComponent(emoji)}.json`, {
+        await fetch(endpoint, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(nextCount)
@@ -3691,7 +4286,8 @@
     }
 
     function startReply(msgKey) {
-      const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
+      const list = activeDmPeerHandle ? dmMessagesList : (messagesByChannel[activeChannelId] || []);
+      const msg = list.find(m => m.key === msgKey);
       if (!msg) return;
       replyingTo = { author: msg.author, text: (msg.text || "صورة").slice(0, 45) };
       document.getElementById("replyTargetText").textContent = `الرد على ${msg.author}: "${replyingTo.text}"`;
@@ -3710,24 +4306,42 @@
       input.focus();
     }
 
-    async function pushMessageObj(chId, obj) {
+    async function pushCurrentChatMessage(obj) {
+      if (activeDmPeerHandle) {
+        const threadId = getDmThreadId(uniqueHandle, activeDmPeerHandle);
+        try {
+          const res = await fetch(`${DB_URL}/dm_messages/${encodeURIComponent(threadId)}.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(obj)
+          });
+          const data = await res.json();
+          if (data && data.name) {
+            dmMessagesList = [...dmMessagesList, { key: data.name, ...obj }];
+            renderMessages(true);
+          }
+        } catch (e) {}
+        return;
+      }
+
       try {
-        const res = await fetch(`${DB_URL}/${getRoomBasePath()}/messages/${chId}.json`, {
+        const res = await fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(obj)
         });
         const data = await res.json();
         if (data && data.name) {
-          messagesByChannel[chId] = [...(messagesByChannel[chId] || []), { key: data.name, ...obj }];
+          messagesByChannel[activeChannelId] = [...(messagesByChannel[activeChannelId] || []), { key: data.name, ...obj }];
           renderMessages(true);
         }
       } catch (e) {}
     }
 
     async function handleCommand(text) {
+      if (activeDmPeerHandle) return false;
       if (text === "/help") {
-        await pushMessageObj(activeChannelId, {
+        await pushCurrentChatMessage({
           senderId: "system",
           author: "نظام المجلس",
           role: "BOT",
@@ -3755,7 +4369,7 @@
           renderUser();
           await saveAccountToCloud();
           await publishPresence();
-          await pushMessageObj(activeChannelId, {
+          await pushCurrentChatMessage({
             senderId: clientId,
             author: username,
             avatar: avatarData || "",
@@ -3772,7 +4386,7 @@
 
     async function sendMessage(e) {
       e.preventDefault();
-      if (!username) { openLoginModal(); return; }
+      if (!username || !uniqueHandle) { openLoginModal(); return; }
       const input = document.getElementById("msgInput");
       const text = input.value.trim();
       if (!text) return;
@@ -3781,6 +4395,7 @@
       if (await handleCommand(text)) return;
       const msgObj = {
         senderId: clientId,
+        senderHandle: uniqueHandle,
         author: username,
         avatar: avatarData || "",
         role,
@@ -3792,7 +4407,7 @@
         reactions: {}
       };
       cancelReply();
-      await pushMessageObj(activeChannelId, msgObj);
+      await pushCurrentChatMessage(msgObj);
     }
 
     function nowTime() {
@@ -3802,7 +4417,7 @@
     async function syncAllFromFirebase() {
       try {
         const base = getRoomBasePath();
-        const [msgsRes, pinsRes, presRes, typRes, voiceRes, metaRes, chRes, reqRes, idxRes] = await Promise.all([
+        const requestsList = [
           fetch(`${DB_URL}/${base}/messages/${activeChannelId}.json`),
           fetch(`${DB_URL}/${base}/pins.json`),
           fetch(`${DB_URL}/${base}/presence.json`),
@@ -3811,15 +4426,26 @@
           fetch(`${DB_URL}/${base}/meta.json`),
           fetch(`${DB_URL}/${base}/channels.json`),
           fetch(`${DB_URL}/${base}/join_requests.json`),
-          fetch(`${DB_URL}/groups_index.json`)
-        ]);
+          fetch(`${DB_URL}/groups_index.json`),
+          fetch(`${DB_URL}/usernames_registry.json`),
+          uniqueHandle ? fetch(`${DB_URL}/friends/${encodeURIComponent(uniqueHandle)}.json`) : Promise.resolve(null),
+          uniqueHandle ? fetch(`${DB_URL}/friend_requests/${encodeURIComponent(uniqueHandle)}.json`) : Promise.resolve(null)
+        ];
 
-        const [msgsRaw, pinsRaw, presRaw, typRaw, voiceRaw, metaRaw, chRaw, reqRaw, idxRaw] = await Promise.all([
-          msgsRes.json(), pinsRes.json(), presRes.json(), typRes.json(), voiceRes.json(),
-          metaRes.json(), chRes.json(), reqRes.json(), idxRes.json()
-        ]);
+        const responses = await Promise.all(requestsList);
+        const [
+          msgsRaw, pinsRaw, presRaw, typRaw, voiceRaw, metaRaw, chRaw, reqRaw, idxRaw, usrIdxRaw, frRaw, frReqRaw
+        ] = await Promise.all(responses.map(r => r ? r.json() : null));
 
         allGroupsIndex = idxRaw || {};
+        allUsersIndex = usrIdxRaw || {};
+        if (uniqueHandle) {
+          friendsMap = frRaw || {};
+          friendRequestsMap = frReqRaw || {};
+          updateFriendBadges();
+          renderFriendsSidebar();
+        }
+
         groupMeta = metaRaw || { name: "", bgImage: "", adminKey: "", adminName: "" };
         if (Array.isArray(chRaw) && chRaw.length) {
           channels = chRaw;
@@ -3832,6 +4458,10 @@
         const list = msgsRaw ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val })) : [];
         list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         messagesByChannel[activeChannelId] = list;
+
+        if (activeDmPeerHandle) {
+          await syncDmMessages();
+        }
 
         pinnedByChannel = pinsRaw || {};
         onlineUsers = presRaw || {};
@@ -3885,13 +4515,14 @@
 
     renderServers();
     renderChannels();
+    renderFriendsSidebar();
     renderUser();
     updateRoomBanner();
     renderMessages(true);
     renderMembers(true);
     renderVoiceRoomsList(true);
 
-    if (!username) {
+    if (!username || !uniqueHandle) {
       openLoginModal();
     } else {
       publishPresence();
@@ -3901,6 +4532,7 @@
     setInterval(syncAllFromFirebase, 2500);
     setInterval(publishPresence, 25000);
     setInterval(publishVoicePresence, 6000);
+    setInterval(renderUser, 60000);
   </script>
 </body>
 </html>
