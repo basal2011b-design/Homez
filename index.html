@@ -23,6 +23,8 @@
       --yellow: #c88614;
       --red: #c9383b;
       --border: rgba(78, 58, 40, 0.14);
+      --overlay-bg: rgba(35, 25, 16, 0.35);
+      --modal-bg: rgba(35, 25, 16, 0.48);
     }
 
     body.theme-neon {
@@ -40,6 +42,44 @@
       --brand-glow: rgba(110, 71, 48, 0.16);
       --accent-grad: linear-gradient(135deg, #7c5138, #4d3020);
       --border: rgba(65, 45, 28, 0.17);
+    }
+
+    body.theme-dark {
+      --bg-servers: #141210;
+      --bg-channels: #1b1815;
+      --bg-chat: #221e1a;
+      --bg-card: #2b2621;
+      --bg-input: #342e28;
+      --bg-hover: #3d362f;
+      --bg-active: #473f36;
+      --text-main: #f5efe6;
+      --text-muted: #b0a496;
+      --brand: #b57952;
+      --brand-hover: #9d6440;
+      --brand-glow: rgba(181, 121, 82, 0.18);
+      --accent-grad: linear-gradient(135deg, #c2845c, #875333);
+      --border: rgba(245, 239, 230, 0.12);
+      --overlay-bg: rgba(0, 0, 0, 0.55);
+      --modal-bg: rgba(0, 0, 0, 0.68);
+    }
+
+    body.theme-light {
+      --bg-servers: #f3f4f6;
+      --bg-channels: #f8fafc;
+      --bg-chat: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --bg-active: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --brand: #2563eb;
+      --brand-hover: #1d4ed8;
+      --brand-glow: rgba(37, 99, 235, 0.14);
+      --accent-grad: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      --border: rgba(15, 23, 42, 0.12);
+      --overlay-bg: rgba(15, 23, 42, 0.35);
+      --modal-bg: rgba(15, 23, 42, 0.48);
     }
 
     * {
@@ -89,13 +129,19 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       cursor: pointer;
       position: relative;
       user-select: none;
       box-shadow: 0 2px 6px rgba(40, 28, 18, 0.05);
       flex-shrink: 0;
-      letter-spacing: 0.4px;
+      overflow: hidden;
+    }
+
+    .server-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .server-icon.active {
@@ -103,16 +149,6 @@
       background: var(--accent-grad);
       border-color: transparent;
       color: #fffdf9;
-    }
-
-    .server-icon.active::before {
-      content: "";
-      position: absolute;
-      right: -11px;
-      width: 4px;
-      height: 26px;
-      background: var(--brand);
-      border-radius: 4px 0 0 4px;
     }
 
     .server-divider {
@@ -123,7 +159,7 @@
     }
 
     .channels-bar {
-      width: 264px;
+      width: 274px;
       background: var(--bg-channels);
       display: flex;
       flex-direction: column;
@@ -164,7 +200,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      box-shadow: 0 2px 8px rgba(45, 31, 18, 0.04);
+      position: relative;
+      overflow: hidden;
+      min-height: 62px;
+    }
+
+    .room-code-banner.has-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--room-bg-url);
+      background-size: cover;
+      background-position: center;
+      opacity: 0.24;
+      pointer-events: none;
     }
 
     .room-code-meta {
@@ -172,12 +221,13 @@
       flex-direction: column;
       min-width: 0;
       gap: 2px;
+      position: relative;
+      z-index: 1;
     }
 
     .room-code-meta strong {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--text-main);
-      letter-spacing: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -198,10 +248,8 @@
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-    }
-
-    .switch-room-btn:hover {
-      background: var(--bg-hover);
+      position: relative;
+      z-index: 1;
     }
 
     .groups-switcher-strip {
@@ -221,7 +269,6 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      letter-spacing: 1px;
     }
 
     .group-chip-btn.active {
@@ -237,25 +284,38 @@
     }
 
     .category-title {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-muted);
-      padding: 10px 8px 6px;
+      padding: 10px 6px 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+    }
+
+    .tiny-action-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .channel-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 11px;
+      padding: 8px 10px;
       border-radius: 11px;
       color: var(--text-muted);
       cursor: pointer;
-      font-size: 0.92rem;
-      margin-bottom: 3px;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      gap: 6px;
     }
 
     .channel-item:hover {
@@ -268,13 +328,42 @@
       color: var(--text-main);
       font-weight: 700;
       border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(45, 31, 18, 0.04);
     }
 
     .channel-item-left {
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .channel-name-span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-controls {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .ch-mini-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.72rem;
+      padding: 2px 4px;
+      border-radius: 5px;
+    }
+
+    .ch-mini-btn:hover {
+      background: var(--bg-input);
+      color: var(--text-main);
     }
 
     .voice-users-box {
@@ -428,6 +517,10 @@
       flex-shrink: 0;
     }
 
+    .avatar.has-story {
+      box-shadow: 0 0 0 2.5px var(--green);
+    }
+
     .avatar-inner {
       width: 100%;
       height: 100%;
@@ -534,6 +627,7 @@
       justify-content: center;
       gap: 4px;
       flex-shrink: 0;
+      position: relative;
     }
 
     .top-action-btn:hover, .menu-btn:hover, .members-btn:hover {
@@ -544,6 +638,27 @@
       background: var(--brand);
       border-color: var(--brand);
       color: #fffdf9;
+    }
+
+    .req-badge-dot {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      background: var(--red);
+      color: #fff;
+      font-size: 0.65rem;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      font-weight: 800;
+    }
+
+    .req-badge-dot.show {
+      display: flex;
     }
 
     .live-pill {
@@ -605,8 +720,8 @@
       padding: 10px 14px;
       gap: 10px;
       flex-shrink: 0;
-      height: 46%;
-      min-height: 220px;
+      height: 44%;
+      min-height: 210px;
     }
 
     .teams-stage.show {
@@ -716,7 +831,6 @@
       padding: 10px;
       position: relative;
       min-height: 0;
-      box-shadow: 0 2px 10px rgba(45, 31, 18, 0.04);
     }
 
     .teams-tile.is-me {
@@ -724,13 +838,13 @@
     }
 
     .teams-tile-avatar {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
       background: var(--accent-grad);
       color: #fffdf9;
       font-weight: 800;
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -742,7 +856,6 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
 
     .teams-tile-name {
@@ -873,7 +986,6 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       margin-bottom: 10px;
-      box-shadow: 0 2px 10px rgba(45, 31, 18, 0.04);
     }
 
     .welcome-banner h3 {
@@ -897,7 +1009,6 @@
       margin-top: 8px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      box-shadow: 0 1px 6px rgba(45, 31, 18, 0.03);
     }
 
     .msg-row.grouped {
@@ -918,8 +1029,7 @@
     }
 
     .msg-row.pinned-highlight {
-      background: #fff8eb;
-      border-color: rgba(200, 134, 20, 0.45);
+      border-color: var(--yellow);
     }
 
     .msg-content {
@@ -959,7 +1069,7 @@
       font-weight: 700;
       background: var(--brand-glow);
       color: var(--brand);
-      border: 1px solid rgba(140, 88, 58, 0.22);
+      border: 1px solid var(--border);
     }
 
     .msg-time {
@@ -1084,7 +1194,6 @@
       font-size: 0.79rem;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 1px 4px rgba(45, 31, 18, 0.03);
     }
 
     .q-emoji:hover {
@@ -1099,7 +1208,6 @@
       align-items: center;
       gap: 8px;
       border: 1px solid var(--border);
-      box-shadow: 0 3px 12px rgba(45, 31, 18, 0.05);
     }
 
     .input-bar:focus-within {
@@ -1129,11 +1237,6 @@
       flex-shrink: 0;
     }
 
-    .attach-btn:hover {
-      color: var(--text-main);
-      border-color: var(--brand);
-    }
-
     .send-btn {
       background: var(--brand);
       color: #fffdf9;
@@ -1151,7 +1254,7 @@
     }
 
     .members-panel {
-      width: 248px;
+      width: 252px;
       background: var(--bg-channels);
       padding: 12px 10px;
       border-right: 1px solid var(--border);
@@ -1205,19 +1308,23 @@
       text-overflow: ellipsis;
     }
 
-    .member-bio-line {
-      font-size: 0.69rem;
-      color: var(--text-muted);
+    .member-story-pill {
+      font-size: 0.68rem;
+      color: var(--brand);
+      background: var(--brand-glow);
+      padding: 2px 7px;
+      border-radius: 999px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-top: 2px;
     }
 
     .overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(35, 25, 16, 0.35);
+      background: var(--overlay-bg);
       z-index: 20;
     }
 
@@ -1229,7 +1336,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(35, 25, 16, 0.48);
+      background: var(--modal-bg);
       z-index: 60;
       align-items: center;
       justify-content: center;
@@ -1242,7 +1349,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -1252,7 +1359,6 @@
       gap: 12px;
       max-height: 90dvh;
       overflow-y: auto;
-      box-shadow: 0 14px 36px rgba(35, 25, 16, 0.14);
     }
 
     .modal-card h3 {
@@ -1280,33 +1386,6 @@
       display: block;
     }
 
-    .code-5-slots {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      direction: ltr;
-      margin: 4px 0;
-    }
-
-    .code-slot-input {
-      width: 100%;
-      height: 52px;
-      text-align: center;
-      font-size: 1.28rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      background: var(--bg-input);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      color: var(--text-main);
-      outline: none;
-    }
-
-    .code-slot-input:focus {
-      border-color: var(--brand);
-      background: var(--bg-card);
-    }
-
     .modal-card label {
       font-size: 0.8rem;
       color: var(--text-muted);
@@ -1327,9 +1406,72 @@
       resize: vertical;
     }
 
-    .modal-card input:focus, .modal-card select:focus, .modal-card textarea:focus {
+    .snap-search-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .snap-result-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .snap-result-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .snap-result-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent-grad);
+      color: #fffdf9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .snap-result-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .theme-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .theme-option-btn {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .theme-option-btn.active {
       border-color: var(--brand);
-      background: var(--bg-card);
+      background: var(--brand-glow);
+      color: var(--brand);
     }
 
     .avatar-upload-row {
@@ -1363,6 +1505,23 @@
       object-fit: cover;
     }
 
+    .story-box-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .story-box-card img {
+      width: 100%;
+      max-height: 170px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
     .modal-actions {
       display: flex;
       justify-content: space-between;
@@ -1380,6 +1539,17 @@
       padding: 8px 13px;
       font-size: 0.85rem;
       cursor: pointer;
+    }
+
+    .req-row {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     @media (max-width: 768px) {
@@ -1448,21 +1618,21 @@
   <div id="overlay" class="overlay" onclick="closeDrawers()"></div>
   <div id="remoteAudioContainer"></div>
 
-  <!-- شاشة تسجيل الدخول وحفظ الحساب -->
+  <!-- تسجيل الدخول -->
   <div id="loginModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="submitLoginAccount(event)">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <h3>تسجيل الدخول إلى حسابك</h3>
         <span class="server-sub-pill">حساب محفوظ</span>
       </div>
-      <p class="modal-hint">اكتب اسم حسابك لتسجيل الدخول واسترجاع صورتك وسيرتك الذاتية وبياناتك من أي جهاز. إذا كان الاسم جديداً راح يُنشأ حساب لك فوراً.</p>
+      <p class="modal-hint">اكتب اسم حسابك لتسجيل الدخول واسترجاع صورتك وسيرتك وستوريك وبياناتك من أي جهاز.</p>
       <div class="modal-error" id="loginErrorBox"></div>
       <label>
         اسم الحساب (معرّف الدخول)
         <input type="text" id="loginUsernameInput" placeholder="مثال: باسل أو user123" maxlength="28" required />
       </label>
       <label>
-        رمز سري للحساب (اختياري — لحماية حسابك)
+        رمز سري للحساب (اختياري)
         <input type="password" id="loginPasscodeInput" placeholder="اتركه فارغاً إذا ما تبي رمز" maxlength="24" />
       </label>
       <div class="modal-actions">
@@ -1472,35 +1642,81 @@
     </form>
   </div>
 
-  <!-- نافذة الدخول للمجموعة برمز من 5 خانات -->
+  <!-- البحث عن المجموعات مثل السناب + طلب دخول -->
   <div id="roomGateModal" class="modal-backdrop">
-    <form class="modal-card" onsubmit="submitRoomCode(event)">
-      <h3>دخول أو إضافة مجموعة (5 خانات)</h3>
-      <p class="modal-hint">اكتب 5 أحرف أو أرقام في الخانات الخمس للدخول على المجموعة أو إضافتها لقائمتك.</p>
+    <div class="modal-card">
+      <h3>البحث عن المجموعات وطلب الدخول</h3>
+      <p class="modal-hint">ابحث بيوزر أو رمز المجموعة (مثال: MAJ01 أو أي رمز تكتبه). إذا ضغطت طلب دخول يرسل تنبيه للمشرف للموافقة.</p>
       <div class="modal-error" id="roomErrorBox"></div>
-      <div class="code-5-slots" id="code5Slots">
-        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
-        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
-        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
-        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
-        <input type="text" class="code-slot-input" maxlength="1" autocomplete="off" required />
+      <div class="snap-search-box">
+        <input type="text" id="snapGroupSearchInput" placeholder="اكتب يوزر / رمز المجموعة..." oninput="searchGroupSnapStyle()" />
+        <button type="button" class="send-btn" onclick="createOrOpenSearchedGroup()">+ إنشاء</button>
       </div>
+      <div id="snapSearchResults"></div>
       <div class="modal-actions">
         <button type="button" class="cancel-btn" onclick="closeRoomGateModal()">إغلاق</button>
-        <button type="submit" class="send-btn">دخول المجموعة</button>
       </div>
-    </form>
+    </div>
   </div>
 
-  <!-- نافذة تعديل الملف الشخصي -->
+  <!-- إعدادات المجموعة وطلبات الدخول (للمشرف فقط) -->
+  <div id="groupSettingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>إعدادات المجموعة وإدارتها</h3>
+      <p class="modal-hint" id="groupAdminStatusHint"></p>
+      <div class="modal-error" id="groupSettingsError"></div>
+
+      <label>
+        اسم المجموعة
+        <input type="text" id="groupNameInput" maxlength="32" />
+      </label>
+
+      <label>
+        صورة خلفية مصغرة للمجموعة (رابط أو ملف)
+        <input type="url" id="groupBgUrlInput" placeholder="https://..." />
+      </label>
+      <label>
+        أو اختر صورة خلفية من جهازك
+        <input type="file" id="groupBgFileInput" accept="image/*" onchange="handleGroupBgFile(event)" />
+      </label>
+
+      <div style="margin-top:4px;">
+        <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">طلبات الدخول المعلقة</div>
+        <div id="joinRequestsList"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="closeGroupSettingsModal()">إغلاق</button>
+        <button type="button" class="send-btn" id="saveGroupSettingsBtn" onclick="saveGroupSettings()">حفظ إعدادات المجموعة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- قائمة الثيمات -->
+  <div id="themeModal" class="modal-backdrop" onclick="if(event.target.id==='themeModal') closeThemeModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3>اختر ثيم المنصة</h3>
+      <div class="theme-picker-grid">
+        <button type="button" class="theme-option-btn" id="themeBtnDefault" onclick="applyThemeChoice('dark')">☕ بيج أساسي</button>
+        <button type="button" class="theme-option-btn" id="themeBtnNeon" onclick="applyThemeChoice('neon')">🏜️ بيج دافئ</button>
+        <button type="button" class="theme-option-btn" id="themeBtnDark" onclick="applyThemeChoice('theme-dark')">🌑 داكن</button>
+        <button type="button" class="theme-option-btn" id="themeBtnLight" onclick="applyThemeChoice('theme-light')">☀️ أبيض</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" onclick="closeThemeModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الملف الشخصي + إضافة ستوري -->
   <div id="profileModal" class="modal-backdrop">
     <form class="modal-card" onsubmit="saveProfileFromModal(event)">
-      <h3>تعديل الملف الشخصي وحفظه</h3>
+      <h3>الملف الشخصي والستوري</h3>
       <div class="avatar-upload-row">
         <div class="avatar-preview-box" id="avatarPreviewBox">؟</div>
         <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
           <label style="margin:0;">
-            اختيار صورة من الجهاز
+            صورة الحساب من الجهاز
             <input type="file" id="modalAvatarFileInput" accept="image/*" onchange="handleAvatarFileChange(event)" />
           </label>
           <button type="button" class="cancel-btn" onclick="clearAvatarPhoto()">إزالة الصورة</button>
@@ -1536,17 +1752,27 @@
         <input type="text" id="modalActivityInput" placeholder="مثال: يلعب أو يبرمج..." maxlength="60" />
       </label>
       <label>
-        السيرة الذاتية (نبذة عنك)
-        <textarea id="modalBioInput" rows="2" placeholder="اكتب نبذة قصيرة عنك أو اهتماماتك..." maxlength="140"></textarea>
+        السيرة الذاتية (تفاصيل عنك)
+        <textarea id="modalBioInput" rows="2" placeholder="اكتب نبذة وتفاصيل عنك..." maxlength="160"></textarea>
       </label>
+
+      <div class="story-box-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.84rem;">✨ ستوري اليوم</strong>
+          <button type="button" class="tiny-action-btn" onclick="clearMyStory()">حذف الستوري</button>
+        </div>
+        <input type="text" id="modalStoryTextInput" placeholder="اكتب نص الستوري..." maxlength="120" />
+        <input type="url" id="modalStoryImgInput" placeholder="رابط صورة ستوري (اختياري)" />
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="cancel-btn" onclick="logoutAccount()">تبديل الحساب</button>
-        <button type="submit" class="send-btn">حفظ التعديلات</button>
+        <button type="submit" class="send-btn">حفظ الكل</button>
       </div>
     </form>
   </div>
 
-  <!-- بطاقة عضو -->
+  <!-- بطاقة عضو وعرض الستوري -->
   <div id="memberCardModal" class="modal-backdrop" onclick="closeMemberCardModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; align-items:center; gap:12px;">
@@ -1558,8 +1784,13 @@
       </div>
       <p class="modal-hint" id="memberCardActivity" style="color:var(--text-main);"></p>
       <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:12px; padding:10px;">
-        <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">السيرة الذاتية</div>
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">السيرة الذاتية والتفاصيل</div>
         <div id="memberCardBio" style="font-size:0.86rem; line-height:1.5; color:var(--text-main);">لا توجد سيرة ذاتية مكتوبة.</div>
+      </div>
+      <div class="story-box-card" id="memberCardStoryBox" style="display:none;">
+        <div style="font-size:0.72rem; color:var(--brand); font-weight:700;">✨ الستوري</div>
+        <div id="memberCardStoryText" style="font-size:0.88rem; line-height:1.45;"></div>
+        <img id="memberCardStoryImg" src="" alt="ستوري" style="display:none;" />
       </div>
       <div class="modal-actions">
         <button type="button" class="send-btn" onclick="mentionSelectedMember()">منشن في الشات</button>
@@ -1593,30 +1824,31 @@
     <div class="channels-bar">
       <div style="overflow-y:auto; flex:1;">
         <div class="server-header">
-          <span>مجلس الأصدقاء</span>
-          <span class="server-sub-pill">5 خانات</span>
+          <span id="sidebarAppTitle">مجلس الأصدقاء</span>
+          <button type="button" class="server-sub-pill" style="cursor:pointer;" onclick="openGroupSettingsModal()">⚙️ إعدادات</button>
         </div>
 
-        <div class="room-code-banner">
+        <div class="room-code-banner" id="roomCodeBanner">
           <div class="room-code-meta">
             <strong id="sidebarRoomCode">MAJ01</strong>
             <span id="sidebarRoomSub">مجموعاتك المحفوظة</span>
           </div>
-          <button type="button" class="switch-room-btn" onclick="openRoomGateModal()">+ مجموعة</button>
+          <button type="button" class="switch-room-btn" onclick="openRoomGateModal()">🔍 بحث</button>
         </div>
 
         <div class="groups-switcher-strip" id="groupsSwitcherStrip"></div>
 
         <div class="mobile-drawer-tools">
-          <button type="button" class="mobile-tool-btn" onclick="openRoomGateModal(); closeDrawers();">➕ مجموعة</button>
-          <button type="button" class="mobile-tool-btn" onclick="openLoginModal(); closeDrawers();">🔐 الحساب</button>
-          <button type="button" class="mobile-tool-btn" onclick="openProfileModal(); closeDrawers();">👤 ملفي</button>
-          <button type="button" class="mobile-tool-btn" onclick="toggleTheme();">🎨 الثيم</button>
+          <button type="button" class="mobile-tool-btn" onclick="openRoomGateModal(); closeDrawers();">🔍 بحث مجموعة</button>
+          <button type="button" class="mobile-tool-btn" onclick="openGroupSettingsModal(); closeDrawers();">⚙️ إعدادات</button>
+          <button type="button" class="mobile-tool-btn" onclick="openProfileModal(); closeDrawers();">👤 ملفي وستوري</button>
+          <button type="button" class="mobile-tool-btn" onclick="openThemeModal(); closeDrawers();">🎨 الثيمات</button>
         </div>
 
         <div class="channels-list">
           <div class="category-title">
-            <span>القنوات النصية</span>
+            <span>الخانات النصية</span>
+            <button type="button" class="tiny-action-btn" onclick="addNewChannel()">+ خانة</button>
           </div>
           <div id="channelsList"></div>
 
@@ -1624,12 +1856,12 @@
             <span>القنوات الصوتية</span>
           </div>
           <div class="channel-item" id="voiceChNight" onclick="joinVoiceRoom('night', 'سوالف الليل')">
-            <div class="channel-item-left"><span>🔊</span> سوالف الليل</div>
+            <div class="channel-item-left"><span>🔊</span> <span class="channel-name-span">سوالف الليل</span></div>
           </div>
           <div class="voice-users-box" id="voiceUsersNight"></div>
 
           <div class="channel-item" id="voiceChGaming" onclick="joinVoiceRoom('gaming', 'قيمينق وضحك')">
-            <div class="channel-item-left"><span>🔊</span> قيمينق وضحك</div>
+            <div class="channel-item-left"><span>🔊</span> <span class="channel-name-span">قيمينق وضحك</span></div>
           </div>
           <div class="voice-users-box" id="voiceUsersGaming"></div>
         </div>
@@ -1647,7 +1879,7 @@
       </div>
 
       <div class="user-panel">
-        <div class="user-info" onclick="openProfileModal()" title="تعديل الملف الشخصي والسيرة الذاتية">
+        <div class="user-info" onclick="openProfileModal()" title="الملف الشخصي والستوري">
           <div class="avatar" id="myAvatar">
             <div class="avatar-inner" id="myAvatarInner">؟</div>
             <span class="status-dot" id="myStatusDot"></span>
@@ -1677,11 +1909,14 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="top-action-btn desktop-only-action" onclick="openRoomGateModal()" title="دخول أو إضافة مجموعة (5 خانات)">➕</button>
-        <button class="top-action-btn desktop-only-action" onclick="openLoginModal()" title="حسابي / تسجيل الدخول">🔐</button>
-        <button class="top-action-btn desktop-only-action" onclick="openProfileModal()" title="تعديل الملف الشخصي">👤</button>
-        <button class="top-action-btn" id="searchToggleBtn" onclick="toggleSearchBar()" title="بحث في القناة">🔍</button>
-        <button class="top-action-btn desktop-only-action" onclick="toggleTheme()" title="تبديل درجة البيج">🎨</button>
+        <button class="top-action-btn desktop-only-action" onclick="openRoomGateModal()" title="بحث عن مجموعة وطلب دخول">🔍</button>
+        <button class="top-action-btn desktop-only-action" onclick="openGroupSettingsModal()" title="إعدادات المجموعة وطلبات الدخول">
+          ⚙️
+          <span class="req-badge-dot" id="reqBadgeDot">0</span>
+        </button>
+        <button class="top-action-btn desktop-only-action" onclick="openProfileModal()" title="الملف الشخصي والستوري">👤</button>
+        <button class="top-action-btn" id="searchToggleBtn" onclick="toggleSearchBar()" title="بحث في الرسائل">💬</button>
+        <button class="top-action-btn desktop-only-action" onclick="openThemeModal()" title="الثيمات">🎨</button>
         <button class="members-btn" onclick="toggleMembers()" title="الأعضاء">👥</button>
       </div>
     </header>
@@ -1709,7 +1944,7 @@
     </section>
 
     <div class="search-bar-wrap" id="searchBarWrap">
-      <input type="text" id="searchInput" placeholder="ابحث في رسائل القناة الحالية..." oninput="renderMessages(true)" />
+      <input type="text" id="searchInput" placeholder="ابحث في رسائل الخانة الحالية..." oninput="renderMessages(true)" />
       <button type="button" class="cancel-btn" onclick="clearSearch()">إغلاق</button>
     </div>
 
@@ -1738,7 +1973,7 @@
 
       <form class="input-bar" onsubmit="sendMessage(event)">
         <button type="button" class="attach-btn" onclick="openImageModal()" title="إرسال صورة">🖼️</button>
-        <input type="text" id="msgInput" placeholder="اكتب رسالتك في #عام..." autocomplete="off" oninput="notifyTyping()" />
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك..." autocomplete="off" oninput="notifyTyping()" />
         <button type="submit" class="send-btn">إرسال</button>
       </form>
     </div>
@@ -1753,35 +1988,43 @@
     const clientId = localStorage.getItem("majlis_client_id") || ("u_" + Math.random().toString(36).slice(2, 10));
     localStorage.setItem("majlis_client_id", clientId);
 
-    const channels = [
+    const defaultChannels = [
       { id: "general", name: "عام", topic: "دردشة حية بين الأعضاء — جرب /mood أو /help" },
       { id: "chat", name: "السوالف", topic: "سوالف ووناسة في أي وقت" },
       { id: "gaming", name: "الألعاب", topic: "تجمعات وتحديات الشباب" },
       { id: "tech", name: "برمجة", topic: "أفكار وأكواد ومشاريع" }
     ];
 
-    function normalize5Code(raw) {
-      return String(raw || "").replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "").toUpperCase().slice(0, 5);
+    function normalizeGroupCode(raw) {
+      return String(raw || "").trim().replace(/\s+/g, "").toUpperCase().slice(0, 14);
     }
 
-    let joinedGroups = JSON.parse(localStorage.getItem("majlis_joined_groups") || "[]").map(normalize5Code).filter(c => c.length === 5);
+    let joinedGroups = JSON.parse(localStorage.getItem("majlis_joined_groups") || "[]").map(normalizeGroupCode).filter(Boolean);
     if (!joinedGroups.length) joinedGroups = ["MAJ01"];
 
-    let activeGroupCode = normalize5Code(localStorage.getItem("majlis_active_group") || joinedGroups[0] || "MAJ01");
-    if (activeGroupCode.length !== 5) activeGroupCode = joinedGroups[0];
+    let activeGroupCode = normalizeGroupCode(localStorage.getItem("majlis_active_group") || joinedGroups[0] || "MAJ01");
+    if (!activeGroupCode) activeGroupCode = "MAJ01";
     if (!joinedGroups.includes(activeGroupCode)) joinedGroups.unshift(activeGroupCode);
     localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
     localStorage.setItem("majlis_active_group", activeGroupCode);
 
     let accountKey = localStorage.getItem("majlis_account_key") || "";
     let activeChannelId = "general";
+    let channels = [...defaultChannels];
+    let groupMeta = { name: "", bgImage: "", adminKey: "", adminName: "" };
+    let allGroupsIndex = {};
+    let joinRequestsData = {};
+
     let username = localStorage.getItem("majlis_username") || "";
     let avatarData = localStorage.getItem("majlis_avatar") || "";
     let draftAvatarData = "";
+    let draftGroupBgData = "";
     let role = localStorage.getItem("majlis_role") || "عضو";
     let presenceState = localStorage.getItem("majlis_presence_state") || "online";
     let activity = localStorage.getItem("majlis_activity") || "متصل الآن 🚀";
     let bioText = localStorage.getItem("majlis_bio") || "";
+    let storyText = localStorage.getItem("majlis_story_text") || "";
+    let storyImg = localStorage.getItem("majlis_story_img") || "";
     let theme = localStorage.getItem("majlis_theme") || "dark";
     let soundEnabled = localStorage.getItem("majlis_sound") !== "false";
 
@@ -1817,11 +2060,8 @@
         { urls: "stun:stun.l.google.com:19302" },
         { urls: "stun:stun1.l.google.com:19302" },
         { urls: "stun:stun2.l.google.com:19302" },
-        { urls: "stun:stun3.l.google.com:19302" },
-        { urls: "stun:stun4.l.google.com:19302" },
-        { urls: "stun:global.stun.twilio.com:3478" },
         {
-          urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443", "turns:openrelay.metered.ca:443"],
+          urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443"],
           username: "openrelayproject",
           credential: "openrelayproject"
         }
@@ -1829,75 +2069,215 @@
       iceCandidatePoolSize: 6
     };
 
-    function getCodeSlotInputs() {
-      return Array.from(document.querySelectorAll("#code5Slots .code-slot-input"));
+    function getCurrentActorId() {
+      return accountKey || clientId;
     }
 
-    function setup5SlotInputs() {
-      const inputs = getCodeSlotInputs();
-      inputs.forEach((inp, idx) => {
-        inp.addEventListener("input", () => {
-          const clean = normalize5Code(inp.value);
-          inp.value = clean.slice(0, 1);
-          if (clean.length > 1) {
-            clean.split("").forEach((ch, offset) => {
-              if (inputs[idx + offset]) inputs[idx + offset].value = ch;
-            });
-            const nextEmpty = inputs.find(i => !i.value) || inputs[inputs.length - 1];
-            nextEmpty.focus();
-            return;
-          }
-          if (inp.value && inputs[idx + 1]) {
-            inputs[idx + 1].focus();
-          }
-        });
-
-        inp.addEventListener("keydown", e => {
-          if (e.key === "Backspace" && !inp.value && inputs[idx - 1]) {
-            inputs[idx - 1].focus();
-          }
-        });
-
-        inp.addEventListener("paste", e => {
-          e.preventDefault();
-          const pasted = normalize5Code((e.clipboardData || window.clipboardData).getData("text") || "");
-          if (!pasted) return;
-          inputs.forEach((slot, i) => {
-            slot.value = pasted[i] || "";
-          });
-          const target = inputs[Math.min(pasted.length, inputs.length - 1)];
-          target.focus();
-        });
-      });
+    function isCurrentUserGroupAdmin() {
+      const actor = getCurrentActorId();
+      return Boolean(groupMeta && groupMeta.adminKey && groupMeta.adminKey === actor);
     }
 
-    function read5SlotCode() {
-      return normalize5Code(getCodeSlotInputs().map(i => i.value).join(""));
+    function getRoomBasePath(code = activeGroupCode) {
+      return `rooms/${encodeURIComponent(code)}`;
+    }
+
+    function openThemeModal() {
+      updateThemeModalButtons();
+      document.getElementById("themeModal").classList.add("show");
+    }
+
+    function closeThemeModal() {
+      document.getElementById("themeModal").classList.remove("show");
+    }
+
+    function applyThemeChoice(choice) {
+      theme = choice;
+      localStorage.setItem("majlis_theme", theme);
+      applyThemeClasses();
+      updateThemeModalButtons();
+      playTone(680, 0.06);
+    }
+
+    function applyThemeClasses() {
+      document.body.classList.remove("theme-neon", "theme-dark", "theme-light");
+      if (theme === "neon") document.body.classList.add("theme-neon");
+      else if (theme === "theme-dark") document.body.classList.add("theme-dark");
+      else if (theme === "theme-light") document.body.classList.add("theme-light");
+    }
+
+    function updateThemeModalButtons() {
+      document.getElementById("themeBtnDefault").classList.toggle("active", theme === "dark");
+      document.getElementById("themeBtnNeon").classList.toggle("active", theme === "neon");
+      document.getElementById("themeBtnDark").classList.toggle("active", theme === "theme-dark");
+      document.getElementById("themeBtnLight").classList.toggle("active", theme === "theme-light");
     }
 
     function openRoomGateModal(prefillCode = "") {
       const errBox = document.getElementById("roomErrorBox");
       errBox.textContent = "";
       errBox.classList.remove("show");
-      const inputs = getCodeSlotInputs();
-      const norm = normalize5Code(prefillCode);
-      inputs.forEach((inp, i) => {
-        inp.value = norm[i] || "";
-      });
+      document.getElementById("snapGroupSearchInput").value = prefillCode;
       document.getElementById("roomGateModal").classList.add("show");
-      setTimeout(() => {
-        const firstEmpty = inputs.find(i => !i.value) || inputs[0];
-        firstEmpty.focus();
-      }, 50);
+      searchGroupSnapStyle();
+      setTimeout(() => document.getElementById("snapGroupSearchInput").focus(), 50);
     }
 
     function closeRoomGateModal() {
       document.getElementById("roomGateModal").classList.remove("show");
     }
 
+    async function searchGroupSnapStyle() {
+      const q = normalizeGroupCode(document.getElementById("snapGroupSearchInput").value);
+      const container = document.getElementById("snapSearchResults");
+      container.innerHTML = "";
+
+      if (!q) {
+        container.innerHTML = `<div class="modal-hint">اكتب يوزر المجموعة للبحث مثل السناب وإرسال طلب دخول للمشرف.</div>`;
+        return;
+      }
+
+      let foundMeta = allGroupsIndex[q] || null;
+      if (!foundMeta) {
+        try {
+          const res = await fetch(`${DB_URL}/${getRoomBasePath(q)}/meta.json`);
+          const data = await res.json();
+          if (data && (data.name || data.adminKey)) foundMeta = data;
+        } catch (e) {}
+      }
+
+      let myReqStatus = null;
+      try {
+        const rRes = await fetch(`${DB_URL}/${getRoomBasePath(q)}/join_requests/${encodeURIComponent(getCurrentActorId())}.json`);
+        const rData = await rRes.json();
+        if (rData) myReqStatus = rData.status || "pending";
+      } catch (e) {}
+
+      const isMember = joinedGroups.includes(q);
+      const isAdmin = foundMeta && foundMeta.adminKey === getCurrentActorId();
+      const titleText = (foundMeta && foundMeta.name) ? foundMeta.name : `مجموعة ${q}`;
+      const adminLabel = (foundMeta && foundMeta.adminName) ? `المشرف: ${foundMeta.adminName}` : "مجموعة جديدة (يمكنك إنشاؤها وتصبح مشرفها)";
+
+      const card = document.createElement("div");
+      card.className = "snap-result-card";
+      card.innerHTML = `
+        <div class="snap-result-info">
+          <div class="snap-result-thumb">
+            ${foundMeta && foundMeta.bgImage ? `<img src="${escapeHtml(foundMeta.bgImage)}" alt="غلاف" />` : escapeHtml(q.slice(0, 2))}
+          </div>
+          <div style="min-width:0;">
+            <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(titleText)} <span style="color:var(--text-muted); font-size:0.76rem;">@${escapeHtml(q)}</span></div>
+            <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(adminLabel)}</div>
+          </div>
+        </div>
+        <div id="snapActionBtnWrap"></div>
+      `;
+
+      const btnWrap = card.querySelector("#snapActionBtnWrap");
+      const actionBtn = document.createElement("button");
+      actionBtn.type = "button";
+      actionBtn.className = "send-btn";
+
+      if (!foundMeta) {
+        actionBtn.textContent = "إنشاء المجموعة";
+        actionBtn.onclick = () => createNewGroupAsAdmin(q);
+      } else if (isMember || isAdmin || myReqStatus === "approved") {
+        actionBtn.textContent = "دخول";
+        actionBtn.onclick = async () => {
+          closeRoomGateModal();
+          await switchToGroupCode(q, true);
+        };
+      } else if (myReqStatus === "pending") {
+        actionBtn.className = "cancel-btn";
+        actionBtn.textContent = "بانتظار المشرف";
+        actionBtn.disabled = true;
+      } else {
+        actionBtn.textContent = "طلب دخول";
+        actionBtn.onclick = () => sendJoinRequestToAdmin(q, actionBtn);
+      }
+
+      btnWrap.appendChild(actionBtn);
+      container.appendChild(card);
+    }
+
+    async function createNewGroupAsAdmin(code) {
+      if (!username) {
+        closeRoomGateModal();
+        openLoginModal();
+        return;
+      }
+      const clean = normalizeGroupCode(code);
+      if (!clean) return;
+      const actor = getCurrentActorId();
+      const newMeta = {
+        name: `مجموعة ${clean}`,
+        bgImage: "",
+        adminKey: actor,
+        adminName: username,
+        createdAt: Date.now()
+      };
+
+      try {
+        await Promise.all([
+          fetch(`${DB_URL}/${getRoomBasePath(clean)}/meta.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newMeta)
+          }),
+          fetch(`${DB_URL}/${getRoomBasePath(clean)}/channels.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(defaultChannels)
+          }),
+          fetch(`${DB_URL}/groups_index/${encodeURIComponent(clean)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newMeta)
+          })
+        ]);
+      } catch (e) {}
+
+      closeRoomGateModal();
+      await switchToGroupCode(clean, true);
+    }
+
+    async function createOrOpenSearchedGroup() {
+      const q = normalizeGroupCode(document.getElementById("snapGroupSearchInput").value);
+      if (!q) return;
+      if (allGroupsIndex[q]) {
+        searchGroupSnapStyle();
+      } else {
+        await createNewGroupAsAdmin(q);
+      }
+    }
+
+    async function sendJoinRequestToAdmin(groupCode, btnEl) {
+      if (!username) {
+        closeRoomGateModal();
+        openLoginModal();
+        return;
+      }
+      const actor = getCurrentActorId();
+      try {
+        await fetch(`${DB_URL}/${getRoomBasePath(groupCode)}/join_requests/${encodeURIComponent(actor)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            requesterKey: actor,
+            requesterName: username,
+            status: "pending",
+            requestedAt: Date.now()
+          })
+        });
+        btnEl.className = "cancel-btn";
+        btnEl.textContent = "تم إرسال الطلب";
+        btnEl.disabled = true;
+      } catch (e) {}
+    }
+
     async function switchToGroupCode(code, forceReload = false) {
-      const clean = normalize5Code(code);
-      if (clean.length !== 5) return;
+      const clean = normalizeGroupCode(code);
+      if (!clean) return;
       if (!forceReload && clean === activeGroupCode) return;
 
       if (activeVoiceRoomId) {
@@ -1916,6 +2296,7 @@
       onlineUsers = {};
       typingUsers = {};
       voiceRoomsData = {};
+      joinRequestsData = {};
       lastKnownCount = 0;
       lastMessagesSignature = "";
       lastMembersSignature = "";
@@ -1932,27 +2313,19 @@
       await syncAllFromFirebase();
     }
 
-    async function submitRoomCode(e) {
-      e.preventDefault();
-      const code = read5SlotCode();
-      if (code.length !== 5) {
-        const errBox = document.getElementById("roomErrorBox");
-        errBox.textContent = "اكتب 5 خانات كاملة للدخول على المجموعة.";
-        errBox.classList.add("show");
-        return;
-      }
-
-      document.getElementById("roomGateModal").classList.remove("show");
-      await switchToGroupCode(code, true);
-
-      if (!username) {
-        openLoginModal();
-      }
-    }
-
     function updateRoomBanner() {
-      document.getElementById("sidebarRoomCode").textContent = activeGroupCode;
-      document.getElementById("sidebarRoomSub").textContent = `${joinedGroups.length} مجموعة مضافة`;
+      const banner = document.getElementById("roomCodeBanner");
+      const displayGroupName = (groupMeta && groupMeta.name) ? groupMeta.name : activeGroupCode;
+      document.getElementById("sidebarRoomCode").textContent = displayGroupName;
+      document.getElementById("sidebarRoomSub").textContent = `@${activeGroupCode} • ${joinedGroups.length} مجموعة`;
+
+      if (groupMeta && groupMeta.bgImage) {
+        banner.classList.add("has-bg");
+        banner.style.setProperty("--room-bg-url", `url("${groupMeta.bgImage.replace(/"/g, "")}")`);
+      } else {
+        banner.classList.remove("has-bg");
+        banner.style.removeProperty("--room-bg-url");
+      }
 
       const strip = document.getElementById("groupsSwitcherStrip");
       strip.innerHTML = "";
@@ -1964,10 +2337,241 @@
         btn.onclick = () => switchToGroupCode(code);
         strip.appendChild(btn);
       });
+
+      const pendingCount = isCurrentUserGroupAdmin()
+        ? Object.values(joinRequestsData || {}).filter(r => r && r.status === "pending").length
+        : 0;
+      const badge = document.getElementById("reqBadgeDot");
+      badge.textContent = String(pendingCount);
+      badge.classList.toggle("show", pendingCount > 0);
     }
 
-    function getRoomBasePath() {
-      return `rooms/${encodeURIComponent(activeGroupCode)}`;
+    async function openGroupSettingsModal() {
+      const errBox = document.getElementById("groupSettingsError");
+      errBox.textContent = "";
+      errBox.classList.remove("show");
+
+      const canManage = isCurrentUserGroupAdmin() || (!groupMeta.adminKey && username);
+      const hintEl = document.getElementById("groupAdminStatusHint");
+      const nameInput = document.getElementById("groupNameInput");
+      const bgUrlInput = document.getElementById("groupBgUrlInput");
+      const saveBtn = document.getElementById("saveGroupSettingsBtn");
+
+      nameInput.value = groupMeta.name || `مجموعة ${activeGroupCode}`;
+      bgUrlInput.value = groupMeta.bgImage || "";
+      draftGroupBgData = groupMeta.bgImage || "";
+
+      if (isCurrentUserGroupAdmin()) {
+        hintEl.textContent = "أنت المشرف الوحيد لهذه المجموعة ويمكنك تعديل الاسم والخلفية وإدارة طلبات الدخول.";
+        nameInput.disabled = false;
+        bgUrlInput.disabled = false;
+        saveBtn.disabled = false;
+      } else if (!groupMeta.adminKey && username) {
+        hintEl.textContent = "هذه المجموعة لا تملك مشرفاً بعد؛ بحفظ الإعدادات تصبح أنت المشرف الوحيد لها.";
+        nameInput.disabled = false;
+        bgUrlInput.disabled = false;
+        saveBtn.disabled = false;
+      } else {
+        hintEl.textContent = `الصلاحية للمشرف فقط (${groupMeta.adminName || "المشرف"}). لا يمكنك تعديل الإعدادات.`;
+        nameInput.disabled = true;
+        bgUrlInput.disabled = true;
+        saveBtn.disabled = true;
+      }
+
+      renderJoinRequestsList();
+      document.getElementById("groupSettingsModal").classList.add("show");
+    }
+
+    function closeGroupSettingsModal() {
+      document.getElementById("groupSettingsModal").classList.remove("show");
+    }
+
+    function handleGroupBgFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftGroupBgData = reader.result;
+        document.getElementById("groupBgUrlInput").value = "";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveGroupSettings() {
+      if (!username) {
+        openLoginModal();
+        return;
+      }
+      if (!isCurrentUserGroupAdmin() && groupMeta.adminKey) {
+        return;
+      }
+
+      const actor = getCurrentActorId();
+      const nextName = document.getElementById("groupNameInput").value.trim() || `مجموعة ${activeGroupCode}`;
+      const typedBg = document.getElementById("groupBgUrlInput").value.trim();
+      const nextBg = typedBg || draftGroupBgData || "";
+
+      const updatedMeta = {
+        name: nextName,
+        bgImage: nextBg,
+        adminKey: groupMeta.adminKey || actor,
+        adminName: groupMeta.adminKey ? groupMeta.adminName : username,
+        updatedAt: Date.now()
+      };
+
+      groupMeta = updatedMeta;
+      updateRoomBanner();
+      renderServers();
+
+      try {
+        await Promise.all([
+          fetch(`${DB_URL}/${getRoomBasePath()}/meta.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedMeta)
+          }),
+          fetch(`${DB_URL}/groups_index/${encodeURIComponent(activeGroupCode)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedMeta)
+          })
+        ]);
+      } catch (e) {}
+
+      closeGroupSettingsModal();
+    }
+
+    function renderJoinRequestsList() {
+      const box = document.getElementById("joinRequestsList");
+      box.innerHTML = "";
+      const entries = Object.entries(joinRequestsData || {}).filter(([, r]) => r && r.status === "pending");
+
+      if (!entries.length) {
+        box.innerHTML = `<div class="modal-hint">لا توجد طلبات دخول معلقة حالياً.</div>`;
+        return;
+      }
+
+      entries.forEach(([reqKey, reqObj]) => {
+        const row = document.createElement("div");
+        row.className = "req-row";
+        row.innerHTML = `
+          <div>
+            <strong style="font-size:0.86rem;">${escapeHtml(reqObj.requesterName || reqKey)}</strong>
+            <div style="font-size:0.72rem; color:var(--text-muted);">يطلب الانضمام للمجموعة</div>
+          </div>
+          <div style="display:flex; gap:6px;"></div>
+        `;
+        const btnWrap = row.lastElementChild;
+
+        if (isCurrentUserGroupAdmin()) {
+          const approveBtn = document.createElement("button");
+          approveBtn.type = "button";
+          approveBtn.className = "send-btn";
+          approveBtn.style.padding = "5px 10px";
+          approveBtn.style.fontSize = "0.75rem";
+          approveBtn.textContent = "قبول";
+          approveBtn.onclick = () => decideJoinRequest(reqKey, "approved");
+
+          const rejectBtn = document.createElement("button");
+          rejectBtn.type = "button";
+          rejectBtn.className = "cancel-btn";
+          rejectBtn.style.padding = "5px 10px";
+          rejectBtn.style.fontSize = "0.75rem";
+          rejectBtn.textContent = "رفض";
+          rejectBtn.onclick = () => decideJoinRequest(reqKey, "rejected");
+
+          btnWrap.appendChild(approveBtn);
+          btnWrap.appendChild(rejectBtn);
+        } else {
+          btnWrap.innerHTML = `<span class="modal-hint">للمشرف فقط</span>`;
+        }
+
+        box.appendChild(row);
+      });
+    }
+
+    async function decideJoinRequest(reqKey, decision) {
+      if (!isCurrentUserGroupAdmin()) return;
+      try {
+        await fetch(`${DB_URL}/${getRoomBasePath()}/join_requests/${encodeURIComponent(reqKey)}/status.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(decision)
+        });
+        if (joinRequestsData[reqKey]) joinRequestsData[reqKey].status = decision;
+        renderJoinRequestsList();
+        updateRoomBanner();
+      } catch (e) {}
+    }
+
+    async function saveChannelsToFirebase() {
+      try {
+        await fetch(`${DB_URL}/${getRoomBasePath()}/channels.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(channels)
+        });
+      } catch (e) {}
+    }
+
+    async function addNewChannel() {
+      if (!username) {
+        openLoginModal();
+        return;
+      }
+      const chName = prompt("اسم الخانة الجديدة:");
+      if (!chName || !chName.trim()) return;
+      const cleanName = chName.trim().slice(0, 24);
+      const id = "ch_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+      channels.push({
+        id,
+        name: cleanName,
+        topic: `خانة ${cleanName} داخل المجموعة`
+      });
+      activeChannelId = id;
+      renderChannels();
+      renderMessages(true);
+      await saveChannelsToFirebase();
+    }
+
+    async function renameChannel(chId, ev) {
+      ev.stopPropagation();
+      const ch = channels.find(c => c.id === chId);
+      if (!ch) return;
+      const nextName = prompt("تسمية الخانة:", ch.name);
+      if (!nextName || !nextName.trim()) return;
+      ch.name = nextName.trim().slice(0, 24);
+      renderChannels();
+      renderMessages(true);
+      await saveChannelsToFirebase();
+    }
+
+    async function moveChannel(chId, dir, ev) {
+      ev.stopPropagation();
+      const idx = channels.findIndex(c => c.id === chId);
+      const targetIdx = idx + dir;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= channels.length) return;
+      const temp = channels[idx];
+      channels[idx] = channels[targetIdx];
+      channels[targetIdx] = temp;
+      renderChannels();
+      await saveChannelsToFirebase();
+    }
+
+    async function deleteChannel(chId, ev) {
+      ev.stopPropagation();
+      if (channels.length <= 1) {
+        alert("يجب بقاء خانة واحدة على الأقل.");
+        return;
+      }
+      if (!confirm("هل تريد حذف هذه الخانة؟")) return;
+      channels = channels.filter(c => c.id !== chId);
+      if (activeChannelId === chId) {
+        activeChannelId = channels[0].id;
+      }
+      renderChannels();
+      renderMessages(true);
+      await saveChannelsToFirebase();
     }
 
     function sanitizeAccountKey(rawName) {
@@ -2023,6 +2627,8 @@
         presenceState = existingAcc.presenceState || "online";
         activity = existingAcc.activity || "متصل الآن 🚀";
         bioText = existingAcc.bio || "";
+        storyText = existingAcc.storyText || "";
+        storyImg = existingAcc.storyImg || "";
       } else {
         accountKey = accId;
         username = rawName;
@@ -2031,6 +2637,8 @@
         presenceState = "online";
         activity = "متصل الآن 🚀";
         bioText = "";
+        storyText = "";
+        storyImg = "";
         await saveAccountToCloud(passcode);
       }
 
@@ -2060,6 +2668,8 @@
         presenceState,
         activity,
         bio: bioText || "",
+        storyText: storyText || "",
+        storyImg: storyImg || "",
         passcode: newPasscode !== undefined ? newPasscode : existingPasscode,
         updatedAt: Date.now()
       };
@@ -2081,6 +2691,8 @@
       localStorage.setItem("majlis_presence_state", presenceState);
       localStorage.setItem("majlis_activity", activity);
       localStorage.setItem("majlis_bio", bioText);
+      localStorage.setItem("majlis_story_text", storyText);
+      localStorage.setItem("majlis_story_img", storyImg);
     }
 
     async function logoutAccount() {
@@ -2094,13 +2706,9 @@
       presenceState = "online";
       activity = "متصل الآن 🚀";
       bioText = "";
-      localStorage.removeItem("majlis_account_key");
-      localStorage.removeItem("majlis_username");
-      localStorage.removeItem("majlis_avatar");
-      localStorage.removeItem("majlis_role");
-      localStorage.removeItem("majlis_presence_state");
-      localStorage.removeItem("majlis_activity");
-      localStorage.removeItem("majlis_bio");
+      storyText = "";
+      storyImg = "";
+      ["majlis_account_key", "majlis_username", "majlis_avatar", "majlis_role", "majlis_presence_state", "majlis_activity", "majlis_bio", "majlis_story_text", "majlis_story_img"].forEach(k => localStorage.removeItem(k));
       document.getElementById("profileModal").classList.remove("show");
       renderUser();
       openLoginModal();
@@ -2133,9 +2741,7 @@
           canvas.height = size;
           const ctx = canvas.getContext("2d");
           const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
           draftAvatarData = canvas.toDataURL("image/jpeg", 0.78);
           document.getElementById("modalAvatarUrlInput").value = "";
           updateAvatarPreview();
@@ -2157,6 +2763,11 @@
       updateAvatarPreview();
     }
 
+    function clearMyStory() {
+      document.getElementById("modalStoryTextInput").value = "";
+      document.getElementById("modalStoryImgInput").value = "";
+    }
+
     function openProfileModal() {
       if (!username) {
         openLoginModal();
@@ -2170,6 +2781,8 @@
       document.getElementById("modalPresenceInput").value = presenceState;
       document.getElementById("modalActivityInput").value = activity;
       document.getElementById("modalBioInput").value = bioText;
+      document.getElementById("modalStoryTextInput").value = storyText;
+      document.getElementById("modalStoryImgInput").value = storyImg;
       updateAvatarPreview();
       document.getElementById("profileModal").classList.add("show");
       setTimeout(() => document.getElementById("modalNameInput").focus(), 50);
@@ -2180,14 +2793,14 @@
       const val = document.getElementById("modalNameInput").value.trim();
       if (!val) return;
       username = val;
-      if (!accountKey) {
-        accountKey = sanitizeAccountKey(val);
-      }
+      if (!accountKey) accountKey = sanitizeAccountKey(val);
       avatarData = draftAvatarData;
       role = document.getElementById("modalRoleInput").value;
       presenceState = document.getElementById("modalPresenceInput").value;
       activity = document.getElementById("modalActivityInput").value.trim() || "متصل الآن 🚀";
       bioText = document.getElementById("modalBioInput").value.trim();
+      storyText = document.getElementById("modalStoryTextInput").value.trim();
+      storyImg = document.getElementById("modalStoryImgInput").value.trim();
 
       persistProfileLocal();
       document.getElementById("profileModal").classList.remove("show");
@@ -2206,6 +2819,24 @@
       document.getElementById("memberCardRole").textContent = memberObj.role || "عضو";
       document.getElementById("memberCardActivity").textContent = memberObj.activity || "متصل الآن";
       document.getElementById("memberCardBio").textContent = memberObj.bio || "لا توجد سيرة ذاتية مكتوبة.";
+
+      const storyBox = document.getElementById("memberCardStoryBox");
+      const storyTextEl = document.getElementById("memberCardStoryText");
+      const storyImgEl = document.getElementById("memberCardStoryImg");
+
+      if (memberObj.storyText || memberObj.storyImg) {
+        storyBox.style.display = "flex";
+        storyTextEl.textContent = memberObj.storyText || "";
+        if (memberObj.storyImg) {
+          storyImgEl.src = memberObj.storyImg;
+          storyImgEl.style.display = "block";
+        } else {
+          storyImgEl.style.display = "none";
+        }
+      } else {
+        storyBox.style.display = "none";
+      }
+
       document.getElementById("memberCardModal").classList.add("show");
     }
 
@@ -2234,15 +2865,13 @@
           .filter(([uid, u]) => uid !== clientId && u && (now - (u.updatedAt || 0) < 20000)).length;
         return othersCount > 0 ? { label: "الحالة: جاري الربط", cls: "" } : { label: "الحالة: بانتظار مشارك", cls: "" };
       }
-
-      const iceStates = pcs.map(pc => pc.iceConnectionState || pc.connectionState);
       if (pcs.some(pc => pc.connectionState === "connected" || pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed")) {
         return { label: "الحالة: مرتبط", cls: "connected" };
       }
       if (pcs.some(pc => pc.connectionState === "failed" || pc.iceConnectionState === "failed")) {
         return { label: "الحالة: فشل الربط (ICE)", cls: "failed" };
       }
-      return { label: `الحالة: جاري الربط (${iceStates[0] || "checking"})`, cls: "" };
+      return { label: "الحالة: جاري الربط", cls: "" };
     }
 
     function updateVoiceLinkBadge() {
@@ -2256,9 +2885,7 @@
     async function reconnectVoicePeers() {
       unlockRemoteAudios();
       if (!activeVoiceRoomId) return;
-      Object.values(peerConnections).forEach(pc => {
-        try { pc.close(); } catch (e) {}
-      });
+      Object.values(peerConnections).forEach(pc => { try { pc.close(); } catch (e) {} });
       peerConnections = {};
       peerCallStartedAt = {};
       processedSignalKeys.clear();
@@ -2314,28 +2941,18 @@
       });
 
       if (!seen.has(clientId) && username) {
-        participants.unshift({
-          uid: clientId,
-          name: username,
-          avatar: avatarData,
-          muted: voiceMuted,
-          isMe: true
-        });
+        participants.unshift({ uid: clientId, name: username, avatar: avatarData, muted: voiceMuted, isMe: true });
       }
 
       document.getElementById("teamsCountBadge").textContent = `${participants.length} مشارك`;
-
       const sig = participants.map(p => `${p.uid}|${p.name}|${p.avatar ? 1 : 0}|${p.muted ? 1 : 0}|${p.isMe ? 1 : 0}`).join("||");
       if (!force && sig === lastTeamsGridSignature) return;
       lastTeamsGridSignature = sig;
 
       const grid = document.getElementById("teamsGrid");
       grid.classList.remove("split-2", "split-many");
-      if (participants.length === 2) {
-        grid.classList.add("split-2");
-      } else if (participants.length >= 3) {
-        grid.classList.add("split-many");
-      }
+      if (participants.length === 2) grid.classList.add("split-2");
+      else if (participants.length >= 3) grid.classList.add("split-many");
 
       grid.innerHTML = "";
       participants.forEach(p => {
@@ -2369,9 +2986,7 @@
     function unlockRemoteAudios() {
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       } catch (e) {}
       document.querySelectorAll("#remoteAudioContainer audio").forEach(el => {
         el.muted = false;
@@ -2381,8 +2996,7 @@
     }
 
     function removeRemoteAudio(remoteUid) {
-      const audioId = "aud_" + remoteUid.replace(/[^a-zA-Z0-9_-]/g, "_");
-      const audioEl = document.getElementById(audioId);
+      const audioEl = document.getElementById("aud_" + remoteUid.replace(/[^a-zA-Z0-9_-]/g, "_"));
       if (audioEl) audioEl.remove();
     }
 
@@ -2391,46 +3005,27 @@
         await fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${roomId}/${toUid}.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fromUid: clientId,
-            type,
-            payload,
-            createdAt: Date.now()
-          })
+          body: JSON.stringify({ fromUid: clientId, type, payload, createdAt: Date.now() })
         });
       } catch (e) {}
     }
 
     function createPeerConnection(roomId, remoteUid) {
-      if (peerConnections[remoteUid]) {
-        return peerConnections[remoteUid];
-      }
-
+      if (peerConnections[remoteUid]) return peerConnections[remoteUid];
       const pc = new RTCPeerConnection(rtcConfig);
       peerConnections[remoteUid] = pc;
       peerCallStartedAt[remoteUid] = Date.now();
-
       if (localAudioStream) {
-        localAudioStream.getTracks().forEach(track => {
-          pc.addTrack(track, localAudioStream);
-        });
+        localAudioStream.getTracks().forEach(track => pc.addTrack(track, localAudioStream));
       }
-
       pc.ontrack = event => {
         const stream = (event.streams && event.streams[0]) || new MediaStream([event.track]);
         playRemoteStream(remoteUid, stream);
       };
-
       pc.onicecandidate = event => {
-        if (event.candidate) {
-          sendVoiceSignal(roomId, remoteUid, "ice", event.candidate.toJSON());
-        }
+        if (event.candidate) sendVoiceSignal(roomId, remoteUid, "ice", event.candidate.toJSON());
       };
-
-      pc.oniceconnectionstatechange = () => {
-        updateVoiceLinkBadge();
-      };
-
+      pc.oniceconnectionstatechange = () => updateVoiceLinkBadge();
       pc.onconnectionstatechange = () => {
         updateVoiceLinkBadge();
         if (pc.connectionState === "closed") {
@@ -2441,7 +3036,6 @@
           updateVoiceLinkBadge();
         }
       };
-
       return pc;
     }
 
@@ -2451,7 +3045,6 @@
         delete peerConnections[remoteUid];
       }
       if (peerConnections[remoteUid]) return;
-
       const pc = createPeerConnection(roomId, remoteUid);
       updateVoiceLinkBadge();
       try {
@@ -2467,22 +3060,13 @@
         const res = await fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${roomId}/${clientId}.json`);
         const raw = await res.json();
         if (!raw) return;
-
         const now = Date.now();
-        const entries = Object.entries(raw);
-        for (const [sigKey, sig] of entries) {
+        for (const [sigKey, sig] of Object.entries(raw)) {
           if (processedSignalKeys.has(sigKey)) continue;
           processedSignalKeys.add(sigKey);
-
-          try {
-            await fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${roomId}/${clientId}/${sigKey}.json`, { method: "DELETE" });
-          } catch (e) {}
-
-          if (!sig || !sig.fromUid || sig.fromUid === clientId) continue;
-          if (now - (sig.createdAt || 0) > 25000) continue;
-
+          try { await fetch(`${DB_URL}/${getRoomBasePath()}/voice_signals/${roomId}/${clientId}/${sigKey}.json`, { method: "DELETE" }); } catch (e) {}
+          if (!sig || !sig.fromUid || sig.fromUid === clientId || (now - (sig.createdAt || 0) > 25000)) continue;
           const fromUid = sig.fromUid;
-
           if (sig.type === "offer" && sig.payload) {
             let pc = peerConnections[fromUid];
             if (pc && pc.signalingState !== "stable") {
@@ -2492,7 +3076,6 @@
             }
             if (!pc) pc = createPeerConnection(roomId, fromUid);
             updateVoiceLinkBadge();
-
             await pc.setRemoteDescription(new RTCSessionDescription(sig.payload));
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
@@ -2505,9 +3088,7 @@
           } else if (sig.type === "ice" && sig.payload) {
             const pc = peerConnections[fromUid];
             if (pc && pc.remoteDescription) {
-              try {
-                await pc.addIceCandidate(new RTCIceCandidate(sig.payload));
-              } catch (e) {}
+              try { await pc.addIceCandidate(new RTCIceCandidate(sig.payload)); } catch (e) {}
             }
           }
         }
@@ -2518,62 +3099,36 @@
       if (!activeVoiceRoomId || !localAudioStream) return;
       const now = Date.now();
       const roomMembers = voiceRoomsData[activeVoiceRoomId] || {};
-
       Object.entries(roomMembers).forEach(([uid, info]) => {
-        if (uid === clientId) return;
-        if (!info || (now - (info.updatedAt || 0) > 20000)) return;
-
+        if (uid === clientId || !info || (now - (info.updatedAt || 0) > 20000)) return;
         const existing = peerConnections[uid];
-        const startedAt = peerCallStartedAt[uid] || 0;
         const isConnected = existing && (existing.connectionState === "connected" || existing.iceConnectionState === "connected" || existing.iceConnectionState === "completed");
-        const stuckTooLong = existing && !isConnected && (now - startedAt > 11000);
-
+        const stuckTooLong = existing && !isConnected && (now - (peerCallStartedAt[uid] || 0) > 11000);
         if (String(clientId) < String(uid) && (!existing || stuckTooLong)) {
           startOfferToPeer(activeVoiceRoomId, uid, !!stuckTooLong);
         }
       });
-
       processIncomingSignals(activeVoiceRoomId);
       updateVoiceLinkBadge();
     }
 
     async function joinVoiceRoom(roomId, roomLabel) {
-      if (!username) {
-        openLoginModal();
-        return;
-      }
+      if (!username) { openLoginModal(); return; }
       unlockRemoteAudios();
-
       if (activeVoiceRoomId === roomId) {
         teamsMinimized = false;
         renderTeamsStage(true);
         closeDrawers();
         return;
       }
-
-      if (activeVoiceRoomId) {
-        await leaveVoiceRoom(true);
-      }
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert("المتصفح لا يدعم الوصول للمايكروفون.");
-        return;
-      }
-
+      if (activeVoiceRoomId) await leaveVoiceRoom(true);
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
       try {
-        localAudioStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          },
-          video: false
-        });
+        localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
       } catch (err) {
-        alert("تعذر الوصول للمايكروفون. تأكد من السماح بالمايك في إعدادات المتصفح.");
+        alert("تعذر الوصول للمايكروفون.");
         return;
       }
-
       activeVoiceRoomId = roomId;
       activeVoiceRoomLabel = roomLabel;
       teamsMinimized = false;
@@ -2590,9 +3145,7 @@
       unlockRemoteAudios();
       if (!localAudioStream) return;
       voiceMuted = !voiceMuted;
-      localAudioStream.getAudioTracks().forEach(t => {
-        t.enabled = !voiceMuted;
-      });
+      localAudioStream.getAudioTracks().forEach(t => { t.enabled = !voiceMuted; });
       updateVoiceDockUI();
       renderTeamsStage(true);
       publishVoicePresence();
@@ -2605,22 +3158,16 @@
       teamsMinimized = false;
       voiceMuted = false;
       processedSignalKeys.clear();
-
-      Object.values(peerConnections).forEach(pc => {
-        try { pc.close(); } catch (e) {}
-      });
+      Object.values(peerConnections).forEach(pc => { try { pc.close(); } catch (e) {} });
       peerConnections = {};
       peerCallStartedAt = {};
       document.getElementById("remoteAudioContainer").innerHTML = "";
-
       if (localAudioStream) {
         localAudioStream.getTracks().forEach(t => t.stop());
         localAudioStream = null;
       }
-
       updateVoiceDockUI();
       renderTeamsStage(true);
-
       if (prevRoom) {
         try {
           await Promise.all([
@@ -2638,33 +3185,21 @@
         await fetch(`${DB_URL}/${getRoomBasePath()}/voice_rooms/${activeVoiceRoomId}/${clientId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: username,
-            avatar: avatarData || "",
-            muted: voiceMuted,
-            updatedAt: Date.now()
-          })
+          body: JSON.stringify({ name: username, avatar: avatarData || "", muted: voiceMuted, updatedAt: Date.now() })
         });
       } catch (e) {}
     }
 
     function updateVoiceDockUI() {
       const dock = document.getElementById("voiceDock");
-      const nightCh = document.getElementById("voiceChNight");
-      const gamingCh = document.getElementById("voiceChGaming");
-      nightCh.classList.toggle("active", activeVoiceRoomId === "night");
-      gamingCh.classList.toggle("active", activeVoiceRoomId === "gaming");
-
+      document.getElementById("voiceChNight").classList.toggle("active", activeVoiceRoomId === "night");
+      document.getElementById("voiceChGaming").classList.toggle("active", activeVoiceRoomId === "gaming");
       const teamsMuteBtn = document.getElementById("teamsMuteBtn");
       if (teamsMuteBtn) {
         teamsMuteBtn.textContent = voiceMuted ? "🔇 مكتوم" : "🎤 المايك";
         teamsMuteBtn.classList.toggle("muted", voiceMuted);
       }
-
-      if (!activeVoiceRoomId) {
-        dock.classList.remove("active");
-        return;
-      }
+      if (!activeVoiceRoomId) { dock.classList.remove("active"); return; }
       dock.classList.add("active");
       document.getElementById("voiceRoomSub").textContent = activeVoiceRoomLabel;
       const muteBtn = document.getElementById("voiceMuteBtn");
@@ -2685,10 +3220,9 @@
             muted: uid === clientId ? voiceMuted : !!u.muted
           }));
       };
-
       const nightList = buildRoomList("night");
       const gamingList = buildRoomList("gaming");
-      const sig = `n:${nightList.map(x => `${x.uid}:${x.name}:${x.avatar ? 1 : 0}:${x.muted ? 1 : 0}`).join(";")}||g:${gamingList.map(x => `${x.uid}:${x.name}:${x.avatar ? 1 : 0}:${x.muted ? 1 : 0}`).join(";")}`;
+      const sig = `n:${nightList.map(x => `${x.uid}:${x.name}:${x.muted ? 1 : 0}`).join(";")}||g:${gamingList.map(x => `${x.uid}:${x.name}:${x.muted ? 1 : 0}`).join(";")}`;
       if (!force && sig === lastVoiceSignature) return;
       lastVoiceSignature = sig;
 
@@ -2698,23 +3232,16 @@
         items.forEach(item => {
           const row = document.createElement("div");
           row.className = "voice-member-row";
-          row.innerHTML = `
-            <div class="mini-avatar">${renderAvatarMarkup(item.name, item.avatar)}</div>
-            <span>${escapeHtml(item.name)} ${item.muted ? "🔇" : ""}</span>
-          `;
+          row.innerHTML = `<div class="mini-avatar">${renderAvatarMarkup(item.name, item.avatar)}</div><span>${escapeHtml(item.name)} ${item.muted ? "🔇" : ""}</span>`;
           box.appendChild(row);
         });
       };
-
       fillBox("voiceUsersNight", nightList);
       fillBox("voiceUsersGaming", gamingList);
     }
 
     function openImageModal() {
-      if (!username) {
-        openLoginModal();
-        return;
-      }
+      if (!username) { openLoginModal(); return; }
       document.getElementById("modalImageInput").value = "";
       document.getElementById("modalImageCaption").value = "";
       document.getElementById("imageModal").classList.add("show");
@@ -2747,12 +3274,9 @@
     }
 
     function insertMention() {
-      const names = Object.values(onlineUsers)
-        .filter(u => u && u.name && u.name !== username)
-        .map(u => u.name);
-      const target = names[0] || "";
+      const names = Object.values(onlineUsers).filter(u => u && u.name && u.name !== username).map(u => u.name);
       const input = document.getElementById("msgInput");
-      input.value = (input.value ? input.value + " " : "") + "@" + target;
+      input.value = (input.value ? input.value + " " : "") + "@" + (names[0] || "");
       input.focus();
     }
 
@@ -2761,11 +3285,8 @@
       const btn = document.getElementById("searchToggleBtn");
       const showing = wrap.classList.toggle("show");
       btn.classList.toggle("active", showing);
-      if (showing) {
-        document.getElementById("searchInput").focus();
-      } else {
-        clearSearch();
-      }
+      if (showing) document.getElementById("searchInput").focus();
+      else clearSearch();
     }
 
     function clearSearch() {
@@ -2799,13 +3320,6 @@
       if (soundEnabled) playTone(660, 0.08);
     }
 
-    function toggleTheme() {
-      theme = theme === "neon" ? "dark" : "neon";
-      localStorage.setItem("majlis_theme", theme);
-      document.body.classList.toggle("theme-neon", theme === "neon");
-      playTone(720, 0.07);
-    }
-
     function renderServers() {
       const bar = document.getElementById("serversBar");
       bar.innerHTML = "";
@@ -2813,7 +3327,12 @@
         const btn = document.createElement("div");
         btn.className = "server-icon" + (code === activeGroupCode ? " active" : "");
         btn.title = `المجموعة: ${code}`;
-        btn.textContent = code;
+        const meta = code === activeGroupCode ? groupMeta : allGroupsIndex[code];
+        if (meta && meta.bgImage) {
+          btn.innerHTML = `<img src="${escapeHtml(meta.bgImage)}" alt="${escapeHtml(code)}" />`;
+        } else {
+          btn.textContent = code.slice(0, 5);
+        }
         btn.onclick = () => switchToGroupCode(code);
         bar.appendChild(btn);
       });
@@ -2825,7 +3344,7 @@
       const addBtn = document.createElement("div");
       addBtn.className = "server-icon";
       addBtn.style.fontSize = "1.1rem";
-      addBtn.title = "دخول أو إضافة مجموعة برمز 5 خانات";
+      addBtn.title = "بحث عن مجموعة أو إنشاء مجموعة";
       addBtn.textContent = "+";
       addBtn.onclick = () => openRoomGateModal();
       bar.appendChild(addBtn);
@@ -2834,10 +3353,21 @@
     function renderChannels() {
       const list = document.getElementById("channelsList");
       list.innerHTML = "";
-      channels.forEach(ch => {
+      if (!channels.some(c => c.id === activeChannelId) && channels.length) {
+        activeChannelId = channels[0].id;
+      }
+      channels.forEach((ch, idx) => {
         const div = document.createElement("div");
         div.className = "channel-item" + (ch.id === activeChannelId ? " active" : "");
-        div.innerHTML = `<div class="channel-item-left"><span>#</span> ${ch.name}</div>`;
+        div.innerHTML = `
+          <div class="channel-item-left"><span>#</span> <span class="channel-name-span">${escapeHtml(ch.name)}</span></div>
+          <div class="channel-controls">
+            ${idx > 0 ? `<button type="button" class="ch-mini-btn" title="لأعلى" onclick="moveChannel('${ch.id}', -1, event)">▲</button>` : ""}
+            ${idx < channels.length - 1 ? `<button type="button" class="ch-mini-btn" title="لأسفل" onclick="moveChannel('${ch.id}', 1, event)">▼</button>` : ""}
+            <button type="button" class="ch-mini-btn" title="تسمية" onclick="renameChannel('${ch.id}', event)">✏️</button>
+            <button type="button" class="ch-mini-btn" title="حذف" onclick="deleteChannel('${ch.id}', event)">🗑️</button>
+          </div>
+        `;
         div.onclick = () => {
           activeChannelId = ch.id;
           lastKnownCount = 0;
@@ -2856,14 +3386,16 @@
       const display = username || "تسجيل الدخول";
       document.getElementById("myName").textContent = display;
       document.getElementById("myActivity").textContent = username
-        ? (bioText ? `${role} • ${bioText}` : `${role} • ${activity}`)
+        ? (storyText ? `✨ ${storyText}` : (bioText ? `${role} • ${bioText}` : `${role} • ${activity}`))
         : "اضغط للدخول أو إنشاء حساب";
       document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊" : "🔇";
-      document.body.classList.toggle("theme-neon", theme === "neon");
+      applyThemeClasses();
+      const hasStory = Boolean(storyText || storyImg);
       document.getElementById("myAvatar").innerHTML = `
         <div class="avatar-inner">${renderAvatarMarkup(username || "؟", avatarData)}</div>
         <span class="status-dot ${presenceState}"></span>
       `;
+      document.getElementById("myAvatar").classList.toggle("has-story", hasStory);
     }
 
     async function publishPresence() {
@@ -2873,12 +3405,15 @@
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            accountKey: getCurrentActorId(),
             name: username,
             avatar: avatarData || "",
             role,
             presenceState,
             activity,
             bio: bioText || "",
+            storyText: storyText || "",
+            storyImg: storyImg || "",
             updatedAt: Date.now()
           })
         });
@@ -2904,11 +3439,7 @@
       const activeTypers = Object.entries(typingUsers)
         .filter(([id, t]) => id !== clientId && t && t.name && (now - (t.updatedAt || 0) < 4000))
         .map(([, t]) => t.name);
-
-      const text = activeTypers.length
-        ? `${activeTypers.join("، ")} يكتب الآن...`
-        : "";
-
+      const text = activeTypers.length ? `${activeTypers.join("، ")} يكتب الآن...` : "";
       if (text === lastTypingText) return;
       lastTypingText = text;
       document.getElementById("typingIndicator").textContent = text;
@@ -2918,26 +3449,43 @@
       const now = Date.now();
       const activeList = Object.entries(onlineUsers)
         .filter(([, u]) => u && u.name && (now - (u.updatedAt || 0) < 90000))
-        .map(([id, u]) => ({
-          id,
-          name: id === clientId ? (username || u.name) : u.name,
-          avatar: id === clientId ? avatarData : (u.avatar || ""),
-          role: id === clientId ? role : (u.role || "عضو"),
-          presenceState: id === clientId ? presenceState : (u.presenceState || "online"),
-          activity: id === clientId ? activity : (u.activity || "متصل الآن"),
-          bio: id === clientId ? bioText : (u.bio || "")
-        }));
+        .map(([id, u]) => {
+          const isMe = id === clientId;
+          const actorId = isMe ? getCurrentActorId() : (u.accountKey || id);
+          const isGroupAdmin = Boolean(groupMeta.adminKey && groupMeta.adminKey === actorId);
+          return {
+            id,
+            name: isMe ? (username || u.name) : u.name,
+            avatar: isMe ? avatarData : (u.avatar || ""),
+            role: isGroupAdmin ? "مشرف المجموعة" : (isMe ? role : (u.role || "عضو")),
+            presenceState: isMe ? presenceState : (u.presenceState || "online"),
+            activity: isMe ? activity : (u.activity || "متصل الآن"),
+            bio: isMe ? bioText : (u.bio || ""),
+            storyText: isMe ? storyText : (u.storyText || ""),
+            storyImg: isMe ? storyImg : (u.storyImg || "")
+          };
+        });
 
       if (username && !activeList.some(u => u.id === clientId)) {
-        activeList.unshift({ id: clientId, name: username, avatar: avatarData, role, presenceState, activity, bio: bioText });
+        activeList.unshift({
+          id: clientId,
+          name: username,
+          avatar: avatarData,
+          role: isCurrentUserGroupAdmin() ? "مشرف المجموعة" : role,
+          presenceState,
+          activity,
+          bio: bioText,
+          storyText,
+          storyImg
+        });
       }
 
-      const sig = activeList.map(u => `${u.id}|${u.name}|${u.avatar ? 1 : 0}|${u.role}|${u.presenceState}|${u.activity}|${u.bio}`).join(";;");
+      const sig = activeList.map(u => `${u.id}|${u.name}|${u.avatar ? 1 : 0}|${u.role}|${u.presenceState}|${u.activity}|${u.bio}|${u.storyText}|${u.storyImg ? 1 : 0}`).join(";;");
       if (!force && sig === lastMembersSignature) return;
       lastMembersSignature = sig;
 
-      const staff = activeList.filter(u => u.role === "مؤسس" || u.role === "مشرف");
-      const regular = activeList.filter(u => u.role !== "مؤسس" && u.role !== "مشرف");
+      const staff = activeList.filter(u => u.role === "مشرف المجموعة" || u.role === "مؤسس" || u.role === "مشرف");
+      const regular = activeList.filter(u => u.role !== "مشرف المجموعة" && u.role !== "مؤسس" && u.role !== "مشرف");
 
       const container = document.getElementById("membersListContainer");
       container.innerHTML = "";
@@ -2950,18 +3498,19 @@
         container.appendChild(heading);
 
         list.forEach(u => {
+          const hasStory = Boolean(u.storyText || u.storyImg);
           const div = document.createElement("div");
           div.className = "member-item";
           div.onclick = () => openMemberCardModal(u);
           div.innerHTML = `
-            <div class="avatar" style="background:#8c583a;">
+            <div class="avatar ${hasStory ? "has-story" : ""}" style="background:#8c583a;">
               <div class="avatar-inner">${renderAvatarMarkup(u.name, u.avatar)}</div>
               <span class="status-dot ${escapeHtml(u.presenceState)}"></span>
             </div>
             <div class="member-details">
               <strong>${escapeHtml(u.name)} <span class="role-badge">${escapeHtml(u.role)}</span></strong>
               <small>${escapeHtml(u.activity)}</small>
-              ${u.bio ? `<div class="member-bio-line">${escapeHtml(u.bio)}</div>` : ""}
+              ${hasStory ? `<div class="member-story-pill">✨ ستوري: ${escapeHtml(u.storyText || "صورة ستوري")}</div>` : ""}
             </div>
           `;
           container.appendChild(div);
@@ -2979,10 +3528,7 @@
       lastPinSignature = pinSig;
 
       const bar = document.getElementById("pinnedBar");
-      if (!pinned) {
-        bar.classList.remove("show");
-        return;
-      }
+      if (!pinned) { bar.classList.remove("show"); return; }
       bar.classList.add("show");
       document.getElementById("pinnedAuthor").textContent = pinned.author;
       document.getElementById("pinnedBody").textContent = pinned.text;
@@ -3035,9 +3581,7 @@
 
     async function deleteMessage(msgKey) {
       messagesByChannel[activeChannelId] = (messagesByChannel[activeChannelId] || []).filter(m => m.key !== msgKey);
-      if (pinnedByChannel[activeChannelId]?.key === msgKey) {
-        await unpinMessage();
-      }
+      if (pinnedByChannel[activeChannelId]?.key === msgKey) await unpinMessage();
       renderMessages(true);
       try {
         await fetch(`${DB_URL}/${getRoomBasePath()}/messages/${activeChannelId}/${msgKey}.json`, { method: "DELETE" });
@@ -3045,7 +3589,7 @@
     }
 
     function renderMessages(force = false) {
-      const ch = channels.find(c => c.id === activeChannelId) || channels[0];
+      const ch = channels.find(c => c.id === activeChannelId) || channels[0] || defaultChannels[0];
       document.getElementById("activeChannelName").textContent = ch.name;
       document.getElementById("activeChannelTopic").textContent = ch.topic;
       document.getElementById("msgInput").placeholder = `اكتب رسالتك في #${ch.name}...`;
@@ -3071,33 +3615,19 @@
 
       box.innerHTML = `
         <div class="welcome-banner">
-          <h3>أهلاً بك في #${ch.name} 👋</h3>
-          <p>${ch.topic} — الأوامر: <code>/mood</code> <code>/clear</code> <code>/help</code></p>
+          <h3>أهلاً بك في #${escapeHtml(ch.name)} 👋</h3>
+          <p>${escapeHtml(ch.topic)} — الأوامر: <code>/mood</code> <code>/clear</code> <code>/help</code></p>
         </div>
       `;
 
       msgs.forEach((msg, idx) => {
         const prev = idx > 0 ? msgs[idx - 1] : null;
-        const isGrouped = !query &&
-          prev &&
-          prev.senderId === msg.senderId &&
-          !msg.replyTo &&
-          !prev.imageUrl &&
-          !msg.imageUrl &&
-          Math.abs((msg.createdAt || 0) - (prev.createdAt || 0)) < 120000;
-
+        const isGrouped = !query && prev && prev.senderId === msg.senderId && !msg.replyTo && !prev.imageUrl && !msg.imageUrl && Math.abs((msg.createdAt || 0) - (prev.createdAt || 0)) < 120000;
         const row = document.createElement("div");
         row.className = "msg-row" + (isGrouped ? " grouped" : "") + (msg.key === pinnedKey ? " pinned-highlight" : "");
         const isMine = msg.senderId === clientId;
-
-        const replyHtml = msg.replyTo
-          ? `<div class="reply-quote">↩️ <strong>${escapeHtml(msg.replyTo.author)}:</strong> ${escapeHtml(msg.replyTo.text)}</div>`
-          : "";
-
-        const imgHtml = msg.imageUrl
-          ? `<img class="msg-image" src="${escapeHtml(msg.imageUrl)}" alt="مرفق" loading="lazy" />`
-          : "";
-
+        const replyHtml = msg.replyTo ? `<div class="reply-quote">↩️ <strong>${escapeHtml(msg.replyTo.author)}:</strong> ${escapeHtml(msg.replyTo.text)}</div>` : "";
+        const imgHtml = msg.imageUrl ? `<img class="msg-image" src="${escapeHtml(msg.imageUrl)}" alt="مرفق" loading="lazy" />` : "";
         const reactions = msg.reactions || {};
         const reactionsHtml = ["👍", "❤️", "🔥", "😂"].map(emoji => {
           const count = reactions[emoji] || 0;
@@ -3137,9 +3667,7 @@
 
       if (allMsgs.length > lastKnownCount && lastKnownCount > 0) {
         const newest = allMsgs[allMsgs.length - 1];
-        if (newest && newest.senderId !== clientId) {
-          playTone(740, 0.08);
-        }
+        if (newest && newest.senderId !== clientId) playTone(740, 0.08);
         box.scrollTop = box.scrollHeight;
       } else if (force || wasNearBottom) {
         box.scrollTop = box.scrollHeight;
@@ -3150,8 +3678,7 @@
     async function toggleReaction(msgKey, emoji) {
       const msg = (messagesByChannel[activeChannelId] || []).find(m => m.key === msgKey);
       if (!msg) return;
-      const current = (msg.reactions && msg.reactions[emoji]) || 0;
-      const nextCount = current + 1;
+      const nextCount = ((msg.reactions && msg.reactions[emoji]) || 0) + 1;
       msg.reactions = { ...(msg.reactions || {}), [emoji]: nextCount };
       renderMessages(true);
       try {
@@ -3206,7 +3733,7 @@
           role: "BOT",
           color: "#8c583a",
           time: nowTime(),
-          text: "الأوامر المتاحة:\n• /mood [نشاطك] — لتحديث حالتك للجميع\n• /clear — لمسح رسائل القناة الحالية\n• /help — لعرض الأوامر"
+          text: "الأوامر المتاحة:\n• /mood [نشاطك] — لتحديث حالتك للجميع\n• /clear — لمسح رسائل الخانة الحالية\n• /help — لعرض الأوامر"
         });
         return true;
       }
@@ -3245,19 +3772,13 @@
 
     async function sendMessage(e) {
       e.preventDefault();
-      if (!username) {
-        openLoginModal();
-        return;
-      }
+      if (!username) { openLoginModal(); return; }
       const input = document.getElementById("msgInput");
       const text = input.value.trim();
       if (!text) return;
-
       input.value = "";
       playTone(540, 0.06);
-
       if (await handleCommand(text)) return;
-
       const msgObj = {
         senderId: clientId,
         author: username,
@@ -3270,7 +3791,6 @@
         replyTo: replyingTo,
         reactions: {}
       };
-
       cancelReply();
       await pushMessageObj(activeChannelId, msgObj);
     }
@@ -3282,25 +3802,34 @@
     async function syncAllFromFirebase() {
       try {
         const base = getRoomBasePath();
-        const [msgsRes, pinsRes, presRes, typRes, voiceRes] = await Promise.all([
+        const [msgsRes, pinsRes, presRes, typRes, voiceRes, metaRes, chRes, reqRes, idxRes] = await Promise.all([
           fetch(`${DB_URL}/${base}/messages/${activeChannelId}.json`),
           fetch(`${DB_URL}/${base}/pins.json`),
           fetch(`${DB_URL}/${base}/presence.json`),
           fetch(`${DB_URL}/${base}/typing/${activeChannelId}.json`),
-          fetch(`${DB_URL}/${base}/voice_rooms.json`)
+          fetch(`${DB_URL}/${base}/voice_rooms.json`),
+          fetch(`${DB_URL}/${base}/meta.json`),
+          fetch(`${DB_URL}/${base}/channels.json`),
+          fetch(`${DB_URL}/${base}/join_requests.json`),
+          fetch(`${DB_URL}/groups_index.json`)
         ]);
 
-        const msgsRaw = await msgsRes.json();
-        const pinsRaw = await pinsRes.json();
-        const presRaw = await presRes.json();
-        const typRaw = await typRes.json();
-        const voiceRaw = await voiceRes.json();
+        const [msgsRaw, pinsRaw, presRaw, typRaw, voiceRaw, metaRaw, chRaw, reqRaw, idxRaw] = await Promise.all([
+          msgsRes.json(), pinsRes.json(), presRes.json(), typRes.json(), voiceRes.json(),
+          metaRes.json(), chRes.json(), reqRes.json(), idxRes.json()
+        ]);
 
+        allGroupsIndex = idxRaw || {};
+        groupMeta = metaRaw || { name: "", bgImage: "", adminKey: "", adminName: "" };
+        if (Array.isArray(chRaw) && chRaw.length) {
+          channels = chRaw;
+          renderChannels();
+        }
+        joinRequestsData = reqRaw || {};
         updateRoomBanner();
+        renderServers();
 
-        const list = msgsRaw
-          ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val }))
-          : [];
+        const list = msgsRaw ? Object.entries(msgsRaw).map(([key, val]) => ({ key, ...val })) : [];
         list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         messagesByChannel[activeChannelId] = list;
 
@@ -3310,9 +3839,7 @@
         voiceRoomsData = voiceRaw || {};
 
         const statusEl = document.getElementById("liveStatus");
-        if (statusEl.textContent !== "● مباشر") {
-          statusEl.textContent = "● مباشر";
-        }
+        if (statusEl.textContent !== "● مباشر") statusEl.textContent = "● مباشر";
 
         renderMessages(false);
         renderMembers(false);
@@ -3322,9 +3849,7 @@
         syncVoiceMesh();
       } catch (e) {
         const statusEl = document.getElementById("liveStatus");
-        if (statusEl.textContent !== "○ اتصال...") {
-          statusEl.textContent = "○ اتصال...";
-        }
+        if (statusEl.textContent !== "○ اتصال...") statusEl.textContent = "○ اتصال...";
       }
     }
 
@@ -3358,7 +3883,6 @@
       }
     });
 
-    setup5SlotInputs();
     renderServers();
     renderChannels();
     renderUser();
