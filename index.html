@@ -129,7 +129,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       cursor: pointer;
       position: relative;
       user-select: none;
@@ -512,8 +512,8 @@
     }
 
     .avatar {
-      width: 100%;
-      height: 100%;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: var(--brand);
       display: flex;
@@ -523,6 +523,12 @@
       color: #fffdf9;
       position: relative;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .avatar-wrap-story .avatar {
+      width: 100%;
+      height: 100%;
     }
 
     .avatar.has-story {
@@ -531,15 +537,15 @@
 
     .story-plus-badge {
       position: absolute;
-      bottom: -3px;
-      right: -3px;
-      width: 20px;
-      height: 20px;
+      top: -4px;
+      right: -4px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       background: #17a2f2;
       color: #ffffff;
-      border: 2px solid #ffffff;
-      font-size: 0.9rem;
+      border: 2px solid var(--bg-servers);
+      font-size: 0.82rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -568,8 +574,8 @@
     }
 
     .status-dot {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: var(--green);
       border: 2px solid var(--bg-card);
@@ -1130,8 +1136,9 @@
 
     .msg-image {
       margin-top: 6px;
-      max-width: 280px;
-      max-height: 210px;
+      width: 220px;
+      max-width: 100%;
+      height: 155px;
       border-radius: 12px;
       display: block;
       border: 1px solid var(--border);
@@ -1357,7 +1364,6 @@
       margin-top: 2px;
     }
 
-    /* عارض الستوري الكامل مثل السناب والإنستا */
     .fullscreen-story-viewer {
       display: none;
       position: fixed;
@@ -2673,7 +2679,7 @@
             </div>
             <div style="min-width:0;">
               <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(personObj.name || targetHandle)}</div>
-              <div style="font-size:0.74rem; color:var(--text-muted);">@${escapeHtml(targetHandle)}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);" dir="ltr">@${escapeHtml(targetHandle)}</div>
             </div>
           </div>
           <div id="personSearchActionWrap"></div>
@@ -2738,7 +2744,7 @@
             ${foundMeta && foundMeta.bgImage ? `<img src="${escapeHtml(foundMeta.bgImage)}" alt="غلاف" />` : escapeHtml(q.slice(0, 2))}
           </div>
           <div style="min-width:0;">
-            <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(titleText)} <span style="color:var(--text-muted); font-size:0.76rem;">@${escapeHtml(q)}</span></div>
+            <div style="font-weight:800; font-size:0.92rem;">${escapeHtml(titleText)} <span style="color:var(--text-muted); font-size:0.76rem;" dir="ltr">@${escapeHtml(q)}</span></div>
             <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(adminLabel)}</div>
           </div>
         </div>
@@ -2824,7 +2830,7 @@
         row.innerHTML = `
           <div>
             <strong style="font-size:0.88rem;">${escapeHtml(reqObj.fromName || cleanFrom)}</strong>
-            <div style="font-size:0.73rem; color:var(--text-muted);">@${escapeHtml(cleanFrom)} يرسل طلب إضافة</div>
+            <div style="font-size:0.73rem; color:var(--text-muted);"><span dir="ltr">@${escapeHtml(cleanFrom)}</span> يرسل طلب إضافة</div>
           </div>
           <div style="display:flex; gap:6px;"></div>
         `;
@@ -2932,10 +2938,10 @@
         row.className = "dm-friend-row" + (activeDmPeerHandle === cleanH ? " active" : "");
         row.innerHTML = `
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <div class="mini-avatar ${activeSt ? "has-story" : ""}" style="${activeSt ? "box-shadow:0 0 0 2px #18a957;" : ""}">${renderAvatarMarkup(displayName, liveUser.avatar || f.avatar)}</div>
+            <div class="mini-avatar" style="${activeSt ? "box-shadow:0 0 0 2px #18a957;" : ""}">${renderAvatarMarkup(displayName, liveUser.avatar || f.avatar)}</div>
             <div style="min-width:0;">
               <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(displayName)}</div>
-              <div style="font-size:0.68rem; color:var(--text-muted);">@${escapeHtml(cleanH)}</div>
+              <div style="font-size:0.68rem; color:var(--text-muted);" dir="ltr">@${escapeHtml(cleanH)}</div>
             </div>
           </div>
           <span style="font-size:0.75rem; color:var(--brand);">💬</span>
@@ -3361,11 +3367,35 @@
         errBox.textContent = "";
         errBox.classList.remove("show");
       }
-      document.getElementById("loginUsernameInput").value = uniqueHandle || "";
+      document.getElementById("loginUsernameInput").value = "";
       document.getElementById("loginPasscodeInput").value = "";
       document.getElementById("loginStatusHint").textContent = "جاهز";
       document.getElementById("loginModal").classList.add("show");
       setTimeout(() => document.getElementById("loginUsernameInput").focus(), 50);
+    }
+
+    function resetLocalAccountSessionFields() {
+      uniqueHandle = "";
+      accountKey = "";
+      activeDmPeerHandle = null;
+      username = "";
+      avatarData = "";
+      draftAvatarData = "";
+      role = "عضو";
+      presenceState = "online";
+      activity = "متصل الآن 🚀";
+      bioText = "";
+      storyImg = "";
+      storyCaption = "";
+      storyExpiresAt = 0;
+      friendsMap = {};
+      friendRequestsMap = {};
+      dmMessagesList = [];
+      joinedGroups = ["MAJ01"];
+      activeGroupCode = "MAJ01";
+      localStorage.setItem("majlis_joined_groups", JSON.stringify(joinedGroups));
+      localStorage.setItem("majlis_active_group", activeGroupCode);
+      ["majlis_unique_handle", "majlis_account_key", "majlis_username", "majlis_avatar", "majlis_role", "majlis_presence_state", "majlis_activity", "majlis_bio", "majlis_story_img", "majlis_story_caption", "majlis_story_expires"].forEach(k => localStorage.removeItem(k));
     }
 
     async function submitLoginAccount(e) {
@@ -3409,6 +3439,7 @@
           }
         }
 
+        resetLocalAccountSessionFields();
         uniqueHandle = cleanHandle;
         accountKey = accId;
         username = existingAcc?.name || registryRecord?.name || cleanHandle;
@@ -3423,23 +3454,20 @@
         pruneExpiredOwnStory();
         await saveAccountToCloud(storedPass || passcode);
       } else {
+        resetLocalAccountSessionFields();
         uniqueHandle = cleanHandle;
         accountKey = accId;
         username = cleanHandle;
-        avatarData = "";
-        role = "عضو";
-        presenceState = "online";
-        activity = "متصل الآن 🚀";
-        bioText = "";
-        storyImg = "";
-        storyCaption = "";
-        storyExpiresAt = 0;
         await saveAccountToCloud(passcode);
       }
 
       persistProfileLocal();
       submitBtn.disabled = false;
       document.getElementById("loginModal").classList.remove("show");
+      updateRoomBanner();
+      renderServers();
+      renderChannels();
+      renderFriendsSidebar();
       renderUser();
       renderMembers(true);
       renderTeamsStage(true);
@@ -3518,24 +3546,16 @@
 
     async function logoutAccount() {
       if (activeVoiceRoomId) await leaveVoiceRoom(true);
-      uniqueHandle = "";
-      accountKey = "";
-      activeDmPeerHandle = null;
-      username = "";
-      avatarData = "";
-      role = "عضو";
-      presenceState = "online";
-      activity = "متصل الآن 🚀";
-      bioText = "";
-      storyImg = "";
-      storyCaption = "";
-      storyExpiresAt = 0;
-      friendsMap = {};
-      friendRequestsMap = {};
-      ["majlis_unique_handle", "majlis_account_key", "majlis_username", "majlis_avatar", "majlis_role", "majlis_presence_state", "majlis_activity", "majlis_bio", "majlis_story_img", "majlis_story_caption", "majlis_story_expires"].forEach(k => localStorage.removeItem(k));
+      try {
+        await fetch(`${DB_URL}/${getRoomBasePath()}/presence/${clientId}.json`, { method: "DELETE" });
+      } catch (e) {}
+      resetLocalAccountSessionFields();
       document.getElementById("profileModal").classList.remove("show");
-      renderUser();
+      updateRoomBanner();
+      renderServers();
       renderFriendsSidebar();
+      renderUser();
+      renderMembers(true);
       openLoginModal();
     }
 
@@ -3572,7 +3592,7 @@
       pruneExpiredOwnStory();
       draftAvatarData = avatarData || "";
 
-      document.getElementById("profileUniqueHandleLabel").textContent = `اليوزر الفريد: @${uniqueHandle}`;
+      document.getElementById("profileUniqueHandleLabel").innerHTML = `اليوزر الفريد: <span dir="ltr">@${escapeHtml(uniqueHandle)}</span>`;
       document.getElementById("modalNameInput").value = username;
       document.getElementById("modalAvatarFileInput").value = "";
       document.getElementById("modalRoleInput").value = role;
@@ -4162,7 +4182,7 @@
 
     function renderUser() {
       pruneExpiredOwnStory();
-      const display = username ? `${username}${uniqueHandle ? ` (@${uniqueHandle})` : ""}` : "تسجيل الدخول";
+      const display = username ? `${username} (@${uniqueHandle})` : "تسجيل الدخول";
       document.getElementById("myName").textContent = display;
       const hasStory = Boolean(getActiveStory(storyImg, storyExpiresAt));
       document.getElementById("myActivity").textContent = username
